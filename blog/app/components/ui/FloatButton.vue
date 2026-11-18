@@ -16,7 +16,7 @@
 
         <div
           class="float-button"
-          :title="state.playing ? '暂停音乐' : '播放音乐'"
+          :title="state.playing ? $t('float.pauseMusic') : $t('float.playMusic')"
           @mouseenter="setHovered(true)"
           @click="onMusicClick"
         >
@@ -25,13 +25,18 @@
       </div>
 
       <!-- 主题切换按钮 -->
-      <div class="float-button theme-toggle" title="切换主题" @click="toggleTheme">
+      <div class="float-button theme-toggle" :title="$t('nav.themeToggle')" @click="toggleTheme">
         <i class="ri-moon-line theme-icon-moon" />
         <i class="ri-sun-line theme-icon-sun" />
       </div>
 
       <!-- 阅读模式按钮（仅文章页显示） -->
-      <div v-if="isArticlePage" class="float-button" title="阅读模式" @click="toggleReadingMode">
+      <div
+        v-if="isArticlePage"
+        class="float-button"
+        :title="$t('float.readingMode')"
+        @click="toggleReadingMode"
+      >
         <i class="ri-book-open-line" />
       </div>
 
@@ -39,7 +44,7 @@
       <div
         v-if="isArticlePage && isMobile"
         class="float-button"
-        title="目录"
+        :title="$t('nav.toc')"
         @click="showMobileToc = true"
       >
         <i class="ri-list-unordered" />
@@ -49,7 +54,7 @@
       <div
         v-if="isArticlePage"
         class="float-button"
-        title="跳转评论区"
+        :title="$t('common.jumpToComments')"
         @click="scrollToElement('.comment-input')"
       >
         <i class="ri-message-3-line" />
@@ -58,7 +63,7 @@
       <!-- 回到顶部按钮 -->
       <div
         class="float-button scroll-to-top"
-        title="回到顶部"
+        :title="$t('nav.backToTop')"
         @click="scrollToTop"
         @mouseenter="isHovering = true"
         @mouseleave="isHovering = false"
@@ -76,7 +81,12 @@
 
   <!-- 阅读模式退出按钮 -->
   <Transition name="fade">
-    <div v-if="isReadingMode" class="reading-exit" title="退出阅读模式" @click="toggleReadingMode">
+    <div
+      v-if="isReadingMode"
+      class="reading-exit"
+      :title="$t('float.exitReadingMode')"
+      @click="toggleReadingMode"
+    >
       <i class="ri-logout-box-r-line" />
     </div>
   </Transition>

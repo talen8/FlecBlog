@@ -20,6 +20,7 @@ const showQueryDialog = ref(false);
 const queryTicketNo = ref('');
 const queryLoading = ref(false);
 const queryResult = ref<Feedback | null>(null);
+const queryError = ref('');
 
 // 表单数据
 const formData = reactive({
@@ -52,36 +53,57 @@ const formData = reactive({
   summaryIssueType: '',
 });
 
+// 行内校验
+const submitted = ref(false);
+const errors = computed<Record<string, string>>(() => {
+  if (!submitted.value) return {};
+  const required = $t('form.fieldRequired');
+  const e: Record<string, string> = {};
+  if (!formData.reportUrl.trim()) e.reportUrl = required;
+  if (!formData.reportType) e.reportType = required;
+
+  if (formData.reportType === 'copyright') {
+    if (!formData.copyrightDescription.trim()) e.copyrightDescription = required;
+  } else if (formData.reportType === 'inappropriate') {
+    if (formData.inappropriateReasons.length === 0) e.inappropriateReasons = required;
+    if (!formData.inappropriateDescription.trim()) e.inappropriateDescription = required;
+  } else if (formData.reportType === 'summary') {
+    if (!formData.summaryIssueType) e.summaryIssueType = required;
+    if (!formData.summaryDescription.trim()) e.summaryDescription = required;
+  } else if (formData.reportType === 'suggestion') {
+    if (!formData.suggestionDescription.trim()) e.suggestionDescription = required;
+    if (!formData.suggestionReason.trim()) e.suggestionReason = required;
+  }
+  return e;
+});
+
 // 提交状态
 const submitting = ref(false);
 
 // 反馈类型选项
 const feedbackTypes = [
-  { value: 'copyright', label: '版权侵权内容投诉' },
-  { value: 'inappropriate', label: '不当内容举报投诉' },
-  { value: 'summary', label: '文章摘要问题反馈' },
-  { value: 'suggestion', label: '功能建议优化反馈' },
+  { value: 'copyright', label: $t('feedback.copyrightType') },
+  { value: 'inappropriate', label: $t('feedback.inappropriateType') },
+  { value: 'summary', label: $t('feedback.summaryType') },
+  { value: 'suggestion', label: $t('feedback.suggestionType') },
 ];
 
 // 不适合内容的投诉原因选项
 const inappropriateReasons = [
-  '欺诈',
-  '色情低俗',
-  '诽谤',
-  '传播不实信息',
-  '违法犯罪',
-  '骚扰',
-  '诱导',
-  '混淆他人',
-  '恶意营销',
-  '隐私侵权收集',
+  $t('feedback.reasonFraud'),
+  $t('feedback.reasonPorn'),
+  $t('feedback.reasonDefamation'),
+  $t('feedback.reasonMisinformation'),
+  $t('feedback.reasonCrime'),
+  $t('feedback.reasonHarassment'),
+  $t('feedback.reasonInducement'),
+  $t('feedback.reasonImpersonation'),
+  $t('feedback.reasonMarketing'),
+  $t('feedback.reasonPrivacy'),
 ];
 
 // 文章摘要问题类型
-const summaryIssueTypes = [
-  { value: 'inappropriate', label: '生成的内容包含恶意内容' },
-  { value: 'mismatch', label: '生成内容与文章不符' },
-];
+const summaryIssueTypes = [$t('feedback.aiReasonMalicious'), $t('feedback.aiReasonMismatch')];
 
 // 文件上传引用 - 每个上传器独立的ref
 const copyrightProofInputRef = ref<HTMLInputElement>();
@@ -141,36 +163,8 @@ const removeFile = (index: number, targetKey: keyof typeof fileArrayMap) => {
 
 // 验证表单
 const validateForm = (): boolean => {
-  // 检查公共必填项
-  if (!formData.reportUrl.trim() || !formData.reportType) {
-    toast.warning('请完整填写表单必填项');
-    return false;
-  }
-
-  // 检查各类型独立的必填项
-  if (formData.reportType === 'copyright') {
-    if (!formData.copyrightDescription.trim()) {
-      toast.warning('请完整填写表单必填项');
-      return false;
-    }
-  } else if (formData.reportType === 'inappropriate') {
-    if (formData.inappropriateReasons.length === 0 || !formData.inappropriateDescription.trim()) {
-      toast.warning('请完整填写表单必填项');
-      return false;
-    }
-  } else if (formData.reportType === 'summary') {
-    if (!formData.summaryIssueType || !formData.summaryDescription.trim()) {
-      toast.warning('请完整填写表单必填项');
-      return false;
-    }
-  } else if (formData.reportType === 'suggestion') {
-    if (!formData.suggestionDescription.trim() || !formData.suggestionReason.trim()) {
-      toast.warning('请完整填写表单必填项');
-      return false;
-    }
-  }
-
-  return true;
+  submitted.value = true;
+  return Object.keys(errors.value).length === 0;
 };
 
 // 上传所有文件并返回URL数组
@@ -211,10 +205,7 @@ const handleSubmit = async () => {
       case 'summary':
         allFiles = [...formData.summaryScreenshotFiles];
         description = formData.summaryDescription;
-        // 提交中文标签而不是英文key，保持系统统一
-        reason =
-          summaryIssueTypes.find(item => item.value === formData.summaryIssueType)?.label ||
-          formData.summaryIssueType;
+        reason = formData.summaryIssueType;
         break;
       case 'suggestion':
         allFiles = [...formData.suggestionAttachmentFiles];
@@ -263,6 +254,7 @@ const resetForm = () => {
   formData.suggestionAttachmentFiles = [];
   formData.inappropriateReasons = [];
   formData.summaryIssueType = '';
+  submitted.value = false;
 };
 
 // 处理不适合内容原因的选择
@@ -286,6 +278,7 @@ const openQueryDialog = () => {
   showQueryDialog.value = true;
   queryTicketNo.value = '';
   queryResult.value = null;
+  queryError.value = '';
 };
 
 // 关闭工单查询对话框
@@ -297,17 +290,18 @@ const closeQueryDialog = () => {
 
 // 查询工单
 const handleQueryTicket = async () => {
-  if (!queryTicketNo.value.trim()) {
-    toast.warning('请输入工单号');
+  const ticketNo = queryTicketNo.value.trim();
+  if (!ticketNo) {
+    queryError.value = $t('feedback.enterTicket');
     return;
   }
+  queryError.value = '';
 
   queryLoading.value = true;
   try {
-    queryResult.value = await queryByTicket(queryTicketNo.value.trim());
-    toast.success('查询成功');
+    queryResult.value = await queryByTicket(ticketNo);
   } catch (error: unknown) {
-    toast.error((error as Error).message);
+    queryError.value = (error as Error).message;
     queryResult.value = null;
   } finally {
     queryLoading.value = false;
@@ -317,17 +311,11 @@ const handleQueryTicket = async () => {
 // 获取状态标签文本
 const getStatusLabel = (status: string) => {
   const labels: Record<string, string> = {
-    pending: '待处理',
-    resolved: '已解决',
-    closed: '已关闭',
+    pending: $t('common.pending'),
+    resolved: $t('common.resolved'),
+    closed: $t('common.closed'),
   };
   return labels[status] || status;
-};
-
-// 格式化日期
-const formatDate = (date?: string) => {
-  if (!date) return '未回复';
-  return new Date(date).toLocaleString('zh-CN');
 };
 </script>
 
@@ -338,12 +326,12 @@ const formatDate = (date?: string) => {
       <div class="success-icon">
         <i class="ri-checkbox-circle-fill" />
       </div>
-      <h3 class="success-title">提交成功！我们会尽快处理</h3>
+      <h3 class="success-title">{{ $t('feedback.submitSuccess') }}</h3>
       <div class="ticket-no">{{ submittedTicketNo }}</div>
-      <p class="success-notice">请妥善保存工单号，这将作为结果查询的唯一方式</p>
+      <p class="success-notice">{{ $t('feedback.keepTicket') }}</p>
       <button type="button" class="back-btn" @click="backToForm">
         <i class="ri-arrow-left-line" />
-        返回
+        {{ $t('common.back') }}
       </button>
     </div>
 
@@ -353,22 +341,23 @@ const formatDate = (date?: string) => {
       <div class="form-group">
         <label class="label required">
           <span class="number">*01</span>
-          请输入反馈的地址
+          {{ $t('feedback.reportUrlLabel') }}
         </label>
         <input
           v-model="formData.reportUrl"
           type="url"
           class="input"
-          placeholder="请输入需要反馈的网页地址"
+          :placeholder="$t('feedback.reportUrlPlaceholder')"
           :disabled="submitting"
         />
+        <p v-if="errors.reportUrl" class="field-error">{{ errors.reportUrl }}</p>
       </div>
 
       <!-- 02 反馈类型 -->
       <div class="form-group">
         <label class="label required">
           <span class="number">*02</span>
-          反馈类型
+          {{ $t('feedback.typeLabel') }}
         </label>
         <div class="radio-group">
           <label
@@ -386,20 +375,21 @@ const formatDate = (date?: string) => {
             <span class="radio-label">{{ option.label }}</span>
           </label>
         </div>
+        <p v-if="errors.reportType" class="field-error">{{ errors.reportType }}</p>
       </div>
 
       <!-- 03 联系邮箱（可选） -->
       <div class="form-group">
         <label class="label">
           <span class="number">03</span>
-          联系邮箱
+          {{ $t('feedback.contactEmailLabel') }}
         </label>
-        <div class="info-text">提供邮箱可以方便我们与您联系处理结果</div>
+        <div class="info-text">{{ $t('feedback.emailHint') }}</div>
         <input
           v-model="formData.email"
           type="email"
           class="input"
-          placeholder="请输入邮箱地址"
+          :placeholder="$t('form.enterEmailAddress')"
           :disabled="submitting"
         />
       </div>
@@ -409,24 +399,27 @@ const formatDate = (date?: string) => {
         <div class="form-group">
           <label class="label required">
             <span class="number">*04</span>
-            请输入侵权说明
+            {{ $t('feedback.infringementLabel') }}
           </label>
           <textarea
             v-model="formData.copyrightDescription"
             class="textarea"
-            placeholder="请详细说明侵权情况"
+            :placeholder="$t('feedback.infringementPlaceholder')"
             rows="6"
             :disabled="submitting"
           />
+          <p v-if="errors.copyrightDescription" class="field-error">
+            {{ errors.copyrightDescription }}
+          </p>
         </div>
 
         <div class="form-group">
           <label class="label required">
             <span class="number">*05</span>
-            声明您是被侵权的权利人
+            {{ $t('feedback.rightsOwnerLabel') }}
           </label>
           <div class="info-text">
-            可通过提供不限于以下的形式：商标注册书、专利著作权证明、后台截图等
+            {{ $t('feedback.rightsProofHint') }}
           </div>
           <div class="file-upload-section">
             <input
@@ -439,7 +432,7 @@ const formatDate = (date?: string) => {
             />
             <div class="upload-area" @click="copyrightProofInputRef?.click()">
               <i class="ri-add-line" />
-              <span>点击选择<br />图片/文件</span>
+              <span>{{ $t('common.clickSelect') }}<br />{{ $t('common.imageOrFile') }}</span>
             </div>
           </div>
           <!-- 文件列表 -->
@@ -467,9 +460,9 @@ const formatDate = (date?: string) => {
         <div class="form-group">
           <label class="label required">
             <span class="number">*06</span>
-            声明侵权的内容
+            {{ $t('feedback.infringingContentLabel') }}
           </label>
-          <div class="info-text">请提供具有时间依据的内容对比材料</div>
+          <div class="info-text">{{ $t('feedback.comparisonHint') }}</div>
           <div class="file-upload-section">
             <input
               ref="copyrightInfringementInputRef"
@@ -481,7 +474,7 @@ const formatDate = (date?: string) => {
             />
             <div class="upload-area" @click="copyrightInfringementInputRef?.click()">
               <i class="ri-add-line" />
-              <span>点击选择<br />图片/文件</span>
+              <span>{{ $t('common.clickSelect') }}<br />{{ $t('common.imageOrFile') }}</span>
             </div>
           </div>
           <!-- 文件列表 -->
@@ -512,7 +505,7 @@ const formatDate = (date?: string) => {
         <div class="form-group">
           <label class="label required">
             <span class="number">*04</span>
-            请选择投诉原因
+            {{ $t('feedback.reasonLabel') }}
           </label>
           <div class="checkbox-group">
             <label v-for="reason in inappropriateReasons" :key="reason" class="checkbox-item">
@@ -525,26 +518,32 @@ const formatDate = (date?: string) => {
               <span class="checkbox-label">{{ reason }}</span>
             </label>
           </div>
+          <p v-if="errors.inappropriateReasons" class="field-error">
+            {{ errors.inappropriateReasons }}
+          </p>
         </div>
 
         <div class="form-group">
           <label class="label required">
             <span class="number">*05</span>
-            请输入投诉内容
+            {{ $t('feedback.complaintLabel') }}
           </label>
           <textarea
             v-model="formData.inappropriateDescription"
             class="textarea"
-            placeholder="请输入"
+            :placeholder="$t('form.pleaseEnter')"
             rows="6"
             :disabled="submitting"
           />
+          <p v-if="errors.inappropriateDescription" class="field-error">
+            {{ errors.inappropriateDescription }}
+          </p>
         </div>
 
         <div class="form-group">
           <label class="label">
             <span class="number">06</span>
-            请上传证据截图
+            {{ $t('feedback.evidenceLabel') }}
           </label>
           <div class="file-upload-section">
             <input
@@ -557,7 +556,7 @@ const formatDate = (date?: string) => {
             />
             <div class="upload-area" @click="inappropriateEvidenceInputRef?.click()">
               <i class="ri-add-line" />
-              <span>点击选择<br />图片/文件</span>
+              <span>{{ $t('common.clickSelect') }}<br />{{ $t('common.imageOrFile') }}</span>
             </div>
           </div>
           <!-- 文件列表 -->
@@ -588,47 +587,51 @@ const formatDate = (date?: string) => {
         <div class="form-group">
           <label class="label required">
             <span class="number">*04</span>
-            文章摘要反馈
+            {{ $t('feedback.summaryType') }}
           </label>
           <div class="info-text">
-            文章摘要由AI模型自动生成，内容已经过人工审核。如发现生成内容有问题，请选择相应的反馈原因。
+            {{ $t('feedback.aiSummaryHint') }}
           </div>
           <div class="radio-group">
             <label
               v-for="issueType in summaryIssueTypes"
-              :key="issueType.value"
+              :key="issueType"
               class="radio-item"
-              :class="{ active: formData.summaryIssueType === issueType.value }"
+              :class="{ active: formData.summaryIssueType === issueType }"
             >
               <input
                 v-model="formData.summaryIssueType"
                 type="radio"
-                :value="issueType.value"
+                :value="issueType"
                 :disabled="submitting"
               />
-              <span class="radio-label">{{ issueType.label }}</span>
+              <span class="radio-label">{{ issueType }}</span>
             </label>
           </div>
+          <p v-if="errors.summaryIssueType" class="field-error">{{ errors.summaryIssueType }}</p>
         </div>
 
         <div class="form-group">
           <label class="label required">
             <span class="number">*05</span>
-            请输入反馈内容
+            {{ $t('feedback.contentLabel') }}
           </label>
           <textarea
             v-model="formData.summaryDescription"
             class="textarea"
-            placeholder="请输入"
+            :placeholder="$t('form.pleaseEnter')"
             rows="6"
             :disabled="submitting"
           />
+          <p v-if="errors.summaryDescription" class="field-error">
+            {{ errors.summaryDescription }}
+          </p>
         </div>
 
         <div class="form-group">
           <label class="label">
             <span class="number">06</span>
-            请上传相关截图
+            {{ $t('feedback.screenshotLabel') }}
           </label>
           <div class="file-upload-section">
             <input
@@ -641,7 +644,7 @@ const formatDate = (date?: string) => {
             />
             <div class="upload-area" @click="summaryScreenshotInputRef?.click()">
               <i class="ri-add-line" />
-              <span>点击选择<br />图片/文件</span>
+              <span>{{ $t('common.clickSelect') }}<br />{{ $t('common.imageOrFile') }}</span>
             </div>
           </div>
           <!-- 文件列表 -->
@@ -672,37 +675,41 @@ const formatDate = (date?: string) => {
         <div class="form-group">
           <label class="label required">
             <span class="number">*04</span>
-            请输入功能描述
+            {{ $t('feedback.featureLabel') }}
           </label>
           <textarea
             v-model="formData.suggestionDescription"
             class="textarea"
-            placeholder="请详细描述您希望增加的功能"
+            :placeholder="$t('feedback.featurePlaceholder')"
             rows="4"
             :disabled="submitting"
           />
+          <p v-if="errors.suggestionDescription" class="field-error">
+            {{ errors.suggestionDescription }}
+          </p>
         </div>
 
         <div class="form-group">
           <label class="label required">
             <span class="number">*05</span>
-            请输入使用场景
+            {{ $t('feedback.useCaseLabel') }}
           </label>
           <textarea
             v-model="formData.suggestionReason"
             class="textarea"
-            placeholder="请描述该功能的具体使用场景和解决的问题"
+            :placeholder="$t('feedback.useCasePlaceholder')"
             rows="4"
             :disabled="submitting"
           />
+          <p v-if="errors.suggestionReason" class="field-error">{{ errors.suggestionReason }}</p>
         </div>
 
         <div class="form-group">
           <label class="label">
             <span class="number">06</span>
-            请上传相关附件
+            {{ $t('feedback.attachmentLabel') }}
           </label>
-          <div class="info-text">可上传设计图、示意图等相关文件，帮助我们更好地理解您的建议</div>
+          <div class="info-text">{{ $t('feedback.uploadHint') }}</div>
           <div class="file-upload-section">
             <input
               ref="suggestionAttachmentInputRef"
@@ -714,7 +721,7 @@ const formatDate = (date?: string) => {
             />
             <div class="upload-area" @click="suggestionAttachmentInputRef?.click()">
               <i class="ri-add-line" />
-              <span>点击选择<br />图片/文件</span>
+              <span>{{ $t('common.clickSelect') }}<br />{{ $t('common.imageOrFile') }}</span>
             </div>
           </div>
           <!-- 文件列表 -->
@@ -744,11 +751,11 @@ const formatDate = (date?: string) => {
       <div class="form-actions">
         <button type="submit" class="submit-btn" :disabled="submitting">
           <i class="ri-send-plane-fill" :class="{ 'ri-loader-4-line ri-spin': submitting }" />
-          {{ submitting ? '提交中...' : '提交反馈' }}
+          {{ submitting ? $t('common.submitting') : $t('feedback.submitFeedback') }}
         </button>
         <button type="button" class="query-btn" @click="openQueryDialog">
           <i class="ri-search-line" />
-          工单查询
+          {{ $t('feedback.ticketQuery') }}
         </button>
       </div>
     </form>
@@ -757,7 +764,7 @@ const formatDate = (date?: string) => {
     <div v-if="showQueryDialog" class="dialog-overlay" @click.self="closeQueryDialog">
       <div class="dialog-content">
         <div class="dialog-header">
-          <h3>工单查询</h3>
+          <h3>{{ $t('feedback.ticketQuery') }}</h3>
           <button class="close-btn" @click="closeQueryDialog">
             <i class="ri-close-line" />
           </button>
@@ -769,8 +776,9 @@ const formatDate = (date?: string) => {
               v-model="queryTicketNo"
               type="text"
               class="query-input"
-              placeholder="请输入工单号，例如：FB20241108001"
+              :placeholder="$t('feedback.ticketNoPlaceholder')"
               @keyup.enter="handleQueryTicket"
+              @input="queryError = ''"
             />
             <button
               type="button"
@@ -779,37 +787,40 @@ const formatDate = (date?: string) => {
               @click="handleQueryTicket"
             >
               <i class="ri-search-line" :class="{ 'ri-loader-4-line ri-spin': queryLoading }" />
-              {{ queryLoading ? '查询中...' : '查询' }}
+              {{ queryLoading ? $t('common.querying') : $t('common.query') }}
             </button>
           </div>
+          <p v-if="queryError" class="field-error">{{ queryError }}</p>
 
           <!-- 查询结果 -->
           <div v-if="queryResult" class="query-result">
             <div class="result-header">
-              <span class="result-ticket">工单号：{{ queryResult.ticket_no }}</span>
+              <span class="result-ticket"
+                >{{ $t('feedback.ticketNumber') }} {{ queryResult.ticket_no }}</span
+              >
               <span class="result-status" :class="`status-${queryResult.status}`">
                 {{ getStatusLabel(queryResult.status) }}
               </span>
             </div>
 
             <div class="result-item">
-              <label>反馈时间：</label>
-              <span>{{ formatDate(queryResult.feedback_time) }}</span>
+              <label>{{ $t('feedback.feedbackTime') }}</label>
+              <span>{{ formatFriendly(queryResult.feedback_time) }}</span>
             </div>
 
             <div v-if="queryResult.admin_reply" class="result-item">
-              <label>管理员回复：</label>
+              <label>{{ $t('feedback.adminReply') }}</label>
               <p class="reply-content">{{ queryResult.admin_reply }}</p>
             </div>
 
             <div v-if="queryResult.reply_time" class="result-item">
-              <label>回复时间：</label>
-              <span>{{ formatDate(queryResult.reply_time) }}</span>
+              <label>{{ $t('feedback.replyTime') }}</label>
+              <span>{{ formatFriendly(queryResult.reply_time) }}</span>
             </div>
 
             <div v-if="!queryResult.admin_reply" class="result-empty">
               <i class="ri-time-line" />
-              <p>您的反馈正在处理中，请耐心等待...</p>
+              <p>{{ $t('feedback.processing') }}</p>
             </div>
           </div>
         </div>
@@ -824,6 +835,12 @@ const formatDate = (date?: string) => {
 .feedback-form {
   max-width: 600px;
   margin: 0 auto;
+
+  .field-error {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--flec-danger);
+  }
 
   .form-group {
     margin-bottom: 1.5rem;
@@ -1015,11 +1032,13 @@ const formatDate = (date?: string) => {
   .form-actions {
     margin-top: 2rem;
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
 
     .submit-btn,
     .query-btn {
       flex: 1;
+      min-width: max-content;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1194,11 +1213,13 @@ const formatDate = (date?: string) => {
 
   .query-input-group {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
     margin-bottom: 1.5rem;
 
     .query-input {
       flex: 1;
+      min-width: 0;
       padding: 0.75rem;
       border: 1px solid var(--flec-border);
       border-radius: 4px;
@@ -1218,6 +1239,7 @@ const formatDate = (date?: string) => {
     }
 
     .query-search-btn {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 0.5rem;

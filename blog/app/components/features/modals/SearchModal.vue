@@ -73,7 +73,7 @@ watch(
         <div class="box" @click.stop>
           <!-- 标题栏 -->
           <div class="header">
-            <span class="title">搜索</span>
+            <span class="title">{{ $t('common.search') }}</span>
             <button class="close" @click="close"><i class="ri-close-line" /></button>
           </div>
 
@@ -82,7 +82,7 @@ watch(
             <input
               ref="inputRef"
               v-model="keyword"
-              placeholder="输入关键词搜索..."
+              :placeholder="$t('search.placeholder')"
               @keyup.esc="close"
             />
             <i v-if="loading" class="ri-loader-4-line spin loading-icon" />
@@ -130,7 +130,7 @@ watch(
             <!-- 无结果 -->
             <div v-else class="empty">
               <i class="ri-search-line" />
-              <p>未找到相关文章</p>
+              <p>{{ $t('search.notFound') }}</p>
             </div>
           </div>
         </div>

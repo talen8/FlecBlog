@@ -67,7 +67,7 @@ func RateLimit(limit int64, minutes int, keyType string, message ...string) gin.
 
 		if context.Reached {
 			retryMsg := fmt.Sprintf("%s，请在 %d 秒后重试", defaultMsg, context.Reset)
-			response.Error(c, errcode.NewError(429, retryMsg))
+			response.Error(c, errcode.RateLimited.WithMsg(retryMsg))
 			c.Abort()
 			return
 		}

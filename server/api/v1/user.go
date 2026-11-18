@@ -1,6 +1,7 @@
 package v1
 
 import (
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -12,6 +13,7 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/internal/service"
 	"flec_blog/pkg/auth"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 	"flec_blog/pkg/upload"
 	"flec_blog/pkg/wechat"
@@ -60,12 +62,12 @@ func (c *UserController) BeginAuth(ctx *gin.Context) {
 	if action == "bind" {
 		token := ctx.Query("token")
 		if token == "" {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "绑定操作缺少认证token"})
+			auth.RedirectAuthError(ctx, c.config.Basic.BlogURL, action, redirect, "绑定操作缺少认证 token", nil)
 			return
 		}
 		user, err := c.userService.ValidateToken(token)
 		if err != nil {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "无效的认证token: " + err.Error()})
+			auth.RedirectAuthError(ctx, c.config.Basic.BlogURL, action, redirect, "绑定操作的认证 token 无效", err)
 			return
 		}
 		state = "bind:" + strconv.FormatUint(uint64(user.ID), 10)
@@ -124,6 +126,11 @@ func (c *UserController) AuthCallback(ctx *gin.Context) {
 		action = "login"
 	}
 
+	frontendBaseURL := c.config.Basic.BlogURL
+	if frontendBaseURL == "" {
+		frontendBaseURL = "http://localhost:3000"
+	}
+
 	// 完成OAuth认证
 	q := ctx.Request.URL.Query()
 	q.Set("provider", provider)
@@ -131,7 +138,7 @@ func (c *UserController) AuthCallback(ctx *gin.Context) {
 
 	oauthUser, err := gothic.CompleteUserAuth(ctx.Writer, ctx.Request)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "认证失败: " + err.Error()})
+		auth.RedirectAuthError(ctx, frontendBaseURL, action, redirect, "OAuth 认证失败", err)
 		return
 	}
 
@@ -150,22 +157,11 @@ func (c *UserController) AuthCallback(ctx *gin.Context) {
 
 	host := upload.ExtractHostFromContext(ctx)
 
-	// 获取前端基础URL（公共逻辑）
-	frontendBaseURL := c.config.Basic.BlogURL
-	if frontendBaseURL == "" {
-		frontendBaseURL = "http://localhost:3000"
-	}
-
 	// 处理绑定或登录
 	if action == "bind" {
 		_, err := c.userService.BindOAuth(bindUserID, provider, oauthUser.UserID, email, oauthUser.AvatarURL, host)
 		if err != nil {
-			// 直接内联错误重定向逻辑
-			targetPath := "/profile"
-			if redirect != "" {
-				targetPath = redirect
-			}
-			ctx.Redirect(http.StatusFound, frontendBaseURL+targetPath+"?bind=error&message="+url.QueryEscape("绑定失败: "+err.Error()))
+			auth.RedirectAuthError(ctx, frontendBaseURL, action, redirect, "绑定第三方账号失败", err)
 			return
 		}
 		// 跳转到个人资料页
@@ -178,7 +174,7 @@ func (c *UserController) AuthCallback(ctx *gin.Context) {
 		// 处理登录
 		loginResp, refreshToken, err := c.userService.LoginBySocial(ctx.Request.Context(), provider, oauthUser.UserID, email, nickname, oauthUser.AvatarURL, host)
 		if err != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "登录失败: " + err.Error()})
+			auth.RedirectAuthError(ctx, frontendBaseURL, action, redirect, "社交登录失败", err)
 			return
 		}
 		// 设置 refresh token 到 HttpOnly Cookie
@@ -203,6 +199,7 @@ func (c *UserController) AuthCallback(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.LoginResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/register [post]
 func (c *UserController) Register(ctx *gin.Context) {
 	var req dto.RegisterRequest
@@ -215,7 +212,7 @@ func (c *UserController) Register(ctx *gin.Context) {
 	host := upload.ExtractHostFromContext(ctx)
 	loginResp, refreshToken, err := c.userService.Register(ctx.Request.Context(), &req, host)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -236,6 +233,8 @@ func (c *UserController) Register(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.LoginResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/login [post]
 func (c *UserController) Login(ctx *gin.Context) {
 	var req dto.LoginRequest
@@ -247,7 +246,7 @@ func (c *UserController) Login(ctx *gin.Context) {
 
 	loginResp, refreshToken, err := c.userService.Login(&req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -281,6 +280,7 @@ func (c *UserController) Login(ctx *gin.Context) {
 //	@Param			body	body		dto.WechatLoginRequest	true	"微信登录请求"
 //	@Success		200		{object}	response.Response{data=dto.LoginResponse}
 //	@Failure		400		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/wechat [post]
 func (c *UserController) WechatLogin(ctx *gin.Context) {
 	var req dto.WechatLoginRequest
@@ -292,33 +292,34 @@ func (c *UserController) WechatLogin(ctx *gin.Context) {
 	// 读取微信小程序配置
 	settings, err := c.settingService.GetByGroup("oauth")
 	if err != nil {
-		response.Failed(ctx, "获取微信配置失败")
+		response.Error(ctx, errcode.WechatConfigFailed)
 		return
 	}
 
 	if settings[service.KeyOAuthWechatEnabled] != "true" {
-		response.Failed(ctx, "微信小程序登录未启用")
+		response.Error(ctx, errcode.WechatLoginDisabled)
 		return
 	}
 
 	appID := settings[service.KeyOAuthWechatAppID]
 	appSecret := settings[service.KeyOAuthWechatSecret]
 	if appID == "" || appSecret == "" {
-		response.Failed(ctx, "微信小程序未配置")
+		response.Error(ctx, errcode.WechatNotConfigured)
 		return
 	}
 
 	// 调用微信 code2session 接口获取 openid
 	openID, err := wechat.Code2Session(appID, appSecret, req.Code)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "微信 code2session 失败", slog.Any("err", err))
+		response.Error(ctx, errcode.WechatLoginFailed)
 		return
 	}
 
 	// 登录或创建用户
 	loginResp, refreshToken, err := c.userService.LoginByWechat(ctx.Request.Context(), openID)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -334,22 +335,23 @@ func (c *UserController) WechatLogin(ctx *gin.Context) {
 //	@Produce		image/png
 //	@Success		200	{file}	binary
 //	@Failure		400	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/auth/wechat/qrcode [get]
 func (c *UserController) GetWechatQRCode(ctx *gin.Context) {
 	// 读取微信配置
 	settings, err := c.settingService.GetByGroup("oauth")
 	if err != nil {
-		response.Failed(ctx, "获取微信配置失败")
+		response.Error(ctx, errcode.WechatConfigFailed)
 		return
 	}
 	if settings[service.KeyOAuthWechatEnabled] != "true" {
-		response.Failed(ctx, "微信小程序登录未启用")
+		response.Error(ctx, errcode.WechatLoginDisabled)
 		return
 	}
 	appID := settings[service.KeyOAuthWechatAppID]
 	appSecret := settings[service.KeyOAuthWechatSecret]
 	if appID == "" || appSecret == "" {
-		response.Failed(ctx, "微信小程序未配置")
+		response.Error(ctx, errcode.WechatNotConfigured)
 		return
 	}
 
@@ -359,7 +361,8 @@ func (c *UserController) GetWechatQRCode(ctx *gin.Context) {
 	// 生成小程序码
 	qrCode, err := wechat.GetUnlimitedQRCode(appID, appSecret, scene)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "生成微信小程序码失败", slog.Any("err", err))
+		response.Error(ctx, errcode.WechatLoginFailed)
 		return
 	}
 
@@ -376,11 +379,12 @@ func (c *UserController) GetWechatQRCode(ctx *gin.Context) {
 //	@Param			scene	path		string	true	"场景值"
 //	@Success		200		{object}	response.Response{data=dto.WechatPollResponse}
 //	@Failure		400		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/wechat/scene/{scene} [get]
 func (c *UserController) PollWechatScene(ctx *gin.Context) {
 	scene := ctx.Param("scene")
 	if scene == "" {
-		response.ValidateFailed(ctx, "scene 不能为空")
+		response.Error(ctx, errcode.SceneRequired)
 		return
 	}
 
@@ -396,7 +400,7 @@ func (c *UserController) PollWechatScene(ctx *gin.Context) {
 	case "confirmed":
 		loginResp, refreshToken, err := c.userService.GetLoginResponseByUserID(ctx.Request.Context(), userID)
 		if err != nil {
-			response.Failed(ctx, "获取用户信息失败")
+			response.Error(ctx, errcode.UserInfoFetchFailed)
 			return
 		}
 		auth.SetRefreshTokenCookie(ctx, refreshToken)
@@ -419,6 +423,7 @@ func (c *UserController) PollWechatScene(ctx *gin.Context) {
 //	@Param			body	body		dto.WechatConfirmRequest	true	"确认请求"
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/wechat/confirm [post]
 func (c *UserController) ConfirmWechatLogin(ctx *gin.Context) {
 	var req dto.WechatConfirmRequest
@@ -430,32 +435,32 @@ func (c *UserController) ConfirmWechatLogin(ctx *gin.Context) {
 	// 读取微信配置
 	settings, err := c.settingService.GetByGroup("oauth")
 	if err != nil {
-		response.Failed(ctx, "获取微信配置失败")
+		response.Error(ctx, errcode.WechatConfigFailed)
 		return
 	}
 	appID := settings[service.KeyOAuthWechatAppID]
 	appSecret := settings[service.KeyOAuthWechatSecret]
 	if appID == "" || appSecret == "" {
-		response.Failed(ctx, "微信小程序未配置")
+		response.Error(ctx, errcode.WechatNotConfigured)
 		return
 	}
 
 	// 用 code 换 openid
 	openID, err := wechat.Code2Session(appID, appSecret, req.Code)
 	if err != nil {
-		response.Failed(ctx, "微信身份验证失败")
+		response.Error(ctx, errcode.WechatVerifyFailed)
 		return
 	}
 
 	// 通过 openid 查找或创建用户
 	loginResp, _, err := c.userService.LoginByWechat(ctx.Request.Context(), openID)
 	if err != nil {
-		response.Failed(ctx, "微信登录失败")
+		response.Error(ctx, errcode.WechatLoginFailed)
 		return
 	}
 
 	if !c.userService.ConfirmWechatLoginScene(req.Scene, loginResp.User.ID) {
-		response.Failed(ctx, "确认失败，场景可能已过期")
+		response.Error(ctx, errcode.WechatSceneExpired)
 		return
 	}
 
@@ -472,17 +477,19 @@ func (c *UserController) ConfirmWechatLogin(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.LoginResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/refresh [post]
 func (c *UserController) RefreshToken(ctx *gin.Context) {
 	refreshToken := auth.GetRefreshTokenFromCookie(ctx)
 	if refreshToken == "" {
-		response.Failed(ctx, "未提供 refresh token")
+		response.Error(ctx, errcode.RefreshTokenRequired)
 		return
 	}
 
 	refreshResp, newRefreshToken, err := c.userService.RefreshToken(ctx.Request.Context(), refreshToken)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -502,7 +509,9 @@ func (c *UserController) RefreshToken(ctx *gin.Context) {
 //	@Param			request	body		dto.ForgotPasswordRequest	true	"邮箱地址"
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
+//	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/forgot-password [post]
 func (c *UserController) ForgotPassword(ctx *gin.Context) {
 	var req dto.ForgotPasswordRequest
@@ -513,7 +522,7 @@ func (c *UserController) ForgotPassword(ctx *gin.Context) {
 	}
 
 	if err := c.verificationService.SendPasswordReset(ctx, &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -531,6 +540,8 @@ func (c *UserController) ForgotPassword(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		429		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/auth/reset-password [post]
 func (c *UserController) ResetPassword(ctx *gin.Context) {
 	var req dto.ResetPasswordRequest
@@ -541,7 +552,7 @@ func (c *UserController) ResetPassword(ctx *gin.Context) {
 	}
 
 	if err := c.verificationService.ResetPassword(ctx.Request.Context(), &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -558,11 +569,12 @@ func (c *UserController) ResetPassword(ctx *gin.Context) {
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response
 //	@Failure		401	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/auth/logout [post]
 func (c *UserController) Logout(ctx *gin.Context) {
 	token := ctx.GetHeader("Authorization")
 	if token == "" {
-		response.Failed(ctx, "未提供令牌")
+		response.Error(ctx, errcode.TokenMissing)
 		return
 	}
 
@@ -574,7 +586,7 @@ func (c *UserController) Logout(ctx *gin.Context) {
 	refreshToken := auth.GetRefreshTokenFromCookie(ctx)
 
 	if err := c.userService.Logout(ctx.Request.Context(), token, refreshToken); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -596,17 +608,18 @@ func (c *UserController) Logout(ctx *gin.Context) {
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=dto.UserResponse}
 //	@Failure		401	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/user/profile [get]
 func (c *UserController) GetProfile(ctx *gin.Context) {
 	userID, exists := ctx.Get("user_id")
 	if !exists {
-		response.Failed(ctx, "未找到用户信息")
+		response.Error(ctx, errcode.UserNotFound)
 		return
 	}
 
 	userInfo, err := c.userService.Get(userID.(uint))
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -625,11 +638,13 @@ func (c *UserController) GetProfile(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.UserResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/user/profile [patch]
 func (c *UserController) UpdateForWeb(ctx *gin.Context) {
 	userID, exists := ctx.Get("user_id")
 	if !exists {
-		response.Failed(ctx, "未找到用户信息")
+		response.Error(ctx, errcode.UserNotFound)
 		return
 	}
 
@@ -640,13 +655,13 @@ func (c *UserController) UpdateForWeb(ctx *gin.Context) {
 	}
 
 	if err := c.userService.UpdateForWeb(userID.(uint), &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
 	userInfo, err := c.userService.Get(userID.(uint))
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -665,11 +680,12 @@ func (c *UserController) UpdateForWeb(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/user/password [put]
 func (c *UserController) ChangePassword(ctx *gin.Context) {
 	userID, exists := ctx.Get("user_id")
 	if !exists {
-		response.Failed(ctx, "未找到用户信息")
+		response.Error(ctx, errcode.UserNotFound)
 		return
 	}
 
@@ -680,7 +696,7 @@ func (c *UserController) ChangePassword(ctx *gin.Context) {
 	}
 
 	if err := c.userService.ChangePassword(userID.(uint), req.OldPassword, req.NewPassword); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -701,11 +717,12 @@ func (c *UserController) ChangePassword(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/user/password [post]
 func (c *UserController) SetPassword(ctx *gin.Context) {
 	userID, exists := ctx.Get("user_id")
 	if !exists {
-		response.Failed(ctx, "未找到用户信息")
+		response.Error(ctx, errcode.UserNotFound)
 		return
 	}
 
@@ -716,7 +733,7 @@ func (c *UserController) SetPassword(ctx *gin.Context) {
 	}
 
 	if err := c.userService.SetPassword(userID.(uint), req.Password, req.ConfirmPassword); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -735,11 +752,12 @@ func (c *UserController) SetPassword(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/user/deactivate [delete]
 func (c *UserController) DeactivateAccount(ctx *gin.Context) {
 	userID, exists := ctx.Get("user_id")
 	if !exists {
-		response.Failed(ctx, "未找到用户信息")
+		response.Error(ctx, errcode.UserNotFound)
 		return
 	}
 
@@ -750,7 +768,7 @@ func (c *UserController) DeactivateAccount(ctx *gin.Context) {
 	}
 
 	if err := c.userService.DeactivateAccount(userID.(uint), req.Password); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -771,25 +789,26 @@ func (c *UserController) DeactivateAccount(ctx *gin.Context) {
 //	@Success		200			{object}	response.Response
 //	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/user/oauth/{provider} [delete]
 func (c *UserController) UnbindOAuth(ctx *gin.Context) {
 	// 验证用户登录状态
 	userID, exists := ctx.Get("user_id")
 	if !exists {
-		response.Failed(ctx, "未登录")
+		response.Error(ctx, errcode.NotLoggedIn)
 		return
 	}
 
 	// 验证提供商类型
 	provider := ctx.Param("provider")
 	if provider != "github" && provider != "google" && provider != "qq" && provider != "oidc" && provider != "microsoft" {
-		response.ValidateFailed(ctx, "不支持的登录方式")
+		response.Error(ctx, errcode.LoginTypeUnsupported)
 		return
 	}
 
 	// 执行解绑
 	if err := c.userService.UnbindOAuth(userID.(uint), provider); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -821,6 +840,7 @@ func (c *UserController) UnbindOAuth(ctx *gin.Context) {
 //	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/users [get]
 func (c *UserController) List(ctx *gin.Context) {
 	var req dto.ListUsersRequest
@@ -831,7 +851,7 @@ func (c *UserController) List(ctx *gin.Context) {
 
 	users, total, err := c.userService.List(&req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -847,11 +867,12 @@ func (c *UserController) List(ctx *gin.Context) {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Param			request	body		dto.AdminCreateUserRequest	true	"用户信息"
-//	@Success		200		{object}	response.Response
+//	@Success		201		{object}	response.Response{data=dto.UserResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/users [post]
 func (c *UserController) Create(ctx *gin.Context) {
 	var req dto.AdminCreateUserRequest
@@ -863,23 +884,24 @@ func (c *UserController) Create(ctx *gin.Context) {
 
 	operator, ok := ctx.Get("user")
 	if !ok {
-		response.Failed(ctx, "未找到当前用户信息")
+		response.Error(ctx, errcode.CurrentUserNotFound)
 		return
 	}
 
 	authUser, ok := operator.(*model.User)
 	if !ok || authUser == nil {
-		response.Failed(ctx, "当前用户信息无效")
+		response.Error(ctx, errcode.CurrentUserInvalid)
 		return
 	}
 
 	host := upload.ExtractHostFromContext(ctx)
-	if err := c.userService.Create(authUser, &req, host); err != nil {
-		response.Failed(ctx, err.Error())
+	user, err := c.userService.Create(authUser, &req, host)
+	if err != nil {
+		response.Error(ctx, err)
 		return
 	}
 
-	response.Created(ctx, nil)
+	response.Created(ctx, user)
 }
 
 // Update 更新用户
@@ -896,11 +918,13 @@ func (c *UserController) Create(ctx *gin.Context) {
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
+//	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/users/{id} [put]
 func (c *UserController) Update(ctx *gin.Context) {
 	userID, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
 	if err != nil {
-		response.ValidateFailed(ctx, "无效的用户ID")
+		response.Error(ctx, errcode.InvalidUserID)
 		return
 	}
 
@@ -912,18 +936,18 @@ func (c *UserController) Update(ctx *gin.Context) {
 
 	operator, ok := ctx.Get("user")
 	if !ok {
-		response.Failed(ctx, "未找到当前用户信息")
+		response.Error(ctx, errcode.CurrentUserNotFound)
 		return
 	}
 
 	authUser, ok := operator.(*model.User)
 	if !ok || authUser == nil {
-		response.Failed(ctx, "当前用户信息无效")
+		response.Error(ctx, errcode.CurrentUserInvalid)
 		return
 	}
 
 	if err := c.userService.Update(authUser, uint(userID), &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -943,28 +967,29 @@ func (c *UserController) Update(ctx *gin.Context) {
 //	@Failure		400	{object}	response.Response
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/users/{id} [delete]
 func (c *UserController) Delete(ctx *gin.Context) {
 	userID, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
 	if err != nil {
-		response.ValidateFailed(ctx, "无效的用户ID")
+		response.Error(ctx, errcode.InvalidUserID)
 		return
 	}
 
 	operator, ok := ctx.Get("user")
 	if !ok {
-		response.Failed(ctx, "未找到当前用户信息")
+		response.Error(ctx, errcode.CurrentUserNotFound)
 		return
 	}
 
 	authUser, ok := operator.(*model.User)
 	if !ok || authUser == nil {
-		response.Failed(ctx, "当前用户信息无效")
+		response.Error(ctx, errcode.CurrentUserInvalid)
 		return
 	}
 
 	if err := c.userService.Delete(authUser, uint(userID)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

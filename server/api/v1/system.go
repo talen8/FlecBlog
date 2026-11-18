@@ -26,6 +26,8 @@ func NewSystemController(systemService *service.SystemService) *SystemController
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=dto.SystemStaticInfo}
+//	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
 //	@Router			/admin/system/static [get]
 func (h *SystemController) GetSystemStatic(c *gin.Context) {
 	response.Success(c, h.systemService.GetStaticInfo())
@@ -40,6 +42,8 @@ func (h *SystemController) GetSystemStatic(c *gin.Context) {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=dto.SystemDynamicInfo}
+//	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
 //	@Router			/admin/system/dynamic [get]
 func (h *SystemController) GetSystemDynamic(c *gin.Context) {
 	response.Success(c, h.systemService.GetDynamicInfo())
@@ -54,6 +58,8 @@ func (h *SystemController) GetSystemDynamic(c *gin.Context) {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=dto.CheckUpdateResponse}
+//	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
 //	@Router			/admin/system/check-update [post]
 func (h *SystemController) CheckUpdate(c *gin.Context) {
 	result := h.systemService.CheckUpdate(c.Request.Context())

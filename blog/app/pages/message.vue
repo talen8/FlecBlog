@@ -5,14 +5,13 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/message',
-  title: '留言',
-  description: '在这里留下你的足迹，分享你的想法和祝福',
+  title: $t('message.title'),
+  description: $t('message.description'),
 });
 
 const { themeConfig } = useTheme();
 
-const defaultContent = `写下你的留言，
-分享你的想法和祝福。`;
+const defaultContent = $t('message.defaultContent');
 
 const messageLines = computed(() => {
   const content = themeConfig.value['message_content'] || defaultContent;
@@ -172,7 +171,7 @@ const toggleEnvelope = () => {
           </div>
         </div>
 
-        <div v-show="!isOpen" class="hint">点击开启</div>
+        <div v-show="!isOpen" class="hint">{{ $t('common.clickEnable') }}</div>
       </div>
     </div>
 

@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"io"
 	"log/slog"
-	"net/http"
 	"runtime/debug"
 
-	"flec_blog/pkg/logsetup"
+	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/response"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,8 +20,6 @@ func Recovery() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
 			if err := recover(); err != nil {
-				requestID := requestIDOf(c)
-
 				// 读取请求体
 				body := ""
 				if c.Request.Body != nil {
@@ -48,27 +46,10 @@ func Recovery() gin.HandlerFunc {
 					slog.String("stack", string(debug.Stack())),
 				)
 
-				// 返回 500 错误给客户端
-				c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
-					"code":       500,
-					"message":    "服务器内部错误",
-					"request_id": requestID,
-				})
+				// 返回统一响应格式
+				response.Error(c, errcode.ServerError)
 			}
 		}()
 		c.Next()
 	}
-}
-
-// requestIDOf 取出本次请求的 ID
-func requestIDOf(c *gin.Context) string {
-	if id := logsetup.RequestID(c.Request.Context()); id != "" {
-		return id
-	}
-	if value, ok := c.Get("request_id"); ok {
-		if id, ok := value.(string); ok {
-			return id
-		}
-	}
-	return ""
 }

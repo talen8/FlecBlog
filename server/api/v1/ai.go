@@ -1,10 +1,13 @@
 package v1
 
 import (
+	"log/slog"
+
 	"flec_blog/config"
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
 	"flec_blog/pkg/ai"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -48,7 +51,10 @@ func (c *AIController) getAIProvider() (ai.Provider, error) {
 //	@Param			request	body		dto.AITestRequest	true	"AI配置"
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
 //	@Failure		500		{object}	response.Response
+//	@Failure		502		{object}	response.Response
 //	@Router			/admin/ai/test [post]
 func (c *AIController) TestConfig(ctx *gin.Context) {
 	var req dto.AITestRequest
@@ -64,11 +70,13 @@ func (c *AIController) TestConfig(ctx *gin.Context) {
 	}
 	provider, err := ai.GetProvider(cfg)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "AI 配置不可用", slog.Any("err", err))
+		response.Error(ctx, errcode.AIConfigFailed)
 		return
 	}
 	if err := provider.Test(); err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "AI 服务连通性测试失败", slog.Any("err", err))
+		response.Error(ctx, errcode.AIServiceFailed)
 		return
 	}
 	response.Success(ctx, nil)
@@ -86,7 +94,9 @@ func (c *AIController) TestConfig(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.AISummaryResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
 //	@Failure		500		{object}	response.Response
+//	@Failure		502		{object}	response.Response
 //	@Router			/admin/ai/summary [post]
 func (c *AIController) Summary(ctx *gin.Context) {
 	var req dto.AISummaryRequest
@@ -97,13 +107,15 @@ func (c *AIController) Summary(ctx *gin.Context) {
 
 	provider, err := c.getAIProvider()
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "获取 AI 服务配置失败", slog.Any("err", err))
+		response.Error(ctx, errcode.AIConfigFailed)
 		return
 	}
 
 	summary, err := provider.GenerateSummary(req.Content)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "生成文章摘要失败", slog.Any("err", err))
+		response.Error(ctx, errcode.AIServiceFailed)
 		return
 	}
 
@@ -122,7 +134,9 @@ func (c *AIController) Summary(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.AIAISummaryResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
 //	@Failure		500		{object}	response.Response
+//	@Failure		502		{object}	response.Response
 //	@Router			/admin/ai/ai-summary [post]
 func (c *AIController) AISummary(ctx *gin.Context) {
 	var req dto.AIAISummaryRequest
@@ -133,13 +147,15 @@ func (c *AIController) AISummary(ctx *gin.Context) {
 
 	provider, err := c.getAIProvider()
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "获取 AI 服务配置失败", slog.Any("err", err))
+		response.Error(ctx, errcode.AIConfigFailed)
 		return
 	}
 
 	aiSummary, err := provider.GenerateAISummary(req.Content)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "生成 AI 摘要失败", slog.Any("err", err))
+		response.Error(ctx, errcode.AIServiceFailed)
 		return
 	}
 
@@ -158,7 +174,9 @@ func (c *AIController) AISummary(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.AITitleResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
 //	@Failure		500		{object}	response.Response
+//	@Failure		502		{object}	response.Response
 //	@Router			/admin/ai/title [post]
 func (c *AIController) Title(ctx *gin.Context) {
 	var req dto.AITitleRequest
@@ -169,13 +187,15 @@ func (c *AIController) Title(ctx *gin.Context) {
 
 	provider, err := c.getAIProvider()
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "获取 AI 服务配置失败", slog.Any("err", err))
+		response.Error(ctx, errcode.AIConfigFailed)
 		return
 	}
 
 	titles, err := provider.GenerateTitle(req.Content)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "生成标题失败", slog.Any("err", err))
+		response.Error(ctx, errcode.AIServiceFailed)
 		return
 	}
 

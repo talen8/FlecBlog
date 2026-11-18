@@ -1,8 +1,11 @@
 package v1
 
 import (
+	"log/slog"
+
 	"flec_blog/internal/model"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 	"flec_blog/pkg/upload"
 
@@ -40,11 +43,13 @@ func NewSettingController(settingService *service.SettingService, db *gorm.DB, u
 //	@Success		200		{object}	response.Response{data=dto.SettingGroupResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/settings/{group} [get]
 func (c *SettingController) GetGroup(ctx *gin.Context) {
 	group := ctx.Param("group")
 	if group == "" {
-		response.ValidateFailed(ctx, "配置分组不能为空")
+		response.Error(ctx, errcode.SettingGroupRequired)
 		return
 	}
 
@@ -59,7 +64,9 @@ func (c *SettingController) GetGroup(ctx *gin.Context) {
 	// 使用服务层方法获取所有配置项
 	settingsMap, err := c.settingService.GetGroupForCaller(group, callerRole)
 	if err != nil {
-		response.Failed(ctx, "获取配置失败: "+err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "获取配置失败",
+			slog.String("group", group), slog.String("caller", callerRole), slog.Any("err", err))
+		response.Error(ctx, errcode.GetSettingFailed)
 		return
 	}
 
@@ -79,11 +86,13 @@ func (c *SettingController) GetGroup(ctx *gin.Context) {
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/settings/{group} [patch]
 func (c *SettingController) UpdateGroup(ctx *gin.Context) {
 	group := ctx.Param("group")
 	if group == "" {
-		response.ValidateFailed(ctx, "配置分组不能为空")
+		response.Error(ctx, errcode.SettingGroupRequired)
 		return
 	}
 
@@ -94,13 +103,14 @@ func (c *SettingController) UpdateGroup(ctx *gin.Context) {
 	}
 
 	if len(settings) == 0 {
-		response.ValidateFailed(ctx, "配置内容不能为空")
+		response.Error(ctx, errcode.SettingContentRequired)
 		return
 	}
 
 	// 调用 service 更新配置
 	if err := c.settingService.UpdateGroup(group, settings); err != nil {
-		response.Failed(ctx, "更新配置失败: "+err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "更新配置失败", slog.String("group", group), slog.Any("err", err))
+		response.Error(ctx, errcode.UpdateSettingFailed)
 		return
 	}
 
@@ -109,7 +119,7 @@ func (c *SettingController) UpdateGroup(ctx *gin.Context) {
 		_ = c.uploadManager.ReloadStorage()
 	}
 
-	response.Success(ctx, nil, "配置更新成功")
+	response.Success(ctx, nil)
 }
 
 // ResetMCPSecret 重置 MCP Secret
@@ -122,16 +132,18 @@ func (c *SettingController) UpdateGroup(ctx *gin.Context) {
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=map[string]string}
 //	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
 //	@Failure		500	{object}	response.Response
 //	@Router			/admin/settings/ai/mcp-secret/reset [put]
 func (c *SettingController) ResetMCPSecret(ctx *gin.Context) {
 	secret, err := c.settingService.ResetMCPSecret()
 	if err != nil {
-		response.Failed(ctx, "重置 MCP Secret 失败: "+err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "重置 MCP Secret 失败", slog.Any("err", err))
+		response.Error(ctx, errcode.ResetMCPSecretFailed)
 		return
 	}
 
-	response.Success(ctx, gin.H{"secret": secret}, "MCP Secret 重置成功")
+	response.Success(ctx, gin.H{"secret": secret})
 }
 
 // ============ 前台公开接口 ============
@@ -151,14 +163,15 @@ func (c *SettingController) ResetMCPSecret(ctx *gin.Context) {
 func (c *SettingController) GetPublicSettingGroup(ctx *gin.Context) {
 	group := ctx.Param("group")
 	if group == "" {
-		response.ValidateFailed(ctx, "配置分组不能为空")
+		response.Error(ctx, errcode.SettingGroupRequired)
 		return
 	}
 
 	// 使用通用方法获取该分组的公开配置
 	settings, err := c.settingService.GetByGroup(group, true)
 	if err != nil {
-		response.Failed(ctx, "获取配置失败: "+err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "获取公开配置失败", slog.String("group", group), slog.Any("err", err))
+		response.Error(ctx, errcode.GetSettingFailed)
 		return
 	}
 

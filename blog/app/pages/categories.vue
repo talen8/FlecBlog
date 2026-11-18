@@ -7,8 +7,8 @@ const { categories } = useCategories();
 
 const { title } = usePageSeo({
   path: '/categories',
-  title: '分类',
-  description: '浏览所有文章分类，探索不同主题的技术与生活内容',
+  title: $t('nav.categories'),
+  description: $t('categories.description'),
 });
 </script>
 

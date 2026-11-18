@@ -56,6 +56,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 	}
 	siteName := c.config.Basic.Title
 	siteDescription := c.config.Basic.Description
+	rssLanguage := resolveRSSLanguage(c.config.Basic.SiteLanguage)
 	fallbackTime := time.Now().UTC().Truncate(time.Second)
 
 	sort.SliceStable(articles, func(i, j int) bool {
@@ -92,7 +93,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 			Title:         siteName,
 			Link:          canonicalURL,
 			Description:   siteDescription,
-			Language:      "zh-CN",
+			Language:      rssLanguage,
 			LastBuildDate: feedUpdatedAt.Format(time.RFC1123Z),
 			AtomLink: RSSAtomLink{
 				Href: fmt.Sprintf("%s/rss.xml", baseURL),
@@ -136,6 +137,18 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 
 	ctx.Header("Content-Type", "application/rss+xml; charset=utf-8")
 	ctx.String(200, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"+string(xmlData))
+}
+
+// resolveRSSLanguage 将站点语言转换为 RSS <language> 标签
+func resolveRSSLanguage(code string) string {
+	switch code {
+	case "zh":
+		return "zh-CN"
+	case "en":
+		return "en-US"
+	default:
+		return "zh-CN"
+	}
 }
 
 // RSS 2.0 结构定义

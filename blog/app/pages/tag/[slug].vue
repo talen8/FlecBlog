@@ -24,15 +24,15 @@ watch(
 
 // 动态页面标题
 useHead({
-  title: () => (tag.value ? `标签:${tag.value.name}` : undefined),
+  title: () => (tag.value ? $t('seo.tagTitlePrefix', { name: tag.value.name }) : undefined),
 });
 
 useSeoMeta({
-  title: () => (tag.value ? `标签 - ${tag.value.name}` : '标签'),
+  title: () => (tag.value ? $t('seo.tagTitle', { name: tag.value.name }) : $t('nav.tags')),
   description: () =>
     tag.value
-      ? `浏览 ${tag.value.name} 标签下的 ${total.value} 篇文章，发现更多相关内容`
-      : '浏览标签下的文章',
+      ? $t('seo.tagDescription', { name: tag.value.name, n: total.value })
+      : $t('seo.tagDescriptionFallback'),
 });
 
 // 处理分页变化
@@ -49,7 +49,7 @@ const handlePageChange = (p: number) => {
     <FeaturesArchiveArticleList
       v-if="tag"
       :articles="articles"
-      :title="`标签 - ${tag.name}`"
+      :title="$t('seo.tagTitle', { name: tag.name })"
       :total="total"
     />
 

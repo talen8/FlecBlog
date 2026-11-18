@@ -177,7 +177,7 @@ provideCommentContext({
     <div class="comments-header">
       <h3 class="comments-title">
         <i class="ri-chat-3-line" />
-        评论
+        {{ $t('comment.title') }}
         <ClientOnly>
           <span v-if="totalCommentsCount > 0" class="comments-count"
             >({{ totalCommentsCount }})</span

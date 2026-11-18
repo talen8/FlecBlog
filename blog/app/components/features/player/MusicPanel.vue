@@ -29,9 +29,9 @@ const isLoading = computed(() => state.value.loading || state.value.buffering);
 
 /** 播放顺序对应的图标与文案 */
 const modeIcons: Record<string, { icon: string; label: string }> = {
-  list: { icon: 'ri-list-ordered', label: '顺序播放' },
-  random: { icon: 'ri-shuffle-line', label: '随机播放' },
-  single: { icon: 'ri-repeat-one-line', label: '单曲循环' },
+  list: { icon: 'ri-list-ordered', label: $t('player.playModeList') },
+  random: { icon: 'ri-shuffle-line', label: $t('player.playModeRandom') },
+  single: { icon: 'ri-repeat-one-line', label: $t('player.playModeSingle') },
 };
 
 const currentMode = computed(() => modeIcons[state.value.mode] ?? modeIcons.list);
@@ -222,18 +222,24 @@ const onBodyLeave = (el: Element) => {
 
           <!-- 控制栏 -->
           <div class="panel-controls">
-            <button class="ctrl" title="上一首" @click="prev">
+            <button class="ctrl" :title="$t('player.prevTrack')" @click="prev">
               <i class="ri-skip-back-fill" />
             </button>
             <button
               class="ctrl ctrl-play"
-              :title="isLoading ? '加载中' : state.playing ? '暂停' : '播放'"
+              :title="
+                isLoading
+                  ? $t('common.loading')
+                  : state.playing
+                    ? $t('common.pause')
+                    : $t('common.play')
+              "
               @click="toggle"
             >
               <i v-if="isLoading" class="ri-loader-4-line spinning" />
               <i v-else :class="state.playing ? 'ri-pause-fill' : 'ri-play-fill'" />
             </button>
-            <button class="ctrl" title="下一首" @click="next()">
+            <button class="ctrl" :title="$t('player.nextTrack')" @click="next()">
               <i class="ri-skip-forward-fill" />
             </button>
             <button class="ctrl" :title="currentMode?.label" @click="cycleMode">
@@ -247,7 +253,7 @@ const onBodyLeave = (el: Element) => {
                 max="1"
                 step="0.01"
                 :value="state.volume"
-                title="音量"
+                :title="$t('player.volume')"
                 @input="onVolume"
               />
             </div>

@@ -7,7 +7,7 @@ const { isExpanded, toggleExpand } = useExpandable();
   <div class="card-widget card-categories">
     <div class="item-headline" :class="{ 'is-expanded': isExpanded }">
       <i class="ri-folder-6-fill" />
-      <span>分类</span>
+      <span>{{ $t('nav.categories') }}</span>
       <i
         class="collapse-icon ri-arrow-left-s-fill"
         :class="{ 'is-expanded': isExpanded }"
@@ -19,7 +19,7 @@ const { isExpanded, toggleExpand } = useExpandable();
         <router-link
           class="card-list-link"
           :to="category.url"
-          :aria-label="`查看分类 ${category.name}，共 ${category.count} 篇文章`"
+          :aria-label="$t('nav.viewCategory', { name: category.name, n: category.count })"
         >
           <span class="card-list-name">{{ category.name }}</span>
           <span class="card-list-count" aria-hidden="true">{{ category.count }}</span>

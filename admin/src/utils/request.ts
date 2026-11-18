@@ -127,6 +127,12 @@ request.interceptors.response.use(
       }
     }
 
+    // 非 401 错误：提取后端 message，保持与 HTTP 200 + code!==0 相同的展示路径
+    const apiMessage = (error.response?.data as ApiResponse | undefined)?.message;
+    if (apiMessage) {
+      return Promise.reject(new Error(apiMessage));
+    }
+
     // 其他错误直接返回
     return Promise.reject(error);
   }

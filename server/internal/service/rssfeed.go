@@ -13,6 +13,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/notification"
 	"flec_blog/pkg/utils"
@@ -249,7 +250,7 @@ func (s *RssFeedService) friendCircleItems(ctx context.Context) ([]dto.FriendCir
 // SetArticleBlockCircle 设置单篇 RSS 文章的友圈屏蔽状态
 func (s *RssFeedService) SetArticleBlockCircle(ctx context.Context, id uint, block bool) error {
 	if _, err := s.repo.GetByID(ctx, id); err != nil {
-		return errors.New("文章不存在")
+		return errcode.ArticleNotFound
 	}
 	if err := s.repo.SetBlockCircle(ctx, id, block); err != nil {
 		return err
@@ -270,7 +271,7 @@ func (s *RssFeedService) InvalidateCircleCache() {
 func (s *RssFeedService) MarkRead(ctx context.Context, id uint) error {
 	_, err := s.repo.GetByID(ctx, id)
 	if err != nil {
-		return errors.New("文章不存在")
+		return errcode.ArticleNotFound
 	}
 	return s.repo.MarkRead(ctx, id)
 }

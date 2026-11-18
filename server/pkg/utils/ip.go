@@ -11,16 +11,22 @@ import (
 )
 
 var (
-	ipAPIURL = "http://ip-api.com/json/%s?lang=zh-CN"
-	ipMu     sync.RWMutex
+	ipAPIURL   = "http://ip-api.com/json/%s?lang=zh-CN"
+	ipLanguage = "zh-CN"
+	ipMu       sync.RWMutex
 )
 
 // SetIPApiURL 设置 IP 归属地查询 API URL
-func SetIPApiURL(url string) {
+func SetIPApiURL(url, language string) {
+	ipMu.Lock()
+	defer ipMu.Unlock()
 	if url != "" {
-		ipMu.Lock()
 		ipAPIURL = url
-		ipMu.Unlock()
+	}
+	if language == "en" {
+		ipLanguage = "en"
+	} else if language != "" {
+		ipLanguage = "zh-CN"
 	}
 }
 
@@ -45,7 +51,10 @@ func GetIPLocation(ip string) string {
 		return "本地"
 	}
 
-	resp, err := httpClient.Get(fmt.Sprintf(ipAPIURL, ip))
+	ipMu.RLock()
+	target := strings.Replace(fmt.Sprintf(ipAPIURL, ip), "lang=zh-CN", "lang="+ipLanguage, 1)
+	ipMu.RUnlock()
+	resp, err := httpClient.Get(target)
 	if err != nil {
 		return "未知"
 	}

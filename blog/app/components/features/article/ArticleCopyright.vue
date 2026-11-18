@@ -19,7 +19,7 @@ const articleUrl = computed(() => {
       <div class="copyright-link">{{ articleUrl }}</div>
       <div class="copyright-info">
         <div class="info-item">
-          <span class="label">作者</span>
+          <span class="label">{{ $t('common.author') }}</span>
           <span class="value">
             <a
               v-if="basicConfig.home_url"
@@ -34,15 +34,15 @@ const articleUrl = computed(() => {
           </span>
         </div>
         <div class="info-item">
-          <span class="label">发布时间</span>
+          <span class="label">{{ $t('article.publishedAt') }}</span>
           <span class="value">{{ formatDate(article.publish_time) }}</span>
         </div>
         <div v-if="article.update_time" class="info-item">
-          <span class="label">更新时间</span>
+          <span class="label">{{ $t('article.updatedAt') }}</span>
           <span class="value">{{ formatDate(article.update_time) }}</span>
         </div>
         <div class="info-item">
-          <span class="label">许可协议</span>
+          <span class="label">{{ $t('article.license') }}</span>
           <span class="value">
             <a
               :href="license.url"

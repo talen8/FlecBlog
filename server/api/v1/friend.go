@@ -5,6 +5,7 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -29,11 +30,12 @@ func NewFriendController(friendService *service.FriendService) *FriendController
 //	@Tags			友链
 //	@Produce		json
 //	@Success		200	{object}	response.Response{data=dto.GroupedFriendsResponse}
+//	@Failure		500	{object}	response.Response
 //	@Router			/friends [get]
 func (c *FriendController) ListForWeb(ctx *gin.Context) {
 	result, err := c.friendService.ListForWeb(ctx.Request.Context())
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -52,12 +54,13 @@ func (c *FriendController) ListForWeb(ctx *gin.Context) {
 //	@Success		201		{object}	response.Response
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/friends/apply [post]
 func (c *FriendController) ApplyFriend(ctx *gin.Context) {
 	// 获取当前登录用户ID
 	userID, exists := ctx.Get("user_id")
 	if !exists {
-		response.Unauthorized(ctx, "请先登录")
+		response.Error(ctx, errcode.LoginRequired)
 		return
 	}
 
@@ -68,7 +71,7 @@ func (c *FriendController) ApplyFriend(ctx *gin.Context) {
 	}
 
 	if err := c.friendService.ApplyFriend(ctx.Request.Context(), &req, userID.(uint)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -87,8 +90,10 @@ func (c *FriendController) ApplyFriend(ctx *gin.Context) {
 //	@Param			page		query		int	false	"页码"
 //	@Param			page_size	query		int	false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response
+//	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/friends/types [get]
 func (c *FriendController) ListTypes(ctx *gin.Context) {
 	var req dto.ListFriendTypeRequest
@@ -99,7 +104,7 @@ func (c *FriendController) ListTypes(ctx *gin.Context) {
 
 	types, total, err := c.friendService.ListTypes(ctx.Request.Context(), req.Page, req.PageSize)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -119,6 +124,7 @@ func (c *FriendController) ListTypes(ctx *gin.Context) {
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/friends/types [post]
 func (c *FriendController) CreateType(ctx *gin.Context) {
 	var req dto.CreateFriendTypeRequest
@@ -128,7 +134,7 @@ func (c *FriendController) CreateType(ctx *gin.Context) {
 	}
 
 	if err := c.friendService.CreateType(ctx.Request.Context(), &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -150,6 +156,7 @@ func (c *FriendController) CreateType(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/friends/types/{id} [put]
 func (c *FriendController) UpdateType(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -165,7 +172,7 @@ func (c *FriendController) UpdateType(ctx *gin.Context) {
 	}
 
 	if err := c.friendService.UpdateType(ctx.Request.Context(), uint(id), &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -185,6 +192,7 @@ func (c *FriendController) UpdateType(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/friends/types/{id} [delete]
 func (c *FriendController) DeleteType(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -194,7 +202,7 @@ func (c *FriendController) DeleteType(ctx *gin.Context) {
 	}
 
 	if err := c.friendService.DeleteType(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -221,8 +229,10 @@ func (c *FriendController) DeleteType(ctx *gin.Context) {
 //	@Param			rss_status			query		string	false	"RSS状态: no_rss=无订阅, normal=正常订阅, warning=三个月未更新, danger=六个月未更新"
 //	@Param			has_screenshot		query		bool	false	"是否包含截图"
 //	@Success		200					{object}	response.Response
+//	@Failure		400					{object}	response.Response
 //	@Failure		401					{object}	response.Response
 //	@Failure		403					{object}	response.Response
+//	@Failure		500					{object}	response.Response
 //	@Router			/admin/friends [get]
 func (c *FriendController) List(ctx *gin.Context) {
 	var req dto.ListFriendRequest
@@ -233,7 +243,7 @@ func (c *FriendController) List(ctx *gin.Context) {
 
 	friends, total, err := c.friendService.List(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -253,6 +263,8 @@ func (c *FriendController) List(ctx *gin.Context) {
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
+//	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/friends [post]
 func (c *FriendController) Create(ctx *gin.Context) {
 	var req dto.CreateFriendRequest
@@ -262,7 +274,7 @@ func (c *FriendController) Create(ctx *gin.Context) {
 	}
 
 	if _, err := c.friendService.Create(ctx.Request.Context(), &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -284,6 +296,7 @@ func (c *FriendController) Create(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/friends/{id} [put]
 func (c *FriendController) Update(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -299,7 +312,7 @@ func (c *FriendController) Update(ctx *gin.Context) {
 	}
 
 	if err := c.friendService.Update(ctx.Request.Context(), uint(id), &req); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -320,6 +333,7 @@ func (c *FriendController) Update(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/friends/{id} [delete]
 func (c *FriendController) Delete(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -329,7 +343,7 @@ func (c *FriendController) Delete(ctx *gin.Context) {
 	}
 
 	if err := c.friendService.Delete(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

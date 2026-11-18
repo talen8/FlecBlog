@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"flec_blog/config"
+	"flec_blog/pkg/i18n"
 )
 
 // telegramAPIBase 直连时的 Telegram Bot API 根地址
@@ -75,15 +76,15 @@ func (t *TelegramChannel) renderTelegramText(msg Message) string {
 // renderCommentText 评论通知
 func (t *TelegramChannel) renderCommentText(msg Message) string {
 	return joinTelegramBlocks(
-		"📬 收到了新的评论通知",
+		i18n.Text("channel.comment.title"),
 		joinTelegramLines(
-			telegramField("来源", getString(msg.Data, "page_title")),
-			telegramField("评论者", msg.SenderName),
-			telegramField("评论内容", getString(msg.Data, "comment_content")),
+			telegramField(i18n.Text("channel.field.source"), getString(msg.Data, "page_title")),
+			telegramField(i18n.Text("channel.field.commenter"), msg.SenderName),
+			telegramField(i18n.Text("channel.field.commentContent"), getString(msg.Data, "comment_content")),
 		),
 		joinTelegramLines(
-			telegramField("查看", t.cfg.Basic.BlogURL+getString(msg.Data, "page_link")),
-			telegramField("详情", t.cfg.Basic.AdminURL+"/comments"),
+			telegramField(i18n.Text("channel.field.view"), t.cfg.Basic.BlogURL+getString(msg.Data, "page_link")),
+			telegramField(i18n.Text("channel.field.detail"), t.cfg.Basic.AdminURL+"/comments"),
 		),
 	)
 }
@@ -91,25 +92,25 @@ func (t *TelegramChannel) renderCommentText(msg Message) string {
 // renderFriendApplyText 友链申请
 func (t *TelegramChannel) renderFriendApplyText(msg Message) string {
 	return joinTelegramBlocks(
-		"🔗 收到了新的友链申请",
+		i18n.Text("channel.friendApply.title"),
 		joinTelegramLines(
-			telegramField("名称", getString(msg.Data, "site_name")),
-			telegramField("地址", getString(msg.Data, "site_url")),
-			telegramField("描述", getString(msg.Data, "site_description")),
+			telegramField(i18n.Text("channel.field.name"), getString(msg.Data, "site_name")),
+			telegramField(i18n.Text("channel.field.url"), getString(msg.Data, "site_url")),
+			telegramField(i18n.Text("channel.field.description"), getString(msg.Data, "site_description")),
 		),
-		telegramField("详情", t.cfg.Basic.AdminURL+"/friends"),
+		telegramField(i18n.Text("channel.field.detail"), t.cfg.Basic.AdminURL+"/friends"),
 	)
 }
 
 // renderFeedbackText 反馈投诉
 func (t *TelegramChannel) renderFeedbackText(msg Message) string {
 	return joinTelegramBlocks(
-		"📝 收到了新的反馈投诉",
+		i18n.Text("channel.feedback.title"),
 		joinTelegramLines(
-			telegramField("工单号", getString(msg.Data, "ticket_no")),
-			telegramField("举报类型", getString(msg.Data, "report_type_text")),
+			telegramField(i18n.Text("channel.field.ticketNo"), getString(msg.Data, "ticket_no")),
+			telegramField(i18n.Text("channel.field.reportType"), getString(msg.Data, "report_type_text")),
 		),
-		telegramField("详情", fmt.Sprintf("%s/feedback/%d", t.cfg.Basic.AdminURL, getUint(msg.Data, "feedback_id"))),
+		telegramField(i18n.Text("channel.field.detail"), fmt.Sprintf("%s/feedback/%d", t.cfg.Basic.AdminURL, getUint(msg.Data, "feedback_id"))),
 	)
 }
 
@@ -118,7 +119,7 @@ func (t *TelegramChannel) renderRssFeedText(msg Message) string {
 	articles, unread := rssDigest(msg)
 
 	var list strings.Builder
-	fmt.Fprintf(&list, "未读文章：%d 篇", unread)
+	fmt.Fprintf(&list, i18n.Text("channel.rss.unread"), unread)
 	for i, article := range articles {
 		fmt.Fprintf(&list, "\n%d. 《%s》\n   %s", i+1, article.Title, article.Link)
 		if article.FriendName != "" {
@@ -127,9 +128,9 @@ func (t *TelegramChannel) renderRssFeedText(msg Message) string {
 	}
 
 	return joinTelegramBlocks(
-		"📰 RSS订阅日报",
+		i18n.Text("channel.rss.title"),
 		list.String(),
-		telegramField("查看详情", t.cfg.Basic.AdminURL+"/rssfeed"),
+		telegramField(i18n.Text("channel.field.viewDetail"), t.cfg.Basic.AdminURL+"/rssfeed"),
 	)
 }
 
@@ -137,7 +138,7 @@ func (t *TelegramChannel) renderRssFeedText(msg Message) string {
 func (t *TelegramChannel) renderFallbackText(msg Message) string {
 	title := msg.Title
 	if title == "" {
-		title = "📢 站点通知"
+		title = i18n.Text("channel.fallback.title")
 	}
 	return joinTelegramBlocks(title, msg.Content, t.absoluteURL(msg.Link))
 }
@@ -171,10 +172,10 @@ func joinTelegram(sep string, parts ...string) string {
 	return strings.Join(out, sep)
 }
 
-// telegramField 拼「标签：值」，值为空时整段省略
+// telegramField 拼「标签+分隔符+值」，值为空时整段省略
 func telegramField(label, value string) string {
 	if value == "" {
 		return ""
 	}
-	return label + "：" + value
+	return label + i18n.Text("channel.fieldSeparator") + value
 }

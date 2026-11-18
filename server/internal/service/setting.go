@@ -9,6 +9,7 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
 	"flec_blog/pkg/auth"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/utils"
 
@@ -36,6 +37,7 @@ const (
 	KeyBasicIPApiURL      = "ip_api_url"      // IP 归属地查询 URL（%s 为 IP）
 	KeyBasicCoverMakerAPI = "cover_maker_api" // 封面制作图片源 API
 	KeyBasicWorkerProxy   = "worker_proxy"    // Cloudflare Worker 代理地址
+	KeyBasicSiteLanguage  = "site_language"   // 站点语言（zh / en）
 )
 
 // 配置键常量 - Notification 相关
@@ -330,7 +332,6 @@ func (s *SettingService) ApplyDatabaseConfig(cfg *config.Config) error {
 		}
 		if v, ok := basicSettings[KeyBasicIPApiURL]; ok && v != "" {
 			cfg.Basic.IPApiURL = v
-			utils.SetIPApiURL(v)
 		}
 		if v, ok := basicSettings[KeyBasicCoverMakerAPI]; ok && v != "" {
 			cfg.Basic.CoverMakerAPI = v
@@ -339,6 +340,11 @@ func (s *SettingService) ApplyDatabaseConfig(cfg *config.Config) error {
 			cfg.Basic.WorkerProxy = v
 			auth.SetWorkerProxy(v)
 		}
+		if v, ok := basicSettings[KeyBasicSiteLanguage]; ok && v != "" {
+			cfg.Basic.SiteLanguage = v
+		}
+		utils.SetIPApiURL(cfg.Basic.IPApiURL, cfg.Basic.SiteLanguage)
+		i18n.SetLanguage(cfg.Basic.SiteLanguage)
 	}
 
 	// 加载 Notification 配置

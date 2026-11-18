@@ -86,29 +86,34 @@ const handleLogout = () => {
 
 <template>
   <div class="nav-button">
-    <button class="brighten" aria-label="搜索" @click="openSearch">
+    <button class="brighten" :aria-label="$t('common.search')" @click="openSearch">
       <i class="ri-search-line ri-xl" />
     </button>
     <button
       class="brighten"
-      aria-label="随机阅读"
+      :aria-label="$t('nav.randomRead')"
       :disabled="isRandomLoading"
       @click="handleRandom"
     >
       <i class="ri-shuffle-line ri-xl" />
     </button>
     <!-- 主题切换按钮 - 使用 CSS 控制图标显示，避免 SSR 闪烁 -->
-    <button class="brighten theme-toggle" aria-label="切换主题" @click="toggleTheme">
+    <button class="brighten theme-toggle" :aria-label="$t('nav.themeToggle')" @click="toggleTheme">
       <i class="ri-moon-line ri-xl theme-icon-moon" />
       <i class="ri-sun-line ri-xl theme-icon-sun" />
     </button>
     <!-- 登录按钮 - 客户端渲染避免 hydration mismatch -->
     <ClientOnly>
-      <button v-if="!isLoggedIn" class="brighten login-btn" aria-label="登录" @click="openLogin">
+      <button
+        v-if="!isLoggedIn"
+        class="brighten login-btn"
+        :aria-label="$t('auth.login')"
+        @click="openLogin"
+      >
         <i class="ri-user-line ri-xl" />
       </button>
       <div v-else ref="userMenuRef" class="user-menu">
-        <button class="brighten user-btn" aria-label="用户菜单" @click="toggleUserMenu">
+        <button class="brighten user-btn" :aria-label="$t('nav.userMenu')" @click="toggleUserMenu">
           <i class="ri-user-3-fill ri-xl" />
         </button>
         <Transition name="dropdown">
@@ -122,7 +127,7 @@ const handleLogout = () => {
             </div>
             <a href="/profile" class="dropdown-item" @click="showUserMenu = false">
               <i class="ri-user-settings-line" />
-              个人设置
+              {{ $t('nav.profileSettings') }}
             </a>
             <a
               href="/notifications"
@@ -130,25 +135,29 @@ const handleLogout = () => {
               @click="showUserMenu = false"
             >
               <i class="ri-notification-3-line" />
-              <span>通知中心</span>
+              <span>{{ $t('nav.notificationCenter') }}</span>
               <span v-if="unreadCount > 0" class="notification-badge">{{
                 unreadCount > 99 ? '99+' : unreadCount
               }}</span>
             </a>
             <button class="dropdown-item" @click="handleLogout">
               <i class="ri-logout-box-line" />
-              退出登录
+              {{ $t('auth.logout') }}
             </button>
           </div>
         </Transition>
       </div>
       <template #fallback>
-        <button class="brighten login-btn" aria-label="登录">
+        <button class="brighten login-btn" :aria-label="$t('auth.login')">
           <i class="ri-user-line ri-xl" />
         </button>
       </template>
     </ClientOnly>
-    <button class="button-menu brighten" aria-label="打开菜单" @click="emit('toggleDrawer')">
+    <button
+      class="button-menu brighten"
+      :aria-label="$t('nav.openMenu')"
+      @click="emit('toggleDrawer')"
+    >
       <i class="ri-menu-line ri-xl" />
     </button>
   </div>

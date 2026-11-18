@@ -8,8 +8,8 @@ const total = computed(() => list.value?.total ?? 0);
 
 const { title } = usePageSeo({
   path: '/archive',
-  title: '归档',
-  description: () => `浏览所有文章归档，共 ${total.value} 篇文章，按时间顺序查看历史文章`,
+  title: $t('nav.archive'),
+  description: () => $t('seo.archiveDescription', { n: total.value }),
 });
 
 // 处理分页变化

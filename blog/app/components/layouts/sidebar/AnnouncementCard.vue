@@ -77,7 +77,7 @@ const showAnnouncement = computed(() => hasVisibleAnnouncementContent(announceme
   <div v-if="showAnnouncement" class="card-widget card-announcement">
     <div class="item-headline">
       <i class="ri-megaphone-line announcement-icon" />
-      <span>公告</span>
+      <span>{{ $t('nav.announcement') }}</span>
     </div>
     <!-- eslint-disable-next-line vue/no-v-html -- 公告内容来自后台配置，为可信内容 -->
     <div class="announcement-content" v-html="announcementHtml" />

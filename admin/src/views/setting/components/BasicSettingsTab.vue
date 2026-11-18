@@ -65,6 +65,16 @@
       />
     </el-form-item>
 
+    <el-form-item>
+      <template #label>
+        <span :class="{ 'field-modified': isFieldModified('site_language') }">站点语言</span>
+      </template>
+      <el-select v-model="form.site_language" :disabled="loading" style="width: 220px">
+        <el-option label="简体中文" value="zh" />
+        <el-option label="English - AI 翻译，不保证准确" value="en" />
+      </el-select>
+    </el-form-item>
+
     <el-divider content-position="left">站长信息</el-divider>
 
     <el-form-item>

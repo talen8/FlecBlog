@@ -42,7 +42,7 @@ export const useUser = () => {
   return {
     userInfo,
     userAvatar: computed(() => getAvatarUrl(userInfo.value || {})),
-    userNickname: computed(() => userInfo.value?.nickname || '用户'),
+    userNickname: computed(() => userInfo.value?.nickname || $t('common.user')),
     userEmail: computed(() => userInfo.value?.email || ''),
     fetchUserInfo,
     clearUserInfo,

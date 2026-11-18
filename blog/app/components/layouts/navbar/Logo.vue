@@ -4,7 +4,7 @@ const { basicConfig } = useSysConfig();
 
 <template>
   <div class="logo-container">
-    <a href="/" class="logo brighten" aria-label="返回首页">
+    <a href="/" class="logo brighten" :aria-label="$t('nav.backToHome')">
       {{ basicConfig.subtitle }}
     </a>
   </div>

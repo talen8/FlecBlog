@@ -5,6 +5,7 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/response"
 
@@ -63,11 +64,13 @@ func (h *StatsHandler) Collect(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Success		200	{object}	response.Response{data=dto.SiteStatsResponse}
+//	@Failure		500	{object}	response.Response
 //	@Router			/stats/site [get]
 func (h *StatsHandler) GetSiteStats(c *gin.Context) {
 	stats, err := h.statsService.GetSiteStats()
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 
@@ -82,11 +85,13 @@ func (h *StatsHandler) GetSiteStats(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Success		200	{object}	response.Response{data=dto.ArchivesResponse}
+//	@Failure		500	{object}	response.Response
 //	@Router			/stats/archives [get]
 func (h *StatsHandler) GetArchives(c *gin.Context) {
 	archives, err := h.statsService.GetArchives()
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 
@@ -104,11 +109,15 @@ func (h *StatsHandler) GetArchives(c *gin.Context) {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=dto.DashboardStats}
+//	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/stats/dashboard [get]
 func (h *StatsHandler) GetDashboard(c *gin.Context) {
 	stats, err := h.statsService.GetDashboardStats()
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 
@@ -127,6 +136,10 @@ func (h *StatsHandler) GetDashboard(c *gin.Context) {
 //	@Param			end_date	query		string	true	"结束日期 YYYY-MM-DD"			example(2025-10-05)
 //	@Param			type		query		string	false	"统计类型 daily/weekly/monthly"	default(daily)	Enums(daily, weekly, monthly)
 //	@Success		200			{object}	response.Response{data=[]dto.TrendData}
+//	@Failure		400			{object}	response.Response
+//	@Failure		401			{object}	response.Response
+//	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/stats/trend [get]
 func (h *StatsHandler) GetTrend(c *gin.Context) {
 	var req dto.GetTrendRequest
@@ -141,7 +154,8 @@ func (h *StatsHandler) GetTrend(c *gin.Context) {
 
 	trends, err := h.statsService.GetTrendData(req.StartDate, req.EndDate, req.Type)
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 
@@ -157,11 +171,15 @@ func (h *StatsHandler) GetTrend(c *gin.Context) {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=[]dto.CategoryStats}
+//	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/stats/category [get]
 func (h *StatsHandler) GetCategoryStats(c *gin.Context) {
 	stats, err := h.statsService.GetCategoryStats()
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 
@@ -177,11 +195,15 @@ func (h *StatsHandler) GetCategoryStats(c *gin.Context) {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=[]dto.TagStats}
+//	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/stats/tag [get]
 func (h *StatsHandler) GetTagStats(c *gin.Context) {
 	stats, err := h.statsService.GetTagStats()
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 
@@ -199,6 +221,10 @@ func (h *StatsHandler) GetTagStats(c *gin.Context) {
 //	@Param			year	query		int	false	"年份（可选）"	example(2025)
 //	@Param			month	query		int	false	"月份 1-12（可选）"	example(11)
 //	@Success		200		{object}	response.Response{data=[]dto.ArticleContribution}
+//	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/stats/contribution [get]
 func (h *StatsHandler) GetArticleContribution(c *gin.Context) {
 	var req dto.GetContributionRequest
@@ -209,7 +235,8 @@ func (h *StatsHandler) GetArticleContribution(c *gin.Context) {
 
 	stats, err := h.statsService.GetArticleContribution(req.Year, req.Month)
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 
@@ -235,6 +262,10 @@ func (h *StatsHandler) GetArticleContribution(c *gin.Context) {
 //	@Param			start_time	query		string	false	"开始时间（格式：2006-01-02）"
 //	@Param			end_time	query		string	false	"结束时间（格式：2006-01-02）"
 //	@Success		200			{object}	response.Response{data=response.PageResult}
+//	@Failure		400			{object}	response.Response
+//	@Failure		401			{object}	response.Response
+//	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/stats/visits [get]
 func (h *StatsHandler) GetVisitLogs(c *gin.Context) {
 	var req dto.GetVisitLogsRequest
@@ -245,7 +276,8 @@ func (h *StatsHandler) GetVisitLogs(c *gin.Context) {
 
 	list, total, page, pageSize, err := h.statsService.GetVisitLogs(&req)
 	if err != nil {
-		response.Failed(c, err.Error())
+		slog.ErrorContext(c.Request.Context(), "获取统计数据失败", slog.String("path", c.FullPath()), slog.Any("err", err))
+		response.Error(c, errcode.StatsFailed)
 		return
 	}
 

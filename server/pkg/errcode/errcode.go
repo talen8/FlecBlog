@@ -4,9 +4,10 @@ import "fmt"
 
 // Error 错误码结构
 type Error struct {
-	Code    int      `json:"code"`
-	Msg     string   `json:"msg"`
-	Details []string `json:"details,omitempty"`
+	Code       int    `json:"code"`
+	Msg        string `json:"msg"`
+	Key        string `json:"-"`
+	HTTPStatus int    `json:"-"`
 }
 
 // NewError 创建错误码
@@ -29,10 +30,33 @@ func (e *Error) GetMsg() string {
 	return e.Msg
 }
 
-// WithDetails 添加错误详情
-func (e *Error) WithDetails(details ...string) *Error {
+// GetKey 获取文案标识
+func (e *Error) GetKey() string {
+	return e.Key
+}
+
+// GetHTTPStatus 获取 HTTP 状态码，未设置时为 0
+func (e *Error) GetHTTPStatus() int {
+	return e.HTTPStatus
+}
+
+// WithKey 附加文案标识，不改变中文原文
+func (e *Error) WithKey(key string) *Error {
 	newError := *e
-	newError.Details = []string{}
-	newError.Details = append(newError.Details, details...)
+	newError.Key = key
+	return &newError
+}
+
+// WithHTTPStatus 声明对应的 HTTP 状态码
+func (e *Error) WithHTTPStatus(status int) *Error {
+	newError := *e
+	newError.HTTPStatus = status
+	return &newError
+}
+
+// WithMsg 替换错误信息，用于动态生成的提示
+func (e *Error) WithMsg(msg string) *Error {
+	newError := *e
+	newError.Msg = msg
 	return &newError
 }

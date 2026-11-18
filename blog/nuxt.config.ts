@@ -17,7 +17,6 @@ export default defineNuxtConfig({
   // 应用配置
   app: {
     head: {
-      htmlAttrs: { lang: 'zh-CN' },
       script: [
         {
           innerHTML: `
@@ -64,7 +63,6 @@ export default defineNuxtConfig({
   // SEO 配置
   site: {
     url: '',
-    defaultLocale: 'zh-CN',
   },
 
   // Sitemap 配置

@@ -4,6 +4,15 @@ import 'dayjs/esm/locale/zh-cn';
 // 配置 dayjs
 dayjs.locale('zh-cn');
 
+/** 把站点语言映射为 dayjs 的 locale 标识 */
+const dayjsLocale = () => (getLanguage().code === 'en' ? 'en' : 'zh-cn');
+
+/** 按站点语言返回本地化日期格式串 */
+const dateFormats = () =>
+  getLanguage().code === 'en'
+    ? { full: 'MMMM D, YYYY', short: 'MMM D' }
+    : { full: 'YYYY年M月D日', short: 'M月D日' };
+
 /**
  * 格式化日期为日期（不含时间）
  * @param date 日期字符串或 Date 对象
@@ -36,7 +45,7 @@ export function formatFriendly(date: string | Date | null | undefined): string {
   const target = dayjs(date);
 
   // 始终显示完整的年月日
-  return target.format('YYYY年M月D日');
+  return target.locale(dayjsLocale()).format(dateFormats().full);
 }
 
 /**
@@ -64,6 +73,8 @@ export function formatMomentTime(date: string | Date | null | undefined): string
 
   const now = dayjs();
   const target = dayjs(date);
+  const locale = dayjsLocale();
+  const formats = dateFormats();
   const diffHours = now.diff(target, 'hour');
   const diffDays = now.diff(target, 'day');
 
@@ -71,21 +82,21 @@ export function formatMomentTime(date: string | Date | null | undefined): string
   if (diffHours < 24) {
     if (diffHours < 1) {
       const diffMinutes = now.diff(target, 'minute');
-      return diffMinutes < 1 ? '刚刚' : `${diffMinutes}分钟前`;
+      return diffMinutes < 1 ? $t('common.justNow') : $t('common.minutesAgo', { n: diffMinutes });
     }
-    return `${diffHours}小时前`;
+    return $t('common.hoursAgo', { n: diffHours });
   }
 
   // 3天内显示天数
   if (diffDays < 3) {
-    return `${diffDays}天前`;
+    return $t('common.daysAgo', { n: diffDays });
   }
 
   // 今年的日期显示月日
   if (now.year() === target.year()) {
-    return target.format('M月D日');
+    return target.locale(locale).format(formats.short);
   }
 
   // 其他年份显示年月日
-  return target.format('YYYY年M月D日');
+  return target.locale(locale).format(formats.full);
 }

@@ -30,6 +30,9 @@ func NewSubscriberHandler(service *service.SubscriberService) *SubscriberHandler
 //		@Produce	json
 //		@Param		request	body		object{email=string}	true	"邮箱地址"
 //		@Success	200		{object}	response.Response
+//		@Failure	400		{object}	response.Response
+//		@Failure	409		{object}	response.Response
+//		@Failure	500		{object}	response.Response
 //		@Router		/api/v1/subscribe [post]
 func (h *SubscriberHandler) Subscribe(c *gin.Context) {
 	var req struct {
@@ -37,16 +40,16 @@ func (h *SubscriberHandler) Subscribe(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.ValidateFailed(c, "邮箱格式不正确")
+		response.Error(c, errcode.InvalidEmail)
 		return
 	}
 
 	if err := h.service.Subscribe(c.Request.Context(), req.Email); err != nil {
-		response.Failed(c, err.Error())
+		response.Error(c, err)
 		return
 	}
 
-	response.Success(c, gin.H{"message": "订阅成功！"})
+	response.Success(c, nil)
 }
 
 // Unsubscribe 订阅退订
@@ -58,20 +61,22 @@ func (h *SubscriberHandler) Subscribe(c *gin.Context) {
 //		@Produce	json
 //		@Param		token	query		string	true	"退订令牌"
 //		@Success	200		{object}	response.Response
+//		@Failure	400		{object}	response.Response
+//		@Failure	500		{object}	response.Response
 //		@Router		/api/v1/subscribe/unsubscribe [get]
 func (h *SubscriberHandler) Unsubscribe(c *gin.Context) {
 	token := c.Query("token")
 	if token == "" {
-		response.ValidateFailed(c, "缺少token参数")
+		response.Error(c, errcode.TokenRequired)
 		return
 	}
 
 	if err := h.service.Unsubscribe(c.Request.Context(), token); err != nil {
-		response.Failed(c, err.Error())
+		response.Error(c, err)
 		return
 	}
 
-	response.Success(c, gin.H{"message": "退订成功"})
+	response.Success(c, nil)
 }
 
 // ============ 后台管理接口 ============
@@ -86,17 +91,21 @@ func (h *SubscriberHandler) Unsubscribe(c *gin.Context) {
 //	@Param		page		query		int	true	"页码"
 //	@Param		page_size	query		int	true	"每页数量"
 //	@Success	200			{object}	response.Response{data=response.PageResult{list=[]dto.SubscriberResponse}}
+//	@Failure	400			{object}	response.Response
+//	@Failure	401			{object}	response.Response
+//	@Failure	403			{object}	response.Response
+//	@Failure	500			{object}	response.Response
 //	@Router		/api/v1/admin/subscribers [get]
 func (h *SubscriberHandler) List(c *gin.Context) {
 	var req dto.SubscriberQueryRequest
 	if err := c.ShouldBindQuery(&req); err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
 	subscribers, total, err := h.service.List(c.Request.Context(), &req)
 	if err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 
@@ -117,16 +126,20 @@ func (h *SubscriberHandler) List(c *gin.Context) {
 //	@Security	BearerAuth
 //	@Param		id	path		int	true	"订阅者ID"
 //	@Success	200	{object}	response.Response
+//	@Failure	400	{object}	response.Response
+//	@Failure	401	{object}	response.Response
+//	@Failure	403	{object}	response.Response
+//	@Failure	500	{object}	response.Response
 //	@Router		/api/v1/admin/subscribers/{id} [delete]
 func (h *SubscriberHandler) Delete(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails("无效的订阅者ID"))
+		response.Error(c, errcode.InvalidID)
 		return
 	}
 
 	if err := h.service.Delete(c.Request.Context(), uint(id)); err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 

@@ -6,6 +6,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -35,6 +36,8 @@ func NewTagController(tagService *service.TagService) *TagController {
 //	@Param			page		query		int	false	"页码"
 //	@Param			page_size	query		int	false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response
+//	@Failure		400			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/tags [get]
 func (c *TagController) ListForWeb(ctx *gin.Context) {
 	var req dto.ListTagRequest
@@ -45,7 +48,7 @@ func (c *TagController) ListForWeb(ctx *gin.Context) {
 
 	tags, total, err := c.tagService.ListForWeb(ctx.Request.Context(), req.Page, req.PageSize)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -61,18 +64,19 @@ func (c *TagController) ListForWeb(ctx *gin.Context) {
 //	@Produce		json
 //	@Param			slug	path		string	true	"标签 slug"
 //	@Success		200		{object}	response.Response{data=dto.TagForWebResponse}
+//	@Failure		400		{object}	response.Response
 //	@Failure		404		{object}	response.Response
 //	@Router			/tags/{slug} [get]
 func (c *TagController) GetBySlug(ctx *gin.Context) {
 	slug := ctx.Param("slug")
 	if slug == "" {
-		response.ValidateFailed(ctx, "slug不能为空")
+		response.Error(ctx, errcode.SlugRequired)
 		return
 	}
 
 	tag, err := c.tagService.GetBySlug(ctx.Request.Context(), slug)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -92,8 +96,10 @@ func (c *TagController) GetBySlug(ctx *gin.Context) {
 //	@Param			page		query		int	false	"页码"
 //	@Param			page_size	query		int	false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response
+//	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/tags [get]
 func (c *TagController) List(ctx *gin.Context) {
 	var req dto.ListTagRequest
@@ -104,7 +110,7 @@ func (c *TagController) List(ctx *gin.Context) {
 
 	tags, total, err := c.tagService.List(ctx.Request.Context(), req.Page, req.PageSize)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -124,6 +130,8 @@ func (c *TagController) List(ctx *gin.Context) {
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
+//	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/tags [post]
 func (c *TagController) Create(ctx *gin.Context) {
 	var req dto.CreateTagRequest
@@ -138,7 +146,7 @@ func (c *TagController) Create(ctx *gin.Context) {
 	}
 
 	if err := c.tagService.Create(ctx.Request.Context(), tag); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -160,6 +168,8 @@ func (c *TagController) Create(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/tags/{id} [put]
 func (c *TagController) Update(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -180,7 +190,7 @@ func (c *TagController) Update(ctx *gin.Context) {
 	}
 
 	if err := c.tagService.Update(ctx.Request.Context(), uint(id), tag); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -201,6 +211,7 @@ func (c *TagController) Update(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/tags/{id} [delete]
 func (c *TagController) Delete(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -210,7 +221,7 @@ func (c *TagController) Delete(ctx *gin.Context) {
 	}
 
 	if err := c.tagService.Delete(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

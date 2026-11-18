@@ -8,8 +8,8 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/fcircle',
-  title: '友圈',
-  description: '聚合友链站点的最新文章，看看朋友们最近更新了什么',
+  title: $t('fcircle.title'),
+  description: $t('fcircle.description'),
 });
 
 const { keyword, items, total, hasMore, loading, loadMore } = useFriendCircle(30);
@@ -46,33 +46,35 @@ const authorInitial = (name?: string) => name?.trim().charAt(0) || '?';
         <div class="stat-card">
           <i class="ri-article-line stat-icon" />
           <div class="stat-value">{{ stats.total }}</div>
-          <div class="stat-label">文章总数</div>
+          <div class="stat-label">{{ $t('fcircle.totalPosts') }}</div>
         </div>
 
         <div class="stat-card">
           <i class="ri-links-line stat-icon" />
           <div class="stat-value">{{ stats.site_count }}</div>
-          <div class="stat-label">订阅站点</div>
+          <div class="stat-label">{{ $t('fcircle.subscribedSites') }}</div>
         </div>
 
         <div class="stat-card">
           <i class="ri-sun-line stat-icon" />
           <div class="stat-value">{{ stats.today_count }}</div>
-          <div class="stat-label">今日更新</div>
+          <div class="stat-label">{{ $t('fcircle.todayUpdates') }}</div>
         </div>
       </template>
 
       <!-- 随机文章 -->
       <div v-if="featured" class="circle-featured">
         <div class="featured-bar">
-          <span class="featured-label"><i class="ri-shuffle-line" />随机推荐</span>
+          <span class="featured-label"
+            ><i class="ri-shuffle-line" />{{ $t('fcircle.randomPick') }}</span
+          >
           <button
             type="button"
             class="featured-shuffle"
             :disabled="featuredPending"
             @click="refreshFeatured()"
           >
-            <i class="ri-refresh-line" />换一篇
+            <i class="ri-refresh-line" />{{ $t('fcircle.switchOne') }}
           </button>
         </div>
 
@@ -92,7 +94,7 @@ const authorInitial = (name?: string) => name?.trim().charAt(0) || '?';
           <div class="featured-body">
             <div class="featured-title">{{ featured.title }}</div>
             <div class="featured-meta">
-              <span>{{ featured.author?.name ?? '未知站点' }}</span>
+              <span>{{ featured.author?.name ?? $t('common.unknownSite') }}</span>
               <template v-if="featured.published_at">
                 <span class="featured-dot">·</span>
                 <span>{{ formatMomentTime(featured.published_at) }}</span>
@@ -112,7 +114,7 @@ const authorInitial = (name?: string) => name?.trim().charAt(0) || '?';
         v-model="searchText"
         type="text"
         class="search-input"
-        placeholder="搜索文章标题或站点名称"
+        :placeholder="$t('fcircle.searchPlaceholder')"
       />
       <button v-if="searchText" type="button" class="search-clear" @click="clearSearch">
         <i class="ri-close-line" />
@@ -121,7 +123,7 @@ const authorInitial = (name?: string) => name?.trim().charAt(0) || '?';
 
     <!-- 搜索结果计数 -->
     <div v-if="keyword" class="circle-search-result">
-      找到 {{ total }} 篇与「{{ keyword }}」相关的文章
+      {{ $t('fcircle.foundCount', { n: total, keyword }) }}
     </div>
 
     <!-- 友圈卡片列表 -->
@@ -145,7 +147,7 @@ const authorInitial = (name?: string) => name?.trim().charAt(0) || '?';
             </span>
           </div>
 
-          <span class="circle-author">{{ item.author?.name ?? '未知站点' }}</span>
+          <span class="circle-author">{{ item.author?.name ?? $t('common.unknownSite') }}</span>
           <span v-if="item.published_at" class="circle-time">
             {{ formatMomentTime(item.published_at) }}
           </span>
@@ -156,20 +158,20 @@ const authorInitial = (name?: string) => name?.trim().charAt(0) || '?';
     <!-- 空状态 -->
     <div v-else class="empty-state">
       <i :class="keyword ? 'ri-search-line' : 'ri-links-line'" />
-      <p>{{ keyword ? '没有找到相关文章' : '暂无友圈内容' }}</p>
+      <p>{{ keyword ? $t('fcircle.notFoundArticles') : $t('common.noCircleContent') }}</p>
     </div>
 
     <!-- 加载更多 -->
     <div v-if="hasMore" class="circle-more">
       <button type="button" class="more-button" :disabled="loading" @click="loadMore">
-        {{ loading ? '加载中…' : '加载更多' }}
+        {{ loading ? $t('fcircle.loadingMore') : $t('common.loadMore') }}
       </button>
     </div>
 
     <!-- 底部提示 -->
     <div v-else-if="items.length > 0" class="circle-tip">
       <i class="ri-information-line" />
-      <span>已展示全部 {{ total }} 篇文章</span>
+      <span>{{ $t('fcircle.showAll', { n: total }) }}</span>
     </div>
 
     <!-- 内容声明 -->
@@ -177,13 +179,14 @@ const authorInitial = (name?: string) => name?.trim().charAt(0) || '?';
       <i class="ri-shield-check-line disclaimer-icon" />
       <div class="disclaimer-body">
         <p>
-          本页内容由本站自动聚合自友链站点的 RSS
-          源，标题与链接均指向原站原文，版权归原作者所有；本站仅作分享与导航，不代表赞同其观点，也不对其真实性与合法性负责。
+          {{ $t('content.fcircle.notice.t1') }}
         </p>
         <p>
-          若你是相关内容的权利人，或发现其中存在侵权、违规内容，请通过
-          <NuxtLink to="/feedback" class="disclaimer-link">意见反馈</NuxtLink>
-          提交举报，核实后将即时从本页移除并停止收录该站点。
+          {{ $t('content.fcircle.notice.t2') }}
+          <NuxtLink to="/feedback" class="disclaimer-link">{{
+            $t('fcircle.feedbackLink')
+          }}</NuxtLink>
+          {{ $t('content.fcircle.notice.t3') }}
         </p>
       </div>
     </div>

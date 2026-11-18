@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+
+	"flec_blog/pkg/i18n"
 )
 
 // TemplateManager 邮件模板管理器
@@ -23,39 +25,52 @@ func NewTemplateManager(templatePath string) *TemplateManager {
 		templatePath = "templates/email"
 	}
 
-	tm := &TemplateManager{
+	return &TemplateManager{
 		templates:    make(map[string]*template.Template),
 		templatePath: templatePath,
 	}
-
-	return tm
 }
 
 // LoadTemplate 加载单个模板
-// 优先级：自定义模板 > 默认模板
 func (tm *TemplateManager) LoadTemplate(name string) error {
 	tm.mu.Lock()
 	defer tm.mu.Unlock()
 
-	// 1. 先尝试加载自定义模板（data/templates）
-	customPath := filepath.Join("data/templates/email", name+".tmpl")
-	if _, err := os.Stat(customPath); err == nil {
-		tmpl, err := template.ParseFiles(customPath)
-		if err == nil {
-			tm.templates[name] = tmpl
-			return nil
-		}
+	if err := tm.loadTemplate(i18n.LanguageZH, name); err != nil {
+		return err
+	}
+	if err := tm.loadTemplate(i18n.LanguageEN, name); err != nil {
+		slog.Info("邮件模板无 en 版本，回落 zh", slog.String("template", name))
 	}
 
-	// 2. 加载默认模板（templates）
-	defaultPath := filepath.Join(tm.templatePath, name+".tmpl")
-	tmpl, err := template.ParseFiles(defaultPath)
-	if err != nil {
-		return fmt.Errorf("加载模板失败 %s: %w", name, err)
-	}
-
-	tm.templates[name] = tmpl
 	return nil
+}
+
+// loadTemplate 按语言加载模板
+// 优先级：data/templates/email/{name}.tmpl（站长自定义，不分语言）> templates/email/{lang}/{name}.tmpl
+func (tm *TemplateManager) loadTemplate(lang, name string) error {
+	paths := []string{
+		filepath.Join("data/templates/email", name+".tmpl"),
+		filepath.Join(tm.templatePath, lang, name+".tmpl"),
+	}
+
+	for _, path := range paths {
+		if _, err := os.Stat(path); err != nil {
+			continue
+		}
+		tmpl, err := template.ParseFiles(path)
+		if err != nil {
+			slog.Warn("解析邮件模板失败",
+				slog.String("path", path),
+				slog.Any("err", err),
+			)
+			continue
+		}
+		tm.templates[lang+"/"+name] = tmpl
+		return nil
+	}
+
+	return fmt.Errorf("模板文件不存在: %s/%s", lang, name)
 }
 
 // LoadTemplates 批量加载模板
@@ -67,51 +82,42 @@ func (tm *TemplateManager) LoadTemplates(names []string) {
 	}
 }
 
-// GetTemplate 获取模板
-func (tm *TemplateManager) GetTemplate(name string) (*template.Template, error) {
+// Render 渲染当前语言的模板
+func (tm *TemplateManager) Render(name string, data interface{}) (string, error) {
 	tm.mu.RLock()
-	defer tm.mu.RUnlock()
-
-	tmpl, ok := tm.templates[name]
-	if !ok {
-		return nil, fmt.Errorf("模板不存在: %s", name)
+	tmpl := tm.templates[i18n.Language()+"/"+name]
+	if tmpl == nil {
+		tmpl = tm.templates[i18n.LanguageZH+"/"+name]
 	}
+	tm.mu.RUnlock()
 
-	return tmpl, nil
-}
-
-// Render 渲染模板
-func (tm *TemplateManager) Render(templateName string, data interface{}) (string, error) {
-	tmpl, err := tm.GetTemplate(templateName)
-	if err != nil {
-		return "", err
+	if tmpl == nil {
+		return "", fmt.Errorf("模板不存在: %s", name)
 	}
 
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, data); err != nil {
-		return "", fmt.Errorf("渲染模板失败 %s: %w", templateName, err)
+		return "", fmt.Errorf("渲染模板失败 %s: %w", name, err)
 	}
 
 	return buf.String(), nil
 }
 
 // 全局模板管理器实例
-var globalTemplateManager *TemplateManager
-var once sync.Once
+var globalTemplateManager = sync.OnceValue(func() *TemplateManager {
+	tm := NewTemplateManager("")
+	tm.LoadTemplates([]string{
+		"password_reset",
+		"comment_reply",
+		"comment_new",
+		"feedback_new",
+		"friend_apply",
+		"default",
+	})
+	return tm
+})
 
 // GetGlobalTemplateManager 获取全局模板管理器
 func GetGlobalTemplateManager() *TemplateManager {
-	once.Do(func() {
-		globalTemplateManager = NewTemplateManager("")
-		// 加载所有常用模板
-		globalTemplateManager.LoadTemplates([]string{
-			"password_reset",
-			"comment_reply",
-			"comment_new",
-			"feedback_new",
-			"friend_apply",
-			"default",
-		})
-	})
-	return globalTemplateManager
+	return globalTemplateManager()
 }

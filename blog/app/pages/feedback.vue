@@ -5,8 +5,8 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/feedback',
-  title: '反馈投诉',
-  description: '如果您有任何问题或建议，欢迎通过此表单向我们反馈',
+  title: $t('feedback.title'),
+  description: $t('feedback.description'),
 });
 
 const handleSuccess = () => {

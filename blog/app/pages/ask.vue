@@ -9,8 +9,8 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/ask',
-  title: '提问须知',
-  description: '学习如何提出高质量的问题，获得更好的技术交流和帮助',
+  title: $t('content.ask.title'),
+  description: $t('content.ask.description'),
 });
 </script>
 
@@ -19,282 +19,300 @@ const { title } = usePageSeo({
     <div class="page-title">{{ title }}</div>
 
     <div class="content">
-      <p>本页面旨在帮助你更有效地提问和交流，获得更有价值的回答。</p>
-
-      <p>良好的提问方式不仅能让你更快地解决问题，也能帮助建立更好的技术交流氛围。</p>
-
+      <p>{{ $t('content.ask.intro.t1') }}</p>
+      <p>{{ $t('content.ask.intro.t2') }}</p>
       <blockquote>
-        <strong>核心理念：</strong>尊重他人的时间，展示你的思考，提供清晰的信息。
+        <strong>{{ $t('content.ask.intro.t3') }}</strong
+        >{{ $t('content.ask.intro.t4') }}
       </blockquote>
-
-      <h1>为什么需要这个指南</h1>
-
-      <p>在技术社区中，提问是一门艺术。一个好的问题能：</p>
-
+      <h1>{{ $t('content.ask.why.t1') }}</h1>
+      <p>{{ $t('content.ask.why.t2') }}</p>
       <ul>
-        <li>让回答者快速理解你的困境</li>
-        <li>节省双方的时间和精力</li>
-        <li>帮助其他遇到类似问题的人</li>
-        <li>促进知识的传播和积累</li>
+        <li>{{ $t('content.ask.why.t3') }}</li>
+        <li>{{ $t('content.ask.why.t4') }}</li>
+        <li>{{ $t('content.ask.why.t5') }}</li>
+        <li>{{ $t('content.ask.why.t6') }}</li>
       </ul>
-
-      <p>相反，一个糟糕的问题可能：</p>
-
+      <p>{{ $t('content.ask.why.t7') }}</p>
       <ul>
-        <li>得不到任何回答</li>
-        <li>浪费大家的时间</li>
-        <li>降低整体讨论质量</li>
-        <li>让你错失学习的机会</li>
+        <li>{{ $t('content.ask.why.t8') }}</li>
+        <li>{{ $t('content.ask.why.t9') }}</li>
+        <li>{{ $t('content.ask.why.t10') }}</li>
+        <li>{{ $t('content.ask.why.t11') }}</li>
       </ul>
-
-      <h1>提问前的准备</h1>
-
-      <p>在提问之前，请先做到以下几点：</p>
-
-      <h2>1. 先尝试自己解决</h2>
-      <p>提问前，请先尝试：</p>
+      <h1>{{ $t('content.ask.prepare.t1') }}</h1>
+      <p>{{ $t('content.ask.prepare.t2') }}</p>
+      <h2>{{ $t('content.ask.prepare.t3') }}</h2>
+      <p>{{ $t('content.ask.prepare.t4') }}</p>
       <ul>
-        <li>使用搜索引擎（Google、百度、必应）搜索相关问题</li>
-        <li>查看相关文章和已有的讨论（如评论区、论坛等）</li>
-        <li>阅读官方文档、教程或相关技术资料</li>
-        <li>自己动手试验、调试和验证</li>
-        <li>检查错误日志和提示信息</li>
+        <li>{{ $t('content.ask.prepare.t5') }}</li>
+        <li>{{ $t('content.ask.prepare.t6') }}</li>
+        <li>{{ $t('content.ask.prepare.t7') }}</li>
+        <li>{{ $t('content.ask.prepare.t8') }}</li>
+        <li>{{ $t('content.ask.prepare.t9') }}</li>
       </ul>
-
-      <blockquote>
-        表明你已经做过这些努力，会让回答者更愿意帮助你。比如："我已经搜索过XX，查看过XX文档，尝试了XX方法，但还是遇到XX问题..."
-      </blockquote>
-
-      <h2>2. 阅读相关内容</h2>
+      <blockquote>{{ $t('content.ask.prepare.t10') }}</blockquote>
+      <h2>{{ $t('content.ask.prepare.t11') }}</h2>
       <ul>
-        <li>完整阅读相关文章，不要跳读或只看标题</li>
-        <li>查看参考链接和扩展资料</li>
-        <li>浏览已有的讨论和回答</li>
+        <li>{{ $t('content.ask.prepare.t12') }}</li>
+        <li>{{ $t('content.ask.prepare.t13') }}</li>
+        <li>{{ $t('content.ask.prepare.t14') }}</li>
       </ul>
-
-      <h2>3. 明确你的问题</h2>
+      <h2>{{ $t('content.ask.prepare.t15') }}</h2>
       <ul>
-        <li>我到底想知道什么？</li>
-        <li>我遇到的具体问题是什么？</li>
-        <li>我期望得到什么样的答案？</li>
+        <li>{{ $t('content.ask.prepare.t16') }}</li>
+        <li>{{ $t('content.ask.prepare.t17') }}</li>
+        <li>{{ $t('content.ask.prepare.t18') }}</li>
       </ul>
-
-      <h1>如何提出好问题</h1>
-
-      <h2>使用清晰准确的语言</h2>
-
-      <p><strong>好的提问：</strong></p>
-      <ul>
-        <li>语句通顺，标点正确</li>
-        <li>用词准确，避免模糊表述</li>
-        <li>适当分段，方便阅读</li>
-      </ul>
-
-      <p><strong>避免：</strong></p>
-      <ul>
-        <li>错字连篇、语句不通</li>
-        <li>全部大写或全部小写</li>
-        <li>滥用感叹号、问号</li>
-        <li>网络用语、火星文</li>
-      </ul>
-
-      <h2>提供必要的背景信息</h2>
-
-      <p>描述问题时，应该包含：</p>
-
-      <ul>
-        <li><strong>问题环境</strong>：操作系统、浏览器、软件版本等</li>
-        <li><strong>问题现象</strong>：具体发生了什么，有什么错误提示</li>
-        <li><strong>预期行为</strong>：你期望发生什么</li>
-        <li><strong>已做尝试</strong>：你已经尝试过哪些方法</li>
-      </ul>
-
-      <h2>描述问题而非猜测</h2>
-
-      <p><strong>不好的提问：</strong></p>
-      <p>"我觉得是XX模块有问题，应该怎么修？"</p>
-
-      <p><strong>好的提问：</strong></p>
-      <p>"当我执行XX操作时，系统提示XX错误。我检查了XX部分，发现XX情况。这是什么原因导致的？"</p>
-
-      <blockquote>描述你观察到的事实，而不是你的猜测。让有经验的人来帮你诊断。</blockquote>
-
-      <h2>话不在多而在精</h2>
-
-      <ul>
-        <li>简洁地描述问题，不要复制粘贴大量代码或日志</li>
-        <li>如果代码较长，只贴出关键部分</li>
-        <li>使用代码块格式（如果评论支持）使代码易读</li>
-        <li>长篇内容建议使用外部链接（如 GitHub Gist）</li>
-      </ul>
-
-      <h1>选择合适的提问方式</h1>
-
-      <ul>
-        <li>技术问题和内容讨论，建议在相关文章评论区公开交流</li>
-        <li>私密问题或深度交流，可通过邮件联系（{{ contactEmail }}）</li>
-        <li>公开提问能让更多人受益，也更容易得到回答</li>
-      </ul>
-
-      <h1>交流规范</h1>
-
-      <p><strong>欢迎：</strong></p>
-      <ul>
-        <li>与主题相关的技术讨论</li>
-        <li>有建设性的意见和建议</li>
-        <li>分享经验和观点</li>
-        <li>礼貌地指出错误</li>
-      </ul>
-
-      <p><strong>不欢迎：</strong></p>
-      <ul>
-        <li>无关内容、广告、垃圾信息</li>
-        <li>人身攻击、辱骂性言论</li>
-        <li>未经思考的灌水</li>
-      </ul>
-
-      <p><strong>基本礼节：</strong></p>
-      <ul>
-        <li>保持礼貌，尊重他人</li>
-        <li>文明讨论，对事不对人</li>
-        <li>适度表达，避免过度情绪化</li>
-        <li>问题解决后，分享解决方案</li>
-      </ul>
-
-      <h1>好问题与坏问题</h1>
-
-      <h2>案例一：技术问题</h2>
-
-      <p><strong>坏问题：</strong></p>
-      <p class="bad-example">"急！代码不能运行！怎么办？"</p>
-      <p><strong>问题：</strong>没有任何有用信息，无法判断问题所在。</p>
-
-      <p><strong>好问题：</strong></p>
-      <p class="good-example">
-        "我在使用文章中提到的XX方法时，在第X行出现了'XX错误'。我的环境是Windows 10 + Python
-        3.9。我尝试了XX方法但没有解决。请问可能是什么原因？"
-      </p>
-      <p><strong>优点：</strong>提供了环境、错误信息、已做尝试等关键信息。</p>
-
-      <h2>案例二：概念理解</h2>
-
-      <p><strong>坏问题：</strong></p>
-      <p class="bad-example">"XX是什么？"</p>
-      <p><strong>问题：</strong>这种问题搜索引擎能更好地回答。</p>
-
-      <p><strong>好问题：</strong></p>
-      <p class="good-example">
-        "文章中提到XX概念，我查了资料理解为XX意思。但在YY场景下，我不太明白为什么要用XX而不是ZZ，能否解释一下？"
-      </p>
-      <p><strong>优点：</strong>表明已经做过研究，问的是更深层次的理解。</p>
-
-      <h2>案例三：文章反馈</h2>
-
-      <p><strong>坏问题：</strong></p>
-      <p class="bad-example">"写得什么玩意，看不懂。"</p>
-      <p><strong>问题：</strong>既不礼貌也没有建设性。</p>
-
-      <p><strong>好问题：</strong></p>
-      <p class="good-example">
-        "文章的XX部分我理解起来有些困难，能否补充说明一下XX和YY之间的关系？或者推荐一些相关资料？"
-      </p>
-      <p><strong>优点：</strong>明确指出不理解的地方，并给出建设性建议。</p>
-
-      <h1>如何对待回答</h1>
-
-      <h2>理解回答者</h2>
-
-      <ul>
-        <li>回答问题是义务帮助，没有义务回答所有问题</li>
-        <li>没有得到回答不代表被忽视，可能暂时无人知道答案</li>
-        <li>如果回答看不懂，先尝试自己理解，再礼貌请求说明</li>
-        <li>被建议"去看文档"通常是好意，说明答案已存在</li>
-        <li>技术讨论往往直接简练，不要误认为不礼貌</li>
-      </ul>
-
-      <h2>问题解决后</h2>
-
-      <ul>
-        <li>回复说明问题如何解决的</li>
-        <li>简单感谢帮助过你的人</li>
-        <li>让其他人也能从中受益</li>
-      </ul>
-
-      <h1>不适合提问的内容</h1>
-
-      <ul>
-        <li><strong>家庭作业</strong>：可以寻求思路提示，但不要要求完整答案</li>
-        <li><strong>过于宽泛</strong>："怎么学编程？"这类问题太大，无从回答</li>
-        <li><strong>重复问题</strong>：提问前先检查是否已有人问过</li>
-      </ul>
-
-      <h1>回复说明</h1>
-
-      <p>为什么有些问题可能得不到回答：</p>
-
-      <ul>
-        <li>优先回答质量高、有代表性的问题</li>
-        <li>优先回答能帮助更多人的问题</li>
-        <li>已经回答过的问题可能不会重复回答</li>
-        <li>明显未做准备的提问可能会被建议先自行研究</li>
-      </ul>
-
-      <blockquote>这是为了维护讨论质量，鼓励独立思考和主动学习。</blockquote>
-
-      <h1>其他说明</h1>
-
-      <p><strong>发现错误：</strong>欢迎指出文章中的错误，最好能说明正确内容，作者将感激不尽。</p>
-
+      <h1>{{ $t('content.ask.good-question.t1') }}</h1>
+      <h2>{{ $t('content.ask.good-question.t2') }}</h2>
       <p>
-        <strong>私下交流：</strong>如需私下交流，请通过邮件联系（{{
-          contactEmail
-        }}）。请在邮件中说明来意，理解可能需要几天才能回复。
+        <strong>{{ $t('content.ask.good-question.t3') }}</strong
+        >{{ $t('content.ask.good-question.t4') }}
       </p>
-
-      <h1>推荐阅读</h1>
-
-      <p>本页面的内容参考和改编自以下资源：</p>
-
+      <ul>
+        <li>{{ $t('content.ask.good-question.t5') }}</li>
+        <li>{{ $t('content.ask.good-question.t6') }}</li>
+        <li>{{ $t('content.ask.good-question.t7') }}</li>
+      </ul>
+      <p>
+        <strong>{{ $t('content.ask.good-question.t8') }}</strong
+        >{{ $t('content.ask.good-question.t9') }}
+      </p>
+      <ul>
+        <li>{{ $t('content.ask.good-question.t10') }}</li>
+        <li>{{ $t('content.ask.good-question.t11') }}</li>
+        <li>{{ $t('content.ask.good-question.t12') }}</li>
+        <li>{{ $t('content.ask.good-question.t13') }}</li>
+      </ul>
+      <h2>{{ $t('content.ask.good-question.t14') }}</h2>
+      <p>{{ $t('content.ask.good-question.t15') }}</p>
+      <ul>
+        <li>
+          <strong>{{ $t('content.ask.good-question.t16') }}</strong
+          >{{ $t('content.ask.good-question.t17') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.good-question.t18') }}</strong
+          >{{ $t('content.ask.good-question.t19') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.good-question.t20') }}</strong
+          >{{ $t('content.ask.good-question.t21') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.good-question.t22') }}</strong
+          >{{ $t('content.ask.good-question.t23') }}
+        </li>
+      </ul>
+      <h2>{{ $t('content.ask.good-question.t24') }}</h2>
+      <p>
+        <strong>{{ $t('content.ask.good-question.t25') }}</strong
+        >{{ $t('content.ask.good-question.t26') }}
+      </p>
+      <p>{{ $t('content.ask.good-question.t27') }}</p>
+      <p>
+        <strong>{{ $t('content.ask.good-question.t28') }}</strong
+        >{{ $t('content.ask.good-question.t29') }}
+      </p>
+      <p>{{ $t('content.ask.good-question.t30') }}</p>
+      <blockquote>{{ $t('content.ask.good-question.t31') }}</blockquote>
+      <h2>{{ $t('content.ask.good-question.t32') }}</h2>
+      <ul>
+        <li>{{ $t('content.ask.good-question.t33') }}</li>
+        <li>{{ $t('content.ask.good-question.t34') }}</li>
+        <li>{{ $t('content.ask.good-question.t35') }}</li>
+        <li>{{ $t('content.ask.good-question.t36') }}</li>
+      </ul>
+      <h1>{{ $t('content.ask.channel.t1') }}</h1>
+      <ul>
+        <li>{{ $t('content.ask.channel.t2') }}</li>
+        <li>{{ $t('content.ask.channel.t3', { email: contactEmail }) }}</li>
+        <li>{{ $t('content.ask.channel.t4') }}</li>
+      </ul>
+      <h1>{{ $t('content.ask.etiquette.t1') }}</h1>
+      <p>
+        <strong>{{ $t('content.ask.etiquette.t2') }}</strong
+        >{{ $t('content.ask.etiquette.t3') }}
+      </p>
+      <ul>
+        <li>{{ $t('content.ask.etiquette.t4') }}</li>
+        <li>{{ $t('content.ask.etiquette.t5') }}</li>
+        <li>{{ $t('content.ask.etiquette.t6') }}</li>
+        <li>{{ $t('content.ask.etiquette.t7') }}</li>
+      </ul>
+      <p>
+        <strong>{{ $t('content.ask.etiquette.t8') }}</strong
+        >{{ $t('content.ask.etiquette.t9') }}
+      </p>
+      <ul>
+        <li>{{ $t('content.ask.etiquette.t10') }}</li>
+        <li>{{ $t('content.ask.etiquette.t11') }}</li>
+        <li>{{ $t('content.ask.etiquette.t12') }}</li>
+      </ul>
+      <p>
+        <strong>{{ $t('content.ask.etiquette.t13') }}</strong
+        >{{ $t('content.ask.etiquette.t14') }}
+      </p>
+      <ul>
+        <li>{{ $t('content.ask.etiquette.t15') }}</li>
+        <li>{{ $t('content.ask.etiquette.t16') }}</li>
+        <li>{{ $t('content.ask.etiquette.t17') }}</li>
+        <li>{{ $t('content.ask.etiquette.t18') }}</li>
+      </ul>
+      <h1>{{ $t('content.ask.examples.t1') }}</h1>
+      <h2>{{ $t('content.ask.examples.t2') }}</h2>
+      <p>
+        <strong>{{ $t('content.ask.examples.t3') }}</strong
+        >{{ $t('content.ask.examples.t4') }}
+      </p>
+      <p class="bad-example">{{ $t('content.ask.examples.t5') }}</p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t6') }}</strong
+        >{{ $t('content.ask.examples.t7') }}
+      </p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t8') }}</strong
+        >{{ $t('content.ask.examples.t9') }}
+      </p>
+      <p class="good-example">{{ $t('content.ask.examples.t10') }}</p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t11') }}</strong
+        >{{ $t('content.ask.examples.t12') }}
+      </p>
+      <h2>{{ $t('content.ask.examples.t13') }}</h2>
+      <p>
+        <strong>{{ $t('content.ask.examples.t14') }}</strong
+        >{{ $t('content.ask.examples.t15') }}
+      </p>
+      <p class="bad-example">{{ $t('content.ask.examples.t16') }}</p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t17') }}</strong
+        >{{ $t('content.ask.examples.t18') }}
+      </p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t19') }}</strong
+        >{{ $t('content.ask.examples.t20') }}
+      </p>
+      <p class="good-example">{{ $t('content.ask.examples.t21') }}</p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t22') }}</strong
+        >{{ $t('content.ask.examples.t23') }}
+      </p>
+      <h2>{{ $t('content.ask.examples.t24') }}</h2>
+      <p>
+        <strong>{{ $t('content.ask.examples.t25') }}</strong
+        >{{ $t('content.ask.examples.t26') }}
+      </p>
+      <p class="bad-example">{{ $t('content.ask.examples.t27') }}</p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t28') }}</strong
+        >{{ $t('content.ask.examples.t29') }}
+      </p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t30') }}</strong
+        >{{ $t('content.ask.examples.t31') }}
+      </p>
+      <p class="good-example">{{ $t('content.ask.examples.t32') }}</p>
+      <p>
+        <strong>{{ $t('content.ask.examples.t33') }}</strong
+        >{{ $t('content.ask.examples.t34') }}
+      </p>
+      <h1>{{ $t('content.ask.answers.t1') }}</h1>
+      <h2>{{ $t('content.ask.answers.t2') }}</h2>
+      <ul>
+        <li>{{ $t('content.ask.answers.t3') }}</li>
+        <li>{{ $t('content.ask.answers.t4') }}</li>
+        <li>{{ $t('content.ask.answers.t5') }}</li>
+        <li>{{ $t('content.ask.answers.t6') }}</li>
+        <li>{{ $t('content.ask.answers.t7') }}</li>
+      </ul>
+      <h2>{{ $t('content.ask.answers.t8') }}</h2>
+      <ul>
+        <li>{{ $t('content.ask.answers.t9') }}</li>
+        <li>{{ $t('content.ask.answers.t10') }}</li>
+        <li>{{ $t('content.ask.answers.t11') }}</li>
+      </ul>
+      <h1>{{ $t('content.ask.off-topic.t1') }}</h1>
+      <ul>
+        <li>
+          <strong>{{ $t('content.ask.off-topic.t2') }}</strong
+          >{{ $t('content.ask.off-topic.t3') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.off-topic.t4') }}</strong
+          >{{ $t('content.ask.off-topic.t5') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.off-topic.t6') }}</strong
+          >{{ $t('content.ask.off-topic.t7') }}
+        </li>
+      </ul>
+      <h1>{{ $t('content.ask.no-reply.t1') }}</h1>
+      <p>{{ $t('content.ask.no-reply.t2') }}</p>
+      <ul>
+        <li>{{ $t('content.ask.no-reply.t3') }}</li>
+        <li>{{ $t('content.ask.no-reply.t4') }}</li>
+        <li>{{ $t('content.ask.no-reply.t5') }}</li>
+        <li>{{ $t('content.ask.no-reply.t6') }}</li>
+      </ul>
+      <blockquote>{{ $t('content.ask.no-reply.t7') }}</blockquote>
+      <h1>{{ $t('content.ask.notes.t1') }}</h1>
+      <p>
+        <strong>{{ $t('content.ask.notes.t2') }}</strong
+        >{{ $t('content.ask.notes.t3') }}
+      </p>
+      <p>
+        <strong>{{ $t('content.ask.notes.t4') }}</strong
+        >{{ $t('content.ask.notes.t5', { email: contactEmail }) }}
+      </p>
+      <h1>{{ $t('content.ask.reading.t1') }}</h1>
+      <p>{{ $t('content.ask.reading.t2') }}</p>
       <ul>
         <li>
           <a
             href="http://www.catb.org/~esr/faqs/smart-questions.html"
             target="_blank"
             rel="noopener noreferrer"
-            >《How To Ask Questions The Smart Way》</a
-          >
-          by Eric S. Raymond & Rick Moen（提问的智慧）
+            >{{ $t('content.ask.reading.t3') }}</a
+          >{{ $t('content.ask.reading.t4') }}
         </li>
         <li>
           <a
             href="https://github.com/ryanhanwu/How-To-Ask-Questions-The-Smart-Way"
             target="_blank"
             rel="noopener noreferrer"
-            >《提问的智慧》中文版</a
-          >
-          - GitHub
+            >{{ $t('content.ask.reading.t5') }}</a
+          >{{ $t('content.ask.reading.t6') }}
         </li>
       </ul>
-
-      <p>强烈建议完整阅读上述文档，它们对在任何技术社区提问都有帮助。</p>
-
-      <h1>总结</h1>
-
-      <p>记住这些原则：</p>
-
+      <p>{{ $t('content.ask.reading.t7') }}</p>
+      <h1>{{ $t('content.ask.summary.t1') }}</h1>
+      <p>{{ $t('content.ask.summary.t2') }}</p>
       <ul>
-        <li><strong>独立思考</strong>：先尝试自己解决</li>
-        <li><strong>清晰表达</strong>：提供足够的信息</li>
-        <li><strong>互相尊重</strong>：保持礼貌和谦逊</li>
-        <li><strong>质量优先</strong>：一个好问题胜过十个随意提问</li>
-        <li><strong>分享知识</strong>：有能力时也帮助他人</li>
+        <li>
+          <strong>{{ $t('content.ask.summary.t3') }}</strong
+          >{{ $t('content.ask.summary.t4') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.summary.t5') }}</strong
+          >{{ $t('content.ask.summary.t6') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.summary.t7') }}</strong
+          >{{ $t('content.ask.summary.t8') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.summary.t9') }}</strong
+          >{{ $t('content.ask.summary.t10') }}
+        </li>
+        <li>
+          <strong>{{ $t('content.ask.summary.t11') }}</strong
+          >{{ $t('content.ask.summary.t12') }}
+        </li>
       </ul>
-
-      <blockquote>好的提问是双赢的开始 —— 你得到帮助，社区积累知识。</blockquote>
-
-      <p>祝你交流愉快！</p>
-
-      <p class="update-time">最后更新时间：2025年10月</p>
+      <blockquote>{{ $t('content.ask.summary.t13') }}</blockquote>
+      <p>{{ $t('content.ask.summary.t14') }}</p>
     </div>
   </div>
 </template>

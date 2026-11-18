@@ -20,25 +20,28 @@ const contacts = computed(() => {
 <template>
   <div class="card-widget card-info">
     <div class="author-avatar">
-      <NuxtImg :src="avatarUrl" alt="头像" loading="lazy" />
+      <NuxtImg :src="avatarUrl" :alt="$t('common.avatar')" loading="lazy" />
     </div>
     <div class="author-name">{{ basicConfig.author }}</div>
     <div class="author-desc">{{ basicConfig.author_desc }}</div>
     <div class="site-data">
-      <router-link to="/archive" :aria-label="`查看全部 ${articlesTotal} 篇文章`">
-        <div class="headline">文章</div>
+      <router-link to="/archive" :aria-label="$t('nav.viewAllArticles', { n: articlesTotal })">
+        <div class="headline" :title="$t('nav.articles')">{{ $t('nav.articles') }}</div>
         <div class="num">{{ articlesTotal }}</div>
       </router-link>
-      <router-link to="/categories" :aria-label="`查看全部 ${categoriesTotal} 个分类`">
-        <div class="headline">分类</div>
+      <router-link
+        to="/categories"
+        :aria-label="$t('nav.viewAllCategories', { n: categoriesTotal })"
+      >
+        <div class="headline" :title="$t('nav.categories')">{{ $t('nav.categories') }}</div>
         <div class="num">{{ categoriesTotal }}</div>
       </router-link>
-      <router-link to="/tags" :aria-label="`查看全部 ${tagsTotal} 个标签`">
-        <div class="headline">标签</div>
+      <router-link to="/tags" :aria-label="$t('nav.viewAllTags', { n: tagsTotal })">
+        <div class="headline" :title="$t('nav.tags')">{{ $t('nav.tags') }}</div>
         <div class="num">{{ tagsTotal }}</div>
       </router-link>
     </div>
-    <a href="/subscribe" class="card-info-btn">订阅本站</a>
+    <a href="/subscribe" class="card-info-btn">{{ $t('nav.subscribeSite') }}</a>
     <div class="card-info-icons">
       <a
         v-for="contact in contacts"
@@ -46,7 +49,7 @@ const contacts = computed(() => {
         :href="contact.url"
         class="icon"
         target="_blank"
-        :aria-label="`访问 ${contact.name}`"
+        :aria-label="$t('nav.visitContact', { name: contact.name })"
         rel="noopener noreferrer"
       >
         <i :class="contact.icon" aria-hidden="true" />
@@ -94,6 +97,9 @@ const contacts = computed(() => {
 
       .headline {
         font-size: 0.95rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .num {

@@ -2,6 +2,8 @@
 definePageMeta({});
 
 const route = useRoute();
+const year = route.params.year as string;
+const month = route.params.month as string;
 
 // SSR 获取年月归档列表 + 分页
 const { data: list, page } = useArticleList(() => ({
@@ -13,17 +15,21 @@ const articles = computed(() => list.value?.list ?? []);
 const total = computed(() => list.value?.total ?? 0);
 
 // 列表标题：归档 - YYYY年MM月
-const listTitle = computed(() => `归档 - ${route.params.year}年${route.params.month}月`);
+const listTitle = computed(() => $t('seo.archiveListTitle', { year, month }));
 
 // 标签页标题：YYYYMM归档
 useHead({
-  title: () => `${route.params.year}${route.params.month}归档`,
+  title: () => $t('seo.archiveYearMonthTitle', { year, month }),
 });
 
 useSeoMeta({
-  title: () => `${route.params.year}年${route.params.month}月归档`,
+  title: () => $t('seo.archiveYearMonthTitleFull', { year, month }),
   description: () =>
-    `浏览 ${route.params.year}年${route.params.month}月发布的所有文章，共 ${total.value} 篇`,
+    $t('seo.archiveYearMonthDescription', {
+      year,
+      month,
+      n: total.value,
+    }),
 });
 
 // 处理分页变化

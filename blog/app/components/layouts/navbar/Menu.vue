@@ -92,7 +92,7 @@ const isImageUrl = (icon: string): boolean => {
         <a
           href="#"
           class="scroll-to-top brighten no-after"
-          aria-label="回到顶部"
+          :aria-label="$t('nav.backToTop')"
           @click.prevent="scrollToTop"
         >
           <span class="title" aria-hidden="true">{{ displayTitle }}</span>

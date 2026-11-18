@@ -32,23 +32,23 @@ export const useUpload = () => {
           'application/msword',
           'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         ],
-        typeDescription: 'JPG、PNG、GIF、WebP 格式的图片或 PDF、DOC、DOCX 格式的文档',
+        typeDescription: $t('upload.imageOrDoc'),
       };
     }
     return {
       allowedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'],
-      typeDescription: 'JPG、PNG、GIF、WebP 格式的图片',
+      typeDescription: $t('upload.imageOnly'),
     };
   };
 
   const validate = (file: File, type: UploadType): string | null => {
     const { allowedTypes, typeDescription } = allowedFileTypes(type);
     if (!allowedTypes.includes(file.type)) {
-      return `只支持 ${typeDescription}`;
+      return $t('upload.onlySupport', { types: typeDescription });
     }
     const maxSize = maxSizeMB.value * 1024 * 1024;
     if (file.size > maxSize) {
-      return `文件大小不能超过 ${maxSizeMB.value}MB`;
+      return $t('upload.maxSize', { size: maxSizeMB.value });
     }
     return null;
   };

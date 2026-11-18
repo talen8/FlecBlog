@@ -14,6 +14,8 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
 	"flec_blog/pkg/email"
+	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/utils"
 
@@ -41,7 +43,7 @@ func (s *SubscriberService) Subscribe(ctx context.Context, email string) error {
 	sub, err := s.repo.GetByEmail(ctx, email)
 	if err == nil {
 		if sub.Active {
-			return errors.New("该邮箱已订阅")
+			return errcode.AlreadySubscribed
 		}
 		// 重新激活订阅
 		sub.Active = true
@@ -92,13 +94,13 @@ func (s *SubscriberService) Unsubscribe(ctx context.Context, token string) error
 	sub, err := s.repo.GetByToken(ctx, token)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return errors.New("无效的退订链接")
+			return errcode.InvalidUnsubscribeToken
 		}
 		return err
 	}
 
 	if !sub.Active {
-		return errors.New("该邮箱已退订")
+		return errcode.AlreadyUnsubscribed
 	}
 
 	sub.Active = false
@@ -117,18 +119,22 @@ func (s *SubscriberService) sendWelcomeEmail(ctx context.Context, sub *model.Sub
 	}
 	unsubscribeURL := fmt.Sprintf("%s/subscribe?action=unsubscribe&token=%s", siteURL, sub.Token)
 
-	subject := fmt.Sprintf("订阅成功 - %s", s.config.Basic.Title)
+	subject := fmt.Sprintf(i18n.Text("email.subscribe.subject"), s.config.Basic.Title)
 	htmlBody := fmt.Sprintf(`
 		<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-			<h2>订阅成功</h2>
-			<p>感谢您订阅 <strong>%s</strong>！</p>
-			<p>您将会收到本站的最新文章推送。</p>
+			<h2>%s</h2>
+			<p>%s</p>
+			<p>%s</p>
 			<hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
 			<p style="color: #999; font-size: 12px;">
-				如果这不是您本人的操作，或您想退订，请点击：<a href="%s">退订链接</a>
+				%s<a href="%s">%s</a>
 			</p>
 		</div>
-	`, s.config.Basic.Title, unsubscribeURL)
+	`, i18n.Text("email.subscribe.title"),
+		fmt.Sprintf(i18n.Text("email.subscribe.thanks"), s.config.Basic.Title),
+		i18n.Text("email.subscribe.notice"),
+		i18n.Text("email.subscribe.hint"),
+		unsubscribeURL, i18n.Text("email.subscribe.unsubscribe"))
 
 	return s.emailClient.SendEmail(ctx, sub.Email, subject, htmlBody, "")
 }
@@ -197,23 +203,26 @@ func (s *SubscriberService) sendArticleEmail(ctx context.Context, sub *model.Sub
 	articleURL := fmt.Sprintf("%s/posts/%s", siteURL, article.Slug)
 	unsubscribeURL := fmt.Sprintf("%s/subscribe?action=unsubscribe&token=%s", siteURL, sub.Token)
 
-	subject := fmt.Sprintf("新文章推送：%s - %s", article.Title, s.config.Basic.Title)
+	subject := fmt.Sprintf(i18n.Text("email.article.subject"), article.Title, s.config.Basic.Title)
 	htmlBody := fmt.Sprintf(`
 		<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
 			<h2 style="color: #333;">%s</h2>
 			<p style="color: #666; line-height: 1.6;">%s</p>
 			<div style="margin: 30px 0; text-align: center;">
 				<a href="%s" style="background-color: #4CAF50; color: white; padding: 12px 30px; text-decoration: none; border-radius: 4px; display: inline-block;">
-					阅读全文
+					%s
 				</a>
 			</div>
 			<hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
 			<p style="color: #999; font-size: 12px;">
-				这是来自 <strong>%s</strong> 的文章推送。<br>
-				如需退订，请点击：<a href="%s">退订链接</a>
+				%s<br>
+				%s<a href="%s">%s</a>
 			</p>
 		</div>
-	`, article.Title, article.Summary, articleURL, s.config.Basic.Title, unsubscribeURL)
+	`, article.Title, article.Summary, articleURL, i18n.Text("email.article.readMore"),
+		fmt.Sprintf(i18n.Text("email.article.footer"), s.config.Basic.Title),
+		i18n.Text("email.article.hint"),
+		unsubscribeURL, i18n.Text("email.subscribe.unsubscribe"))
 
 	return s.emailClient.SendEmail(ctx, sub.Email, subject, htmlBody, "")
 }

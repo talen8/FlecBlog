@@ -63,9 +63,8 @@ watch(
 );
 
 useSeoMeta({
-  title: '首页',
-  description: () =>
-    basicConfig.value.description || '欢迎来到我的博客，分享技术、生活与思考的个人空间',
+  title: $t('nav.home'),
+  description: () => basicConfig.value.description || $t('index.fallbackDesc'),
 });
 </script>
 
@@ -79,8 +78,10 @@ useSeoMeta({
     >
       <div v-for="article in articles" :key="article.id" class="post-items">
         <div v-if="article.is_top || article.is_essence" class="post-badge">
-          <span v-if="article.is_top" class="badge-top">置顶</span>
-          <span v-else-if="article.is_essence" class="badge-essence">精选</span>
+          <span v-if="article.is_top" class="badge-top">{{ $t('common.pinned') }}</span>
+          <span v-else-if="article.is_essence" class="badge-essence">{{
+            $t('common.featured')
+          }}</span>
         </div>
         <div v-if="article.cover" class="post-cover">
           <NuxtLink :to="article.url">
@@ -92,7 +93,7 @@ useSeoMeta({
           <div class="article-meta-wrap">
             <span class="article-date">
               <i class="ri-calendar-2-fill" />
-              <span class="article-meta-label">发表于</span>
+              <span class="article-meta-label">{{ $t('post.publishedAt') }}</span>
               <span>{{ formatDate(article.publish_time) }}</span>
             </span>
             <span v-if="article.category" class="article-meta">
@@ -112,7 +113,7 @@ useSeoMeta({
             </span>
             <span class="article-meta comments">
               <i class="ri-message-3-fill" />
-              <span>{{ article.comment_count }}条评论</span>
+              <span>{{ $t('index.commentCount', { n: article.comment_count }) }}</span>
             </span>
           </div>
           <div class="post-desc">
@@ -154,8 +155,10 @@ useSeoMeta({
         </div>
         <div v-if="article.cover" class="single-column-cover">
           <div v-if="article.is_top || article.is_essence" class="single-column-badge">
-            <span v-if="article.is_top" class="badge-top">置顶</span>
-            <span v-else-if="article.is_essence" class="badge-essence">精选</span>
+            <span v-if="article.is_top" class="badge-top">{{ $t('common.pinned') }}</span>
+            <span v-else-if="article.is_essence" class="badge-essence">{{
+              $t('common.featured')
+            }}</span>
           </div>
           <NuxtLink :to="article.url">
             <NuxtImg :src="article.cover" :alt="article.title" loading="lazy" />

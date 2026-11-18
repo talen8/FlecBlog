@@ -23,10 +23,10 @@ const siteConfig = computed(() => ({
 const copyToClipboard = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text);
-    toast.success('已复制到剪贴板！');
+    toast.success($t('common.copiedToClipboard'));
   } catch (err) {
     console.error('复制失败:', err);
-    toast.error('复制失败');
+    toast.error($t('common.copyFailed'));
   }
 };
 
@@ -67,11 +67,11 @@ const applyTemplates = {
   screenshot:
 \`\`\``,
   text: `\`\`\`text
-网站名称：
-网站地址：
-头像图片链接：
-站点描述：
-网站截图（可选）：
+${$t('content.friend-guide.applyTemplate.t1')}
+${$t('content.friend-guide.applyTemplate.t2')}
+${$t('content.friend-guide.applyTemplate.t3')}
+${$t('content.friend-guide.applyTemplate.t4')}
+${$t('content.friend-guide.applyTemplate.t5')}
 \`\`\``,
 };
 
@@ -101,7 +101,7 @@ const showApplyForm = () => {
 const submitApplyForm = async () => {
   try {
     await apply(formData.value);
-    toast.success('友链申请已提交！感谢您的申请，我们会尽快处理。');
+    toast.success($t('friend.applied'));
 
     // 关闭弹窗（表单会被watch自动重置）
     showForm.value = false;
@@ -129,74 +129,84 @@ watch(showForm, newValue => {
 <template>
   <!-- 免责声明 -->
   <details class="fold">
-    <summary>友链页免责声明</summary>
+    <summary>{{ $t('content.friend-guide.notice.t1') }}</summary>
     <div class="fold-content">
       <p>
-        本博客遵守中华人民共和国相关法律。本页内容仅作为方便学习而产生的快速链接的链接方式，对与友情链接中存在的链接、好文推荐链接等均为其他网站。我本人能力有限无法逐个甄别每篇文章的每个字，并无法获知是否在收录后原作者是否对链接增加了违反法律甚至其他破坏用户计算机等行为。因为部分友链网站甚至没有做备案、域名并未做实名认证等，所以友链网站均可能存在风险，请你须知。
+        {{ $t('content.friend-guide.notice.t2') }}
       </p>
-      <p>所以在我力所能及的情况下，我会包括但不限于：</p>
+      <p>{{ $t('content.friend-guide.notice.t3') }}</p>
       <ol>
-        <li>针对收录的博客中的绝大多数内容通过标题来鉴别是否存在有风险的内容</li>
-        <li>在收录的友链好文推荐中检查是否存在风险内容</li>
+        <li>{{ $t('content.friend-guide.notice.t4') }}</li>
+        <li>{{ $t('content.friend-guide.notice.t5') }}</li>
       </ol>
-      <p>但是你在访问的时候，仍然无法避免，包括但不限于：</p>
+      <p>{{ $t('content.friend-guide.notice.t6') }}</p>
       <ol>
-        <li>作者更换了超链接的指向，替换成了其他内容</li>
-        <li>作者的服务器被恶意攻击、劫持、被注入恶意内容</li>
-        <li>作者的域名到期，被不法分子用作他用</li>
-        <li>作者修改了文章内容，增加钓鱼网站、广告等无效信息</li>
-        <li>不完善的隐私保护对用户的隐私造成了侵害、泄漏</li>
+        <li>{{ $t('content.friend-guide.notice.t7') }}</li>
+        <li>{{ $t('content.friend-guide.notice.t8') }}</li>
+        <li>{{ $t('content.friend-guide.notice.t9') }}</li>
+        <li>{{ $t('content.friend-guide.notice.t10') }}</li>
+        <li>{{ $t('content.friend-guide.notice.t11') }}</li>
       </ol>
       <p>
-        如果因为从本页跳转给你造成了损失，深表歉意，并且建议用户如果发现存在问题在本页面进行回复。通常会很快处理。如果长时间无法得到处理，建议联系
+        {{ $t('content.friend-guide.notice.t12') }}
         <a v-if="contactEmail" :href="`mailto:${contactEmail}`" class="highlight">{{
           contactEmail
         }}</a>
-        <span v-else>网站管理员</span>。
+        <span v-else>{{ $t('content.friend-guide.notice.t14') }}</span
+        >{{ $t('content.friend-guide.notice.t13') }}
       </p>
     </div>
   </details>
 
   <!-- 互链规则 -->
-  <h3>互链规则</h3>
+  <h3>{{ $t('friend.mutualRules') }}</h3>
   <ol>
     <li>
-      确保贵站是 <span class="highlight">博客网站</span> 且
-      <span class="highlight">原创文章在5篇以上</span>。
+      {{ $t('friend.rule1Prefix') }}
+      <span class="highlight">{{ $t('friend.rule1Highlight1') }}</span>
+      {{ $t('friend.rule1Middle') }}
+      <span class="highlight">{{ $t('friend.rule1Highlight2') }}</span
+      >{{ $t('friend.rule1Suffix') }}
     </li>
-    <li>为了友链相关页面的统一性和美观性，可能会对你的昵称进行缩短处理。</li>
-    <li>如果贵站使用的是 <span class="highlight">免费</span> 域名，将视站点质量进行添加。</li>
+    <li>{{ $t('friend.rule2') }}</li>
     <li>
-      若发现
-      <span class="highlight">站点三个月以上不进行维护或存在违规内容将会删除友链</span
-      >，若网站恢复正常可联系我重新添加友链。
+      {{ $t('friend.rule3Prefix') }}
+      <span class="highlight">{{ $t('friend.rule3Highlight') }}</span>
+      {{ $t('friend.rule3Suffix') }}
+    </li>
+    <li>
+      {{ $t('friend.rule4Prefix') }}
+      <span class="highlight">{{ $t('friend.rule4Highlight') }}</span
+      >{{ $t('friend.rule4Suffix') }}
     </li>
   </ol>
 
   <!-- 添加本站 -->
-  <h3>添加本站</h3>
+  <h3>{{ $t('friend.addSite') }}</h3>
 
   <div class="tabs">
     <div class="tab-buttons">
       <button :class="{ active: activeTab === 'yaml' }" @click="activeTab = 'yaml'">YAML</button>
       <button :class="{ active: activeTab === 'json' }" @click="activeTab = 'json'">JSON</button>
       <button :class="{ active: activeTab === 'html' }" @click="activeTab = 'html'">HTML</button>
-      <button :class="{ active: activeTab === 'table' }" @click="activeTab = 'table'">通用</button>
+      <button :class="{ active: activeTab === 'table' }" @click="activeTab = 'table'">
+        {{ $t('friend.general') }}
+      </button>
     </div>
 
     <div class="tab-content">
       <div v-show="activeTab === 'yaml'" class="code-block">
-        <button class="copy-btn" @click="copySiteInfo('yaml')">复制</button>
+        <button class="copy-btn" @click="copySiteInfo('yaml')">{{ $t('common.copy') }}</button>
         <pre><code>{{ siteTemplates.yaml }}</code></pre>
       </div>
 
       <div v-show="activeTab === 'json'" class="code-block">
-        <button class="copy-btn" @click="copySiteInfo('json')">复制</button>
+        <button class="copy-btn" @click="copySiteInfo('json')">{{ $t('common.copy') }}</button>
         <pre><code>{{ siteTemplates.json }}</code></pre>
       </div>
 
       <div v-show="activeTab === 'html'" class="code-block">
-        <button class="copy-btn" @click="copySiteInfo('html')">复制</button>
+        <button class="copy-btn" @click="copySiteInfo('html')">{{ $t('common.copy') }}</button>
         <pre><code>&lt;a href="{{ siteConfig.link }}"&gt;{{ siteConfig.name }}&lt;/a&gt;</code></pre>
       </div>
 
@@ -204,23 +214,23 @@ watch(showForm, newValue => {
         <table>
           <tbody>
             <tr v-if="siteConfig.name">
-              <td>站点名称</td>
+              <td>{{ $t('friend.fieldSiteName') }}</td>
               <td>{{ siteConfig.name }}</td>
             </tr>
             <tr v-if="siteConfig.link">
-              <td>站点链接</td>
+              <td>{{ $t('friend.fieldSiteLink') }}</td>
               <td>{{ siteConfig.link }}</td>
             </tr>
             <tr v-if="siteConfig.avatar">
-              <td>站点图标</td>
+              <td>{{ $t('friend.fieldSiteIcon') }}</td>
               <td>{{ siteConfig.avatar }}</td>
             </tr>
             <tr v-if="siteConfig.description">
-              <td>站点描述</td>
+              <td>{{ $t('friend.fieldSiteDesc') }}</td>
               <td>{{ siteConfig.description }}</td>
             </tr>
             <tr v-if="siteConfig.screenshot">
-              <td>站点截图</td>
+              <td>{{ $t('friend.fieldSiteScreenshot') }}</td>
               <td>{{ siteConfig.screenshot }}</td>
             </tr>
           </tbody>
@@ -230,56 +240,66 @@ watch(showForm, newValue => {
   </div>
 
   <!-- 快速申请 -->
-  <h3>快速申请</h3>
+  <h3>{{ $t('friend.quickApply') }}</h3>
 
   <div class="tabs">
     <div class="tab-buttons">
       <button :class="{ active: activeApplyTab === 'format1' }" @click="activeApplyTab = 'format1'">
-        格式一
+        {{ $t('friend.formatOne') }}
       </button>
       <button :class="{ active: activeApplyTab === 'format2' }" @click="activeApplyTab = 'format2'">
-        格式二
+        {{ $t('friend.formatTwo') }}
       </button>
       <button :class="{ active: activeApplyTab === 'form' }" @click="activeApplyTab = 'form'">
-        表单申请
+        {{ $t('friend.formApplyTab') }}
       </button>
     </div>
 
     <div class="tab-content">
       <div v-show="activeApplyTab === 'format1'" class="apply-format">
         <div class="code-block">
-          <pre><code>- name: #网站名称（不易过长）
-  link: #网站地址（要求博客地址，请勿提交个人主页）
-  avatar: #头像图片链接（请提供尽可能清晰的图片，我会上传到我自己的图床）
-  descr: #网站描述
-  screenshot: #网站截图（可选）</code></pre>
+          <pre><code>- name: {{ $t('friend.yamlName') }}
+  link: {{ $t('friend.yamlLink') }}
+  avatar: {{ $t('friend.yamlAvatar') }}
+  descr: {{ $t('friend.yamlDescr') }}
+  screenshot: {{ $t('friend.yamlScreenshot') }}</code></pre>
         </div>
-        <button class="submit-btn" @click="quickSubmit('yaml')">快速提交</button>
+        <button class="submit-btn" @click="quickSubmit('yaml')">
+          {{ $t('friend.quickSubmit') }}
+        </button>
       </div>
 
       <div v-show="activeApplyTab === 'format2'" class="apply-format">
         <div class="code-block">
-          <pre><code>网站名称（不易过长）：
-网站地址（要求博客地址，请勿提交个人主页）：
-头像图片链接（请提供尽可能清晰的图片，我会上传到我自己的图床）：
-站点描述：
-网站截图（可选）：</code></pre>
+          <pre><code>{{ $t('friend.textName') }}
+{{ $t('friend.textLink') }}
+{{ $t('friend.textAvatar') }}
+{{ $t('friend.textDescr') }}
+{{ $t('friend.textScreenshot') }}</code></pre>
         </div>
-        <button class="submit-btn" @click="quickSubmit('text')">快速提交</button>
+        <button class="submit-btn" @click="quickSubmit('text')">
+          {{ $t('friend.quickSubmit') }}
+        </button>
       </div>
 
       <div v-show="activeApplyTab === 'form'" class="apply-format">
         <div class="form-apply-content">
           <div>
-            <p class="title">推荐使用表单申请</p>
+            <p class="title">{{ $t('friend.recommendForm') }}</p>
+            <p>{{ $t('friend.formApplyIntro') }}</p>
             <p>
-              使用表单申请更加便捷！只需填写您网站的基本信息，系统会收到您的申请并通知管理员，减少信息填写错误，管理员会尽快处理您的申请。
+              {{ $t('friend.applyRequiresLogin')
+              }}<b>{{ $t('friend.applyRequiresLoginHighlight') }}</b
+              >{{ $t('friend.applyRequiresLoginSuffix') }}
             </p>
-            <p>友链申请需要<b>登录后</b>才能提交，确保申请的真实性和可追踪性。</p>
           </div>
           <ClientOnly>
-            <button v-if="isLoggedIn" class="submit-btn" @click="showApplyForm">表单提交</button>
-            <button v-else class="submit-btn" @click="openLogin">注册登录</button>
+            <button v-if="isLoggedIn" class="submit-btn" @click="showApplyForm">
+              {{ $t('friend.formSubmit') }}
+            </button>
+            <button v-else class="submit-btn" @click="openLogin">
+              {{ $t('auth.registerLogin') }}
+            </button>
           </ClientOnly>
         </div>
       </div>
@@ -289,26 +309,26 @@ watch(showForm, newValue => {
   <!-- 友链申请表单弹窗 -->
   <UiBaseDialog
     v-model="showForm"
-    title="友链申请"
-    confirm-text="提交申请"
+    :title="$t('friend.applyTitle')"
+    :confirm-text="$t('friend.submitApplication')"
     :loading="formSubmitting"
     @confirm="submitApplyForm"
   >
     <form @submit.prevent="submitApplyForm">
       <div class="form-group">
-        <label for="site-name">网站名称 *</label>
+        <label for="site-name">{{ $t('form.siteNameRequired') }}</label>
         <input
           id="site-name"
           v-model="formData.name"
           type="text"
-          placeholder="请输入网站名称"
+          :placeholder="$t('friend.siteNamePlaceholder')"
           required
           maxlength="50"
         />
       </div>
 
       <div class="form-group">
-        <label for="site-url">网站地址 *</label>
+        <label for="site-url">{{ $t('form.websiteRequired') }}</label>
         <input
           id="site-url"
           v-model="formData.url"
@@ -319,11 +339,11 @@ watch(showForm, newValue => {
       </div>
 
       <div class="form-group">
-        <label for="site-description">网站描述 *</label>
+        <label for="site-description">{{ $t('form.siteDescriptionRequired') }}</label>
         <textarea
           id="site-description"
           v-model="formData.description"
-          placeholder="请简单描述您的网站"
+          :placeholder="$t('friend.siteDescPlaceholder')"
           required
           maxlength="500"
           rows="3"
@@ -331,23 +351,23 @@ watch(showForm, newValue => {
       </div>
 
       <div class="form-group">
-        <label for="site-avatar">网站头像/Logo *</label>
+        <label for="site-avatar">{{ $t('form.siteAvatarRequired') }}</label>
         <input
           id="site-avatar"
           v-model="formData.avatar"
           type="url"
-          placeholder="请提供网站头像或Logo的链接地址"
+          :placeholder="$t('friend.siteAvatarPlaceholder')"
           required
         />
       </div>
 
       <div class="form-group">
-        <label for="site-screenshot">网站截图</label>
+        <label for="site-screenshot">{{ $t('friend.fieldScreenshot') }}</label>
         <input
           id="site-screenshot"
           v-model="formData.screenshot"
           type="url"
-          placeholder="可选：提供网站截图链接"
+          :placeholder="$t('friend.siteScreenshotPlaceholder')"
         />
       </div>
     </form>
@@ -494,7 +514,8 @@ ol {
           font-size: 0.9rem;
 
           &:first-child {
-            width: 100px;
+            width: 1%;
+            white-space: nowrap;
             font-weight: 600;
             color: var(--font-color);
           }

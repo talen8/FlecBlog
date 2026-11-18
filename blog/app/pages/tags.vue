@@ -7,8 +7,8 @@ const { tags } = useTags();
 
 const { title } = usePageSeo({
   path: '/tags',
-  title: '标签',
-  description: '浏览所有文章标签，快速找到感兴趣的内容',
+  title: $t('nav.tags'),
+  description: $t('tags.description'),
 });
 </script>
 

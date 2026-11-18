@@ -131,6 +131,7 @@ const basicForm = ref<BasicForm>({
   ip_api_url: '',
   cover_maker_api: '',
   worker_proxy: '',
+  site_language: 'zh',
 });
 
 // 通知配置表单
@@ -243,6 +244,7 @@ const loadBasicConfigs = async () => {
       ip_api_url: configs.ip_api_url || '',
       cover_maker_api: configs.cover_maker_api || '',
       worker_proxy: configs.worker_proxy || '',
+      site_language: configs.site_language || 'zh',
     };
     Object.assign(basicForm.value, data);
     originalBasicForm.value = { ...data };
@@ -462,6 +464,7 @@ const handleSave = async () => {
       ip_api_url: basicForm.value.ip_api_url,
       cover_maker_api: basicForm.value.cover_maker_api,
       worker_proxy: basicForm.value.worker_proxy,
+      site_language: basicForm.value.site_language,
     };
 
     // 通知配置

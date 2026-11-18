@@ -14,7 +14,7 @@ const hasDonation = computed(
     </div>
     <button v-if="hasDonation" class="donate" @click="showModal = true">
       <i class="ri-heart-line" />
-      <span>赞赏</span>
+      <span>{{ $t('article.reward') }}</span>
     </button>
     <FeaturesModalsDonationModal v-model="showModal" />
   </div>

@@ -63,8 +63,8 @@ export function useMeting() {
     return list
       .filter(item => !!item?.url)
       .map(item => ({
-        name: item.name || item.title || '未知歌曲',
-        artist: item.artist || item.author || '未知艺术家',
+        name: item.name || item.title || $t('common.unknownSong'),
+        artist: item.artist || item.author || $t('common.unknownArtist'),
         url: item.url,
         cover: item.pic || item.cover || '',
         lrc: item.lrc || '',

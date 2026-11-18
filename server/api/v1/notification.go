@@ -35,6 +35,7 @@ func NewNotificationController(service *service.NotificationService) *Notificati
 //	@Success		200			{object}	response.Response{data=dto.NotificationListResponse}
 //	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/api/v1/notifications [get]
 func (h *NotificationController) ListForWeb(c *gin.Context) {
 	var req dto.NotificationListRequest
@@ -48,7 +49,7 @@ func (h *NotificationController) ListForWeb(c *gin.Context) {
 
 	result, err := h.service.ListForWeb(c.Request.Context(), userID, &req)
 	if err != nil {
-		response.Failed(c, err.Error())
+		response.Error(c, err)
 		return
 	}
 
@@ -67,6 +68,7 @@ func (h *NotificationController) ListForWeb(c *gin.Context) {
 //	@Success		200		{object}	response.Response
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/api/v1/notifications/{id}/read [put]
 func (h *NotificationController) MarkAsRead(c *gin.Context) {
 	var req dto.MarkAsReadRequest
@@ -79,7 +81,7 @@ func (h *NotificationController) MarkAsRead(c *gin.Context) {
 	userID := c.GetUint("user_id")
 
 	if err := h.service.MarkAsRead(c.Request.Context(), req.ID, userID); err != nil {
-		response.Failed(c, err.Error())
+		response.Error(c, err)
 		return
 	}
 
@@ -97,13 +99,14 @@ func (h *NotificationController) MarkAsRead(c *gin.Context) {
 //	@Success		200	{object}	response.Response
 //	@Failure		400	{object}	response.Response
 //	@Failure		401	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/api/v1/notifications/read-all [put]
 func (h *NotificationController) MarkAllAsRead(c *gin.Context) {
 	// 从上下文获取用户 ID
 	userID := c.GetUint("user_id")
 
 	if err := h.service.MarkAllAsRead(c.Request.Context(), userID); err != nil {
-		response.Failed(c, err.Error())
+		response.Error(c, err)
 		return
 	}
 
@@ -125,6 +128,8 @@ func (h *NotificationController) MarkAllAsRead(c *gin.Context) {
 //	@Success		200			{object}	response.Response{data=dto.NotificationListResponse}
 //	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
+//	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/api/v1/admin/notifications [get]
 func (h *NotificationController) List(c *gin.Context) {
 	var req dto.NotificationListRequest
@@ -138,7 +143,7 @@ func (h *NotificationController) List(c *gin.Context) {
 
 	result, err := h.service.List(c.Request.Context(), userID, &req)
 	if err != nil {
-		response.Failed(c, err.Error())
+		response.Error(c, err)
 		return
 	}
 

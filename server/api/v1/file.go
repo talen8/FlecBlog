@@ -42,7 +42,7 @@ func NewFileController(fileService *service.FileService) *FileController {
 func (ctrl *FileController) UploadForWeb(c *gin.Context) {
 	var req dto.UploadFileRequest
 	if err := c.ShouldBind(&req); err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
@@ -54,7 +54,7 @@ func (ctrl *FileController) UploadForWeb(c *gin.Context) {
 
 	file, err := c.FormFile("file")
 	if err != nil {
-		response.Error(c, errcode.FileUploadError.WithDetails(err.Error()))
+		response.Error(c, errcode.FileUploadError)
 		return
 	}
 
@@ -69,7 +69,7 @@ func (ctrl *FileController) UploadForWeb(c *gin.Context) {
 
 	fileInfo, err := ctrl.fileService.UploadForWeb(uploadReq, host)
 	if err != nil {
-		response.Error(c, errcode.FileUploadError.WithDetails(err.Error()))
+		response.Error(c, errcode.FileUploadError)
 		return
 	}
 
@@ -91,6 +91,7 @@ func (ctrl *FileController) UploadForWeb(c *gin.Context) {
 //	@Success		200		{object}	response.Response{data=dto.FileResponse}
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
 //	@Router			/admin/files [post]
 func (ctrl *FileController) Upload(c *gin.Context) {
 	userID, exists := c.Get("user_id")
@@ -101,13 +102,13 @@ func (ctrl *FileController) Upload(c *gin.Context) {
 
 	var req dto.UploadFileRequest
 	if err := c.ShouldBind(&req); err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
 	file, err := c.FormFile("file")
 	if err != nil {
-		response.Error(c, errcode.FileUploadError.WithDetails(err.Error()))
+		response.Error(c, errcode.FileUploadError)
 		return
 	}
 
@@ -123,7 +124,7 @@ func (ctrl *FileController) Upload(c *gin.Context) {
 
 	fileInfo, err := ctrl.fileService.Upload(uploadReq, host)
 	if err != nil {
-		response.Error(c, errcode.FileUploadError.WithDetails(err.Error()))
+		response.Error(c, errcode.FileUploadError)
 		return
 	}
 
@@ -149,19 +150,21 @@ func (ctrl *FileController) Upload(c *gin.Context) {
 //	@Param			page		query		int		false	"页码"	default(1)
 //	@Param			page_size	query		int		false	"每页数量"	default(20)
 //	@Success		200			{object}	response.Response
+//	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/files [get]
 func (ctrl *FileController) List(c *gin.Context) {
 	var req dto.ListFilesRequest
 	if err := c.ShouldBindQuery(&req); err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
 	fileList, total, err := ctrl.fileService.List(&req)
 	if err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 
@@ -186,7 +189,7 @@ func (ctrl *FileController) List(c *gin.Context) {
 func (ctrl *FileController) Delete(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
@@ -195,7 +198,7 @@ func (ctrl *FileController) Delete(c *gin.Context) {
 			response.Error(c, errcode.FileNotFound)
 			return
 		}
-		response.Error(c, errcode.FileProcessError.WithDetails(err.Error()))
+		response.Error(c, errcode.FileProcessError)
 		return
 	}
 

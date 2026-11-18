@@ -58,7 +58,7 @@ const groupedArticles = computed(() => {
       <h1 class="article-sort-title">{{ title }}</h1>
       <div class="article-sort-meta">
         <i class="ri-file-list-line" />
-        <span>共 {{ displayTotal }} 篇文章</span>
+        <span>{{ $t('article.totalArticles', { n: displayTotal }) }}</span>
       </div>
     </div>
 

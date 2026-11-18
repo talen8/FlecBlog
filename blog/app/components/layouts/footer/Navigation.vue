@@ -30,7 +30,7 @@ const randomFriends = computed(() => {
   <div v-if="footerMenus.length > 0" class="footer-group">
     <div v-for="menu in footerMenus" :key="menu.id" class="group-item">
       <div class="item-title" role="heading" aria-level="2">{{ menu.title }}</div>
-      <nav class="item-content" :aria-label="`${menu.title}导航`">
+      <nav class="item-content" :aria-label="$t('nav.menuSection', { title: menu.title })">
         <a
           v-for="child in menu.children"
           :key="child.id"
@@ -49,15 +49,15 @@ const randomFriends = computed(() => {
     <ClientOnly>
       <div class="group-item">
         <div class="item-title friend-title" role="heading" aria-level="2">
-          友链
+          {{ $t('nav.friends') }}
           <i
             class="refresh-icon ri-refresh-line"
             :class="{ 'is-loading': isLoadingFriends }"
-            :aria-label="isLoadingFriends ? '正在加载友链' : '刷新友链'"
+            :aria-label="isLoadingFriends ? $t('common.loadingFriends') : $t('nav.refreshFriends')"
             @click="refreshFriends"
           />
         </div>
-        <nav class="item-content friend-content" aria-label="友情链接">
+        <nav class="item-content friend-content" :aria-label="$t('nav.friendLinks')">
           <a
             v-for="friend in randomFriends"
             :key="friend.id"
@@ -74,9 +74,9 @@ const randomFriends = computed(() => {
             v-if="validFriends.length > 3"
             href="/friend"
             class="content_link"
-            aria-label="查看更多友链"
+            :aria-label="$t('nav.moreFriends')"
           >
-            更多...
+            {{ $t('common.more') }}
           </a>
         </nav>
       </div>

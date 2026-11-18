@@ -132,12 +132,12 @@ onMounted(async () => {
   <div class="flec-music-player">
     <div v-if="isLoading" class="player-status">
       <i class="ri-loader-4-line spin" />
-      <span>加载中...</span>
+      <span>{{ $t('common.loadingEllipsis') }}</span>
     </div>
 
     <div v-else-if="loadError || !currentTrack" class="player-status">
       <i class="ri-error-warning-line" />
-      <span>音乐加载失败</span>
+      <span>{{ $t('player.musicLoadFailed') }}</span>
     </div>
 
     <template v-else>

@@ -2,12 +2,12 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 )
 
 // CategoryService 分类服务
@@ -59,7 +59,7 @@ func (s *CategoryService) GetBySlug(ctx context.Context, slug string) (*dto.Cate
 
 	count, err := s.articleRepo.CountByCategory(category.ID, true)
 	if err != nil || count == 0 {
-		return nil, errors.New("分类不存在")
+		return nil, errcode.CategoryNotFound
 	}
 
 	return &dto.CategoryForWebResponse{
@@ -106,7 +106,7 @@ func (s *CategoryService) Create(ctx context.Context, category *model.Category) 
 
 	// 检查slug是否已存在
 	if _, err := s.repo.GetBySlug(ctx, category.Slug); err == nil {
-		return errors.New("分类已存在")
+		return errcode.CategoryExists
 	}
 
 	return s.repo.Create(ctx, category)
@@ -119,7 +119,7 @@ func (s *CategoryService) Update(ctx context.Context, id uint, category *model.C
 		category.Slug = category.Name
 		// 检查名称冲突
 		if existingCategory, err := s.repo.GetBySlug(ctx, category.Slug); err == nil && existingCategory.ID != id {
-			return errors.New("分类名称已存在")
+			return errcode.CategoryExists
 		}
 	}
 

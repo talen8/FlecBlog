@@ -37,18 +37,18 @@ export function createApi<T>(endpoint: string, options: ApiFactoryOptions = {}) 
       const response = await get<ApiResponse<PaginationData<T>>>(endpoint, {
         params: processData(params, options, false),
       });
-      return response.data;
+      return response.data as PaginationData<T>;
     },
 
     getOne: async (id: number | string): Promise<T> => {
       const response = await get<ApiResponse<T>>(`${endpoint}/${id}`);
-      return response.data;
+      return response.data as T;
     },
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 数据类型由调用方决定
     create: async (data: any): Promise<T> => {
       const response = await post<ApiResponse<T>>(endpoint, processData(data, options, true));
-      return response.data;
+      return response.data as T;
     },
 
     delete: async (id: number | string): Promise<void> => {
@@ -60,7 +60,7 @@ export function createApi<T>(endpoint: string, options: ApiFactoryOptions = {}) 
       const response = await get<ApiResponse<R>>(`${endpoint}${url}`, {
         params: processData(params, options, false),
       });
-      return response.data;
+      return response.data as R;
     },
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 数据类型由调用方决定
@@ -69,7 +69,7 @@ export function createApi<T>(endpoint: string, options: ApiFactoryOptions = {}) 
         `${endpoint}${url}`,
         processData(data, options, true)
       );
-      return response.data;
+      return response.data as R;
     },
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 数据类型由调用方决定
@@ -78,7 +78,7 @@ export function createApi<T>(endpoint: string, options: ApiFactoryOptions = {}) 
         `${endpoint}${url}`,
         processData(data, options, true)
       );
-      return response.data;
+      return response.data as R;
     },
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 数据类型由调用方决定
@@ -87,7 +87,7 @@ export function createApi<T>(endpoint: string, options: ApiFactoryOptions = {}) 
         `${endpoint}${url}`,
         processData(data, options, true)
       );
-      return response.data;
+      return response.data as R;
     },
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 数据类型由调用方决定

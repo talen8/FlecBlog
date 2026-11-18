@@ -8,6 +8,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/utils"
 	"flec_blog/pkg/videoparser"
 
@@ -110,7 +111,7 @@ func (s *MomentService) Get(ctx context.Context, id uint) (*dto.MomentListRespon
 	moment, err := s.repo.Get(ctx, id)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("动态不存在")
+			return nil, errcode.MomentNotFound
 		}
 		return nil, err
 	}
@@ -176,7 +177,7 @@ func (s *MomentService) Update(ctx context.Context, id uint, req *dto.UpdateMome
 	moment, err := s.repo.Get(ctx, id)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("动态不存在")
+			return nil, errcode.MomentNotFound
 		}
 		return nil, err
 	}
@@ -224,7 +225,7 @@ func (s *MomentService) Delete(ctx context.Context, id uint) error {
 	moment, err := s.repo.Get(ctx, id)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return errors.New("动态不存在")
+			return errcode.MomentNotFound
 		}
 		return err
 	}

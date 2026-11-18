@@ -14,6 +14,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/utils"
 
@@ -142,7 +143,7 @@ func (s *CommentService) Create(ctx context.Context, req *dto.CreateCommentReque
 
 			// 检查邮箱是否已被其他角色的用户使用（注册用户）
 			if s.userRepo.ExistsByEmail(req.Email) {
-				return nil, errors.New("邮箱已被注册，请登录")
+				return nil, errcode.EmailExists
 			}
 
 			// 创建新游客用户
@@ -185,14 +186,14 @@ func (s *CommentService) Update(ctx context.Context, id uint, req *dto.UpdateCom
 	comment, err := s.repo.GetForWeb(ctx, id)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("评论不存在")
+			return nil, errcode.CommentNotFound
 		}
 		return nil, err
 	}
 
 	// 权限检查
 	if comment.UserID != userID {
-		return nil, errors.New("无权修改此评论")
+		return nil, errcode.CommentForbidden
 	}
 
 	oldContent := comment.Content
@@ -211,14 +212,14 @@ func (s *CommentService) DeleteForWeb(ctx context.Context, id uint, userID uint)
 	comment, err := s.repo.GetForWeb(ctx, id)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return errors.New("评论不存在")
+			return errcode.CommentNotFound
 		}
 		return err
 	}
 
 	// 权限检查
 	if comment.UserID != userID {
-		return errors.New("无权删除此评论")
+		return errcode.CommentForbidden
 	}
 
 	// 只删除评论本身，子评论保留
@@ -259,7 +260,7 @@ func (s *CommentService) ToggleStatus(ctx context.Context, id uint) error {
 	comment, err := s.repo.Get(ctx, id)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return errors.New("评论不存在")
+			return errcode.CommentNotFound
 		}
 		return err
 	}
@@ -281,7 +282,7 @@ func (s *CommentService) TogglePinned(ctx context.Context, id uint) error {
 		return err
 	}
 	if rowsAffected == 0 {
-		return errors.New("评论不存在")
+		return errcode.CommentNotFound
 	}
 	return nil
 }
@@ -290,7 +291,7 @@ func (s *CommentService) TogglePinned(ctx context.Context, id uint) error {
 func (s *CommentService) Delete(ctx context.Context, id uint) error {
 	if _, err := s.repo.Get(ctx, id); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return errors.New("评论不存在")
+			return errcode.CommentNotFound
 		}
 		return err
 	}
@@ -308,7 +309,7 @@ func (s *CommentService) Delete(ctx context.Context, id uint) error {
 func (s *CommentService) createComment(ctx context.Context, req *dto.CreateCommentRequest, userID uint) (*dto.CommentResponse, error) {
 	// 蜜罐检测
 	if req.Honeypot != "" {
-		return nil, errors.New("评论提交失败")
+		return nil, errcode.CommentSubmitFailed
 	}
 
 	// 验证目标类型
@@ -316,16 +317,16 @@ func (s *CommentService) createComment(ctx context.Context, req *dto.CreateComme
 	case "article":
 		articleID, err := strconv.ParseUint(req.TargetKey, 10, 64)
 		if err != nil {
-			return nil, errors.New("无效的文章ID")
+			return nil, errcode.InvalidArticleID
 		}
 		article, err := s.articleRepo.Get(uint(articleID))
 		if err != nil || !article.IsPublish {
-			return nil, errors.New("文章不存在")
+			return nil, errcode.NotFound
 		}
 	case "page":
 		// 页面评论：验证页面key是否在配置中
 		if _, ok := pageTitle[req.TargetKey]; !ok {
-			return nil, errors.New("无效的页面标识")
+			return nil, errcode.InvalidPageKey
 		}
 	}
 
@@ -352,12 +353,12 @@ func (s *CommentService) createComment(ctx context.Context, req *dto.CreateComme
 	if req.ParentID != nil {
 		parentComment, err := s.repo.GetForWeb(ctx, *req.ParentID)
 		if err != nil {
-			return nil, errors.New("父评论不存在")
+			return nil, errcode.NotFound
 		}
 
 		// 验证父评论属于同一目标
 		if parentComment.TargetType != req.TargetType || parentComment.TargetKey != req.TargetKey {
-			return nil, errors.New("不能跨目标回复评论")
+			return nil, errcode.CommentTargetMismatch
 		}
 
 		// 设置根评论ID
@@ -679,7 +680,7 @@ func (s *CommentService) ImportFromArtalk(ctx context.Context, jsonData []byte) 
 	}
 
 	if len(artalkComments) == 0 {
-		return nil, errors.New("没有找到有效的评论数据")
+		return nil, errcode.CommentImportInvalid
 	}
 
 	result := &dto.ImportCommentsResult{
@@ -826,10 +827,10 @@ func (s *CommentService) parseArtalkComment(artalk *dto.ArtalkCommentData) (*par
 	}
 
 	if parsed.Content == "" {
-		return nil, errors.New("评论内容为空")
+		return nil, errcode.CommentContentRequired
 	}
 	if parsed.Email == "" {
-		return nil, errors.New("邮箱为空")
+		return nil, errcode.EmailRequired
 	}
 	if parsed.Nick == "" {
 		parsed.Nick = "匿名用户"
@@ -859,7 +860,7 @@ func (s *CommentService) parseArtalkComment(artalk *dto.ArtalkCommentData) (*par
 		slug := extractArticleSlug(pageKey)
 		article, err := s.articleRepo.GetBySlug(slug)
 		if err != nil {
-			return nil, errors.New("文章不存在: " + slug)
+			return nil, errcode.ArticleNotFound
 		}
 		parsed.TargetKey = strconv.FormatUint(uint64(article.ID), 10)
 	} else {

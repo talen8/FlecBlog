@@ -11,6 +11,8 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
 	"flec_blog/pkg/email"
+	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/random"
 
 	"golang.org/x/crypto/bcrypt"
@@ -46,20 +48,20 @@ func (s *VerificationService) VerifyCode(ctx context.Context, email, code string
 					)
 				}
 			}
-			return nil, errors.New("验证码错误")
+			return nil, errcode.VerificationInvalid
 		}
 		return nil, err
 	}
 
 	// 验证码状态检查
 	if verification.Used {
-		return nil, errors.New("验证码已被使用")
+		return nil, errcode.VerificationUsed
 	}
 	if time.Now().After(verification.ExpiresAt) {
-		return nil, errors.New("验证码已过期")
+		return nil, errcode.VerificationExpired
 	}
 	if verification.FailedCount >= 5 {
-		return nil, errors.New("验证失败次数过多，请重新获取验证码")
+		return nil, errcode.VerificationTooMany
 	}
 
 	return verification, nil
@@ -70,14 +72,14 @@ func (s *VerificationService) SendPasswordReset(ctx context.Context, req *dto.Fo
 	user, err := s.userRepo.GetByEmail(req.Email)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return errors.New("该邮箱未注册")
+			return errcode.EmailNotRegistered
 		}
 		return err
 	}
 
 	// 高权限账号不支持此方式重置密码
 	if user.Role == model.RoleAdmin || user.Role == model.RoleSuperAdmin {
-		return errors.New("管理员及超级管理员账号不支持此方式重置密码")
+		return errcode.AdminResetForbidden
 	}
 
 	// 生成6位验证码
@@ -95,7 +97,7 @@ func (s *VerificationService) SendPasswordReset(ctx context.Context, req *dto.Fo
 	}
 
 	// 发送邮件
-	subject := "[" + s.config.Basic.Title + "] 重置密码"
+	subject := "[" + s.config.Basic.Title + "] " + i18n.Text("email.subject.passwordReset")
 	if err := s.emailClient.SendEmail(ctx, req.Email, subject, htmlBody, ""); err != nil {
 		return err
 	}

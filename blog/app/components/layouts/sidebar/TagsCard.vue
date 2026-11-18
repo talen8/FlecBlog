@@ -22,7 +22,7 @@ const getTagSize = (count: number) => {
   <div class="card-widget card-tags">
     <div class="item-headline" :class="{ 'is-expanded': isExpanded }">
       <i class="ri-price-tag-3-fill" />
-      <span>标签</span>
+      <span>{{ $t('nav.tags') }}</span>
       <i
         v-if="needsExpand"
         class="collapse-icon ri-arrow-left-s-fill"
@@ -40,13 +40,13 @@ const getTagSize = (count: number) => {
         :key="tag.id"
         :to="tag.url"
         :style="{ fontSize: getTagSize(tag.count) }"
-        :aria-label="`查看标签：${tag.name}，共 ${tag.count} 篇文章`"
+        :aria-label="$t('nav.viewTag', { name: tag.name, n: tag.count })"
       >
         {{ tag.name }}
       </router-link>
     </div>
     <div v-if="needsExpand" class="expand-toggle" @click="toggleExpand">
-      <span>{{ isExpanded ? '收起' : '展开更多' }}</span>
+      <span>{{ isExpanded ? $t('common.collapse') : $t('common.expandMore') }}</span>
     </div>
   </div>
 </template>

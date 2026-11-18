@@ -34,6 +34,8 @@ func NewMomentController(momentService *service.MomentService) *MomentController
 //	@Param			page		query		int	false	"页码"
 //	@Param			page_size	query		int	false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response{data=response.PageResult}
+//	@Failure		400			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/moments [get]
 func (c *MomentController) ListForWeb(ctx *gin.Context) {
 	var req dto.ListMomentsForWebRequest
@@ -44,7 +46,7 @@ func (c *MomentController) ListForWeb(ctx *gin.Context) {
 
 	moments, total, err := c.momentService.ListForWeb(ctx.Request.Context(), req.Page, req.PageSize)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -74,8 +76,10 @@ func (c *MomentController) ListForWeb(ctx *gin.Context) {
 //	@Param			start_time		query		string	false	"发布开始时间"
 //	@Param			end_time		query		string	false	"发布结束时间"
 //	@Success		200				{object}	response.Response{data=response.PageResult}
+//	@Failure		400				{object}	response.Response
 //	@Failure		401				{object}	response.Response
 //	@Failure		403				{object}	response.Response
+//	@Failure		500				{object}	response.Response
 //	@Router			/admin/moments [get]
 func (c *MomentController) List(ctx *gin.Context) {
 	var req dto.ListMomentsRequest
@@ -86,7 +90,7 @@ func (c *MomentController) List(ctx *gin.Context) {
 
 	moments, total, err := c.momentService.List(ctx.Request.Context(), req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -106,6 +110,7 @@ func (c *MomentController) List(ctx *gin.Context) {
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/moments [post]
 func (c *MomentController) Create(ctx *gin.Context) {
 	var req dto.CreateMomentRequest
@@ -116,7 +121,7 @@ func (c *MomentController) Create(ctx *gin.Context) {
 
 	moment, err := c.momentService.Create(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -138,6 +143,7 @@ func (c *MomentController) Create(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/moments/{id} [put]
 func (c *MomentController) Update(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -154,7 +160,7 @@ func (c *MomentController) Update(ctx *gin.Context) {
 
 	moment, err := c.momentService.Update(ctx.Request.Context(), uint(id), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -175,6 +181,7 @@ func (c *MomentController) Update(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/moments/{id} [delete]
 func (c *MomentController) Delete(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -184,7 +191,7 @@ func (c *MomentController) Delete(ctx *gin.Context) {
 	}
 
 	if err := c.momentService.Delete(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

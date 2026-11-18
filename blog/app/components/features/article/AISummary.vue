@@ -3,12 +3,11 @@ const props = withDefaults(
   defineProps<{
     summary: string;
     modelName?: string;
-    chatTitle?: string;
   }>(),
-  { modelName: 'AI', chatTitle: 'AI 摘要' }
+  { modelName: 'AI' }
 );
 
-const displayText = ref('正在生成摘要...');
+const displayText = ref($t('common.generatingSummary'));
 
 function typeText(text: string) {
   let i = 0;
@@ -41,7 +40,7 @@ onMounted(() => {
     <div class="ai-title">
       <div class="ai-title-left">
         <i class="ri-sparkling-line" />
-        <div class="ai-title-text">{{ chatTitle }}</div>
+        <div class="ai-title-text">{{ $t('article.aiSummary') }}</div>
       </div>
       <div class="ai-tag">{{ modelName }}</div>
     </div>

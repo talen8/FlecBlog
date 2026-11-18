@@ -20,8 +20,8 @@ definePageMeta({});
 
 const { title } = usePageSeo({
   path: '/notifications',
-  title: '通知中心',
-  description: '查看您的所有通知，及时了解最新动态',
+  title: $t('nav.notificationCenter'),
+  description: $t('notification.description'),
 });
 
 const loadNotifications = async () => {
@@ -70,15 +70,15 @@ onMounted(() => {
     <div class="notification-list">
       <div class="list-header">
         <h3 class="title">
-          通知
+          {{ $t('notification.title') }}
           <span v-if="unreadCount > 0" class="count">({{ unreadCount }})</span>
         </h3>
         <button v-if="unreadCount > 0" class="mark-all-btn" @click="handleMarkAllAsRead">
-          全部已读
+          {{ $t('notification.markAllRead') }}
         </button>
       </div>
 
-      <div v-if="loading" class="loading">加载中...</div>
+      <div v-if="loading" class="loading">{{ $t('common.loadingEllipsis') }}</div>
 
       <div v-else-if="notifications.length > 0" class="list-content">
         <div
@@ -101,7 +101,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-else class="empty-state">暂无通知</div>
+      <div v-else class="empty-state">{{ $t('common.noNotifications') }}</div>
 
       <UiPagination
         v-if="total > pageSize"

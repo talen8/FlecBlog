@@ -6,6 +6,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -33,6 +34,8 @@ func NewCategoryController(categoryService *service.CategoryService) *CategoryCo
 //	@Param			page		query		int	false	"页码"
 //	@Param			page_size	query		int	false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response
+//	@Failure		400			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/categories [get]
 func (c *CategoryController) ListForWeb(ctx *gin.Context) {
 	var req dto.ListCategoryRequest
@@ -43,7 +46,7 @@ func (c *CategoryController) ListForWeb(ctx *gin.Context) {
 
 	categories, total, err := c.categoryService.ListForWeb(ctx.Request.Context(), req.Page, req.PageSize)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -59,18 +62,19 @@ func (c *CategoryController) ListForWeb(ctx *gin.Context) {
 //	@Produce		json
 //	@Param			slug	path		string	true	"分类 slug"
 //	@Success		200		{object}	response.Response{data=dto.CategoryForWebResponse}
+//	@Failure		400		{object}	response.Response
 //	@Failure		404		{object}	response.Response
 //	@Router			/categories/{slug} [get]
 func (c *CategoryController) GetBySlug(ctx *gin.Context) {
 	slug := ctx.Param("slug")
 	if slug == "" {
-		response.ValidateFailed(ctx, "slug不能为空")
+		response.Error(ctx, errcode.SlugRequired)
 		return
 	}
 
 	category, err := c.categoryService.GetBySlug(ctx.Request.Context(), slug)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -90,8 +94,10 @@ func (c *CategoryController) GetBySlug(ctx *gin.Context) {
 //	@Param			page		query		int	false	"页码"
 //	@Param			page_size	query		int	false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response
+//	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/categories [get]
 func (c *CategoryController) List(ctx *gin.Context) {
 	var req dto.ListCategoryRequest
@@ -102,7 +108,7 @@ func (c *CategoryController) List(ctx *gin.Context) {
 
 	categories, total, err := c.categoryService.List(ctx.Request.Context(), req.Page, req.PageSize)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -122,6 +128,8 @@ func (c *CategoryController) List(ctx *gin.Context) {
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
+//	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/categories [post]
 func (c *CategoryController) Create(ctx *gin.Context) {
 	var req dto.CreateCategoryRequest
@@ -137,7 +145,7 @@ func (c *CategoryController) Create(ctx *gin.Context) {
 	}
 
 	if err := c.categoryService.Create(ctx.Request.Context(), category); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -159,6 +167,8 @@ func (c *CategoryController) Create(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/categories/{id} [put]
 func (c *CategoryController) Update(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -180,7 +190,7 @@ func (c *CategoryController) Update(ctx *gin.Context) {
 	}
 
 	if err := c.categoryService.Update(ctx.Request.Context(), uint(id), category); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -201,6 +211,7 @@ func (c *CategoryController) Update(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/categories/{id} [delete]
 func (c *CategoryController) Delete(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -210,7 +221,7 @@ func (c *CategoryController) Delete(ctx *gin.Context) {
 	}
 
 	if err := c.categoryService.Delete(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

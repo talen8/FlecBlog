@@ -5,6 +5,7 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -35,8 +36,10 @@ func NewRssFeedController(rssFeedService *service.RssFeedService) *RssFeedContro
 //	@Param			start_time	query		string	false	"发布开始时间（格式：2006-01-02）"
 //	@Param			end_time	query		string	false	"发布结束时间（格式：2006-01-02）"
 //	@Success		200			{object}	response.Response
+//	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/rssfeed [get]
 func (c *RssFeedController) List(ctx *gin.Context) {
 	var req dto.ListRssArticleRequest
@@ -47,7 +50,7 @@ func (c *RssFeedController) List(ctx *gin.Context) {
 
 	result, err := c.rssFeedService.List(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -65,6 +68,7 @@ func (c *RssFeedController) List(ctx *gin.Context) {
 //	@Param			keyword		query		string	false	"关键词，匹配文章标题或友链站点名"
 //	@Success		200			{object}	response.Response
 //	@Failure		400			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/friends/circle [get]
 func (c *RssFeedController) FriendCircle(ctx *gin.Context) {
 	var req dto.FriendCircleRequest
@@ -75,7 +79,7 @@ func (c *RssFeedController) FriendCircle(ctx *gin.Context) {
 
 	result, err := c.rssFeedService.GetFriendCircle(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -89,11 +93,12 @@ func (c *RssFeedController) FriendCircle(ctx *gin.Context) {
 //	@Tags			友链
 //	@Produce		json
 //	@Success		200	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/friends/circle/random [get]
 func (c *RssFeedController) FriendCircleRandom(ctx *gin.Context) {
 	result, err := c.rssFeedService.GetFriendCircleRandom(ctx.Request.Context())
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -107,11 +112,12 @@ func (c *RssFeedController) FriendCircleRandom(ctx *gin.Context) {
 //	@Tags			友链
 //	@Produce		json
 //	@Success		200	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/friends/circle/stats [get]
 func (c *RssFeedController) FriendCircleStats(ctx *gin.Context) {
 	result, err := c.rssFeedService.GetFriendCircleStats(ctx.Request.Context())
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -131,16 +137,17 @@ func (c *RssFeedController) FriendCircleStats(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/rssfeed/{id}/read [put]
 func (c *RssFeedController) MarkRead(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
 	if err != nil {
-		response.ValidateFailed(ctx, "无效的文章ID")
+		response.Error(ctx, errcode.InvalidArticleID)
 		return
 	}
 
 	if err := c.rssFeedService.MarkRead(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -162,11 +169,12 @@ func (c *RssFeedController) MarkRead(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/rssfeed/{id}/block-circle [put]
 func (c *RssFeedController) SetBlockCircle(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
 	if err != nil {
-		response.ValidateFailed(ctx, "无效的文章ID")
+		response.Error(ctx, errcode.InvalidArticleID)
 		return
 	}
 
@@ -177,7 +185,7 @@ func (c *RssFeedController) SetBlockCircle(ctx *gin.Context) {
 	}
 
 	if err := c.rssFeedService.SetArticleBlockCircle(ctx.Request.Context(), uint(id), req.BlockCircle); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -194,11 +202,12 @@ func (c *RssFeedController) SetBlockCircle(ctx *gin.Context) {
 //	@Success		200	{object}	response.Response
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/rssfeed/read-all [put]
 func (c *RssFeedController) MarkAllRead(ctx *gin.Context) {
 	affected, err := c.rssFeedService.MarkAllRead(ctx.Request.Context())
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

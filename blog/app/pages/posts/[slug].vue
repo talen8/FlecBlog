@@ -33,7 +33,8 @@ useHead({
 
 useSeoMeta({
   title: () => article.value?.title,
-  description: () => article.value?.summary || `${article.value?.title} - 阅读全文了解更多详情`,
+  description: () =>
+    article.value?.summary || $t('post.fallbackDesc', { title: article.value?.title ?? '' }),
   ogTitle: () => article.value?.title,
   ogDescription: () => article.value?.summary,
   ogImage: () => article.value?.cover,

@@ -146,24 +146,30 @@ const handleReplyClick = () => {
       <button
         v-if="isLongComment"
         class="expand-btn"
-        aria-label="展开/折叠评论"
+        :aria-label="$t('comment.toggleReplies')"
         @click="toggleExpand"
       >
-        {{ isExpanded ? '收起' : '展开全文' }}
+        {{ isExpanded ? $t('common.collapse') : $t('common.expandAll') }}
         <i :class="isExpanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'" />
       </button>
 
       <!-- 下：功能按钮 -->
       <div class="comment-actions">
-        <button class="action-btn" aria-label="回复评论" @click="handleReplyClick">回复</button>
+        <button
+          class="action-btn"
+          :aria-label="$t('comment.replyAction')"
+          @click="handleReplyClick"
+        >
+          {{ $t('comment.replyButton') }}
+        </button>
         <button
           v-if="isCommentOwner"
           class="action-btn delete-btn"
           :disabled="isDeleting"
-          aria-label="删除评论"
+          :aria-label="$t('comment.deleteComment')"
           @click="handleDeleteClick"
         >
-          {{ isDeleting ? '删除中...' : '删除' }}
+          {{ isDeleting ? $t('common.deleting') : $t('common.delete') }}
         </button>
       </div>
 
@@ -182,13 +188,13 @@ const handleReplyClick = () => {
     <!-- 删除确认弹窗 -->
     <UiBaseDialog
       v-model="showDeleteDialog"
-      title="删除评论"
-      confirm-text="确认删除"
+      :title="$t('comment.deleteComment')"
+      :confirm-text="$t('common.confirmDelete')"
       :loading="isDeleting"
       style="--dialog-width: 400px"
       @confirm="handleDeleteConfirm"
     >
-      <p>确定要删除这条评论吗？删除后将无法恢复。</p>
+      <p>{{ $t('comment.deleteConfirm') }}</p>
     </UiBaseDialog>
   </div>
 </template>
