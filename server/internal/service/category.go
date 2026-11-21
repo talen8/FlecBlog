@@ -8,6 +8,7 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
 	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/utils"
 )
 
 // CategoryService 分类服务
@@ -92,8 +93,8 @@ func (s *CategoryService) List(ctx context.Context, page, pageSize int) ([]dto.C
 			Description: category.Description,
 			Count:       int(count),
 			Sort:        category.Sort,
-			CreatedAt:   category.CreatedAt.Format("2006-01-02 15:04:05"),
-			UpdatedAt:   category.UpdatedAt.Format("2006-01-02 15:04:05"),
+			CreatedAt:   category.CreatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
+			UpdatedAt:   category.UpdatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
 		})
 	}
 	return result, total, nil

@@ -35,6 +35,7 @@ const defaultBasic: Record<string, string> = {
   ip_api_url: '',
   cover_maker_api: '',
   site_language: 'zh',
+  site_timezone: 'Asia/Shanghai',
 };
 
 const defaultUpload: Record<string, string> = {

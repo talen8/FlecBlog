@@ -178,8 +178,8 @@ func (s *RssFeedService) GetFriendCircleStats(ctx context.Context) (*dto.FriendC
 		return nil, err
 	}
 
-	now := time.Now()
-	todayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	now := utils.SiteNow()
+	todayStart := utils.StartOfDay(now)
 
 	var todayCount int64
 	for _, item := range items {

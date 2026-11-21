@@ -75,6 +75,15 @@
       </el-select>
     </el-form-item>
 
+    <el-form-item>
+      <template #label>
+        <span :class="{ 'field-modified': isFieldModified('site_timezone') }">站点时区</span>
+      </template>
+      <el-select v-model="form.site_timezone" :disabled="loading" style="width: 260px">
+        <el-option v-for="tz in TIMEZONE_OPTIONS" :key="tz" :label="tz" :value="tz" />
+      </el-select>
+    </el-form-item>
+
     <el-divider content-position="left">站长信息</el-divider>
 
     <el-form-item>
@@ -267,6 +276,37 @@ import ImageUploader from '@/components/common/ImageUploader.vue';
 import type { BasicForm } from '@/types/setting';
 
 const form = defineModel<BasicForm>('form', { required: true });
+
+// 常用站点时区（IANA 名称）
+const TIMEZONE_OPTIONS = [
+  // 亚洲
+  'Asia/Shanghai',
+  'Asia/Hong_Kong',
+  'Asia/Taipei',
+  'Asia/Tokyo',
+  'Asia/Seoul',
+  'Asia/Singapore',
+  'Asia/Bangkok',
+  'Asia/Jakarta',
+  'Asia/Kuala_Lumpur',
+  'Asia/Kolkata',
+  'Asia/Dubai',
+  // 欧洲
+  'Europe/London',
+  'Europe/Paris',
+  'Europe/Berlin',
+  'Europe/Moscow',
+  // 美洲
+  'America/New_York',
+  'America/Chicago',
+  'America/Los_Angeles',
+  'America/Sao_Paulo',
+  // 大洋洲
+  'Australia/Sydney',
+  'Pacific/Auckland',
+  // 其它
+  'UTC',
+];
 
 defineProps<{
   loading?: boolean;

@@ -1,5 +1,6 @@
 import dayjs from 'dayjs/esm';
 import 'dayjs/esm/locale/zh-cn';
+import { siteNow, toSiteTime } from './timezone';
 
 // 配置 dayjs
 dayjs.locale('zh-cn');
@@ -20,7 +21,7 @@ const dateFormats = () =>
  */
 export function formatDate(date: string | Date | null | undefined): string {
   if (!date) return '-';
-  return dayjs(date).format('YYYY-MM-DD');
+  return toSiteTime(date).format('YYYY-MM-DD');
 }
 
 /**
@@ -29,9 +30,10 @@ export function formatDate(date: string | Date | null | undefined): string {
  * @returns 运行天数
  */
 export function getRunningDays(established: string | null | undefined): number | null {
-  const start = established ? new Date(established).getTime() : NaN;
-  if (!Number.isFinite(start)) return null;
-  return Math.max(0, Math.floor((Date.now() - start) / 86400000));
+  if (!established) return null;
+  const start = toSiteTime(established);
+  if (!start.isValid()) return null;
+  return Math.max(0, siteNow().startOf('day').diff(start.startOf('day'), 'day'));
 }
 
 /**
@@ -42,9 +44,7 @@ export function getRunningDays(established: string | null | undefined): number |
 export function formatFriendly(date: string | Date | null | undefined): string {
   if (!date) return '-';
 
-  const target = dayjs(date);
-
-  // 始终显示完整的年月日
+  const target = toSiteTime(date);
   return target.locale(dayjsLocale()).format(dateFormats().full);
 }
 
@@ -54,7 +54,7 @@ export function formatFriendly(date: string | Date | null | undefined): string {
  * @returns 格式化后的时长字符串，非法值返回 "00:00"
  */
 export function formatDuration(seconds: number | null | undefined): string {
-  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || Number.isNaN(seconds)) {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds)) {
     return '00:00';
   }
   const total = Math.max(0, Math.floor(seconds));
@@ -71,8 +71,9 @@ export function formatDuration(seconds: number | null | undefined): string {
 export function formatMomentTime(date: string | Date | null | undefined): string {
   if (!date) return '-';
 
-  const now = dayjs();
-  const target = dayjs(date);
+  const now = siteNow();
+  const target = toSiteTime(date);
+  if (!target.isValid()) return '-';
   const locale = dayjsLocale();
   const formats = dateFormats();
   const diffHours = now.diff(target, 'hour');

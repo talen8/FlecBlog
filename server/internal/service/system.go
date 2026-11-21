@@ -16,6 +16,7 @@ import (
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/panel"
 	"flec_blog/pkg/upload"
+	"flec_blog/pkg/utils"
 
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/disk"
@@ -113,7 +114,7 @@ func (s *SystemService) GetStaticInfo() *dto.SystemStaticInfo {
 	}
 
 	info.Hostname, _ = os.Hostname()
-	info.Timezone = time.Now().Location().String()
+	info.Timezone = utils.SiteLocation().String()
 	info.ServerIP = getServerIP()
 
 	if m, err := mem.VirtualMemory(); err == nil {

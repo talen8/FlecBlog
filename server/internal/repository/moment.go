@@ -98,12 +98,7 @@ func (r *MomentRepository) List(
 	}
 
 	// 按发布时间范围筛选
-	if startTime != "" {
-		query = query.Where("publish_time >= ?", startTime)
-	}
-	if endTime != "" {
-		query = query.Where("publish_time <= ?", endTime)
-	}
+	query = query.Scopes(dateRange("publish_time", startTime, endTime))
 
 	err := query.Count(&total).Error
 	if err != nil {

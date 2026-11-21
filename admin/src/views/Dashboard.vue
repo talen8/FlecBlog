@@ -343,7 +343,7 @@ const trendData = ref<TrendDataItem[]>([]);
 const categoryData = ref<CategoryStats[]>([]);
 const tagData = ref<TagStats[]>([]);
 const contributionData = ref<ArticleContribution[]>([]);
-const selectedYear = ref(new Date().getFullYear());
+const selectedYear = ref(Number(getToday().slice(0, 4)));
 const trendChartRef = ref<HTMLElement>();
 const pieChartRef = ref<HTMLElement>();
 const tagCloudRef = ref<HTMLElement>();
@@ -367,7 +367,7 @@ const CHART_COLORS = [
 
 // 生成可选年份列表（从2024年到当前年份）
 const availableYears = computed(() => {
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(getToday().slice(0, 4));
   const startYear = 2024;
   const years: number[] = [];
 
@@ -699,10 +699,9 @@ const renderCalendarChart = () => {
   const maxCount = chartData.length > 0 ? Math.max(...chartData.map(item => item.count), 1) : 1;
 
   // 获取今天的日期字符串
-  const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
+  const todayStr = getToday();
   const isToday = (date: string) => date === todayStr;
-  const isCurrentYear = selectedYear.value === today.getFullYear();
+  const isCurrentYear = selectedYear.value === Number(todayStr.slice(0, 4));
 
   const heatmapData = () => {
     const data = chartData.map(item => [item.date, item.count]);

@@ -80,6 +80,7 @@ import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { getSettingGroup, updateSettingGroup } from '@/api/sysconfig';
 import { isSuperAdmin } from '@/utils/auth';
+import { setTimezone } from '@/utils/timezone';
 import BasicSettingsTab from './components/BasicSettingsTab.vue';
 import NotificationSettingsTab from './components/NotificationSettingsTab.vue';
 import UploadSettingsTab from './components/UploadSettingsTab.vue';
@@ -132,6 +133,7 @@ const basicForm = ref<BasicForm>({
   cover_maker_api: '',
   worker_proxy: '',
   site_language: 'zh',
+  site_timezone: 'Asia/Shanghai',
 });
 
 // 通知配置表单
@@ -245,6 +247,7 @@ const loadBasicConfigs = async () => {
       cover_maker_api: configs.cover_maker_api || '',
       worker_proxy: configs.worker_proxy || '',
       site_language: configs.site_language || 'zh',
+      site_timezone: configs.site_timezone || 'Asia/Shanghai',
     };
     Object.assign(basicForm.value, data);
     originalBasicForm.value = { ...data };
@@ -465,6 +468,7 @@ const handleSave = async () => {
       cover_maker_api: basicForm.value.cover_maker_api,
       worker_proxy: basicForm.value.worker_proxy,
       site_language: basicForm.value.site_language,
+      site_timezone: basicForm.value.site_timezone,
     };
 
     // 通知配置
@@ -552,6 +556,7 @@ const handleSave = async () => {
     originalAiForm.value = { ...aiForm.value };
     originalOAuthForm.value = { ...oauthForm.value };
 
+    setTimezone(basicForm.value.site_timezone);
     ElMessage.success('配置保存成功');
   } catch (e) {
     if (e instanceof Error) ElMessage.error(e.message);

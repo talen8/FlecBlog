@@ -1,6 +1,7 @@
 package service
 
 import (
+	"log/slog"
 	"strconv"
 	"strings"
 	"sync"
@@ -38,6 +39,7 @@ const (
 	KeyBasicCoverMakerAPI = "cover_maker_api" // 封面制作图片源 API
 	KeyBasicWorkerProxy   = "worker_proxy"    // Cloudflare Worker 代理地址
 	KeyBasicSiteLanguage  = "site_language"   // 站点语言（zh / en）
+	KeyBasicSiteTimezone  = "site_timezone"   // 站点时区（IANA 名称）
 )
 
 // 配置键常量 - Notification 相关
@@ -111,11 +113,12 @@ const (
 
 // SettingService 配置服务
 type SettingService struct {
-	repo        *repository.SettingRepository
-	config      *config.Config // 全局配置对象引用（支持热重载）
-	db          *gorm.DB
-	mu          sync.RWMutex // 保护配置重载的并发安全
-	fileService *FileService // 文件服务（用于标记文件状态）
+	repo             *repository.SettingRepository
+	config           *config.Config // 全局配置对象引用（支持热重载）
+	db               *gorm.DB
+	mu               sync.RWMutex // 保护配置重载的并发安全
+	fileService      *FileService // 文件服务（用于标记文件状态）
+	onTimezoneChange func()       // 站点时区变更回调（用于重建定时任务）
 }
 
 // NewSettingService 创建配置服务
@@ -126,6 +129,11 @@ func NewSettingService(db *gorm.DB) *SettingService {
 // SetFileService 设置文件服务（用于依赖注入）
 func (s *SettingService) SetFileService(fileService *FileService) {
 	s.fileService = fileService
+}
+
+// SetOnTimezoneChange 设置站点时区变更回调
+func (s *SettingService) SetOnTimezoneChange(fn func()) {
+	s.onTimezoneChange = fn
 }
 
 // SetConfig 设置全局配置对象（用于热重载）
@@ -274,6 +282,7 @@ func (s *SettingService) ApplyDatabaseConfig(cfg *config.Config) error {
 	if cfg == nil {
 		return nil
 	}
+	oldTimezone := cfg.Basic.SiteTimezone
 
 	// 加载 Basic 配置
 	basicSettings, err := s.repo.GetByGroup(model.SettingGroupBasic)
@@ -343,8 +352,23 @@ func (s *SettingService) ApplyDatabaseConfig(cfg *config.Config) error {
 		if v, ok := basicSettings[KeyBasicSiteLanguage]; ok && v != "" {
 			cfg.Basic.SiteLanguage = v
 		}
+		if v, ok := basicSettings[KeyBasicSiteTimezone]; ok && v != "" {
+			cfg.Basic.SiteTimezone = v
+		}
 		utils.SetIPApiURL(cfg.Basic.IPApiURL, cfg.Basic.SiteLanguage)
 		i18n.SetLanguage(cfg.Basic.SiteLanguage)
+	}
+	// 时区以配置为准，每次应用配置都写入全局；非法值回退默认值
+	if cfg.Basic.SiteTimezone == "" {
+		cfg.Basic.SiteTimezone = utils.DefaultSiteTimezone
+	}
+	if err := utils.SetSiteLocation(cfg.Basic.SiteTimezone); err != nil {
+		slog.Warn("站点时区无效，回退默认值", slog.String("timezone", cfg.Basic.SiteTimezone), slog.Any("err", err))
+		cfg.Basic.SiteTimezone = utils.DefaultSiteTimezone
+		_ = utils.SetSiteLocation(cfg.Basic.SiteTimezone)
+	}
+	if cfg.Basic.SiteTimezone != oldTimezone && s.onTimezoneChange != nil {
+		s.onTimezoneChange()
 	}
 
 	// 加载 Notification 配置

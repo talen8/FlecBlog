@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import { checkAuth, ensureUserInfo, isSuperAdmin } from '@/utils/auth';
+import { syncSiteTimezone } from '@/utils/timezone';
 import { getSystemDynamic } from '@/api/system';
 
 const routes: RouteRecordRaw[] = [
@@ -142,6 +143,7 @@ router.beforeEach(async to => {
   if (requiresAuth) {
     try {
       await ensureUserInfo();
+      await syncSiteTimezone();
       getSystemDynamic().catch(() => {});
     } catch {
       return '/login';

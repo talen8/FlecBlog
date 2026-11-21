@@ -7,8 +7,9 @@ const { themeConfig } = useTheme();
  * 起始年取系统配置的建站日期，未配置时退化为只显示当前年
  */
 const copyrightYear = computed(() => {
-  const currentYear = new Date().getFullYear();
-  const establishedYear = new Date(basicConfig.value.established ?? '').getUTCFullYear();
+  const currentYear = siteNow().year();
+  const established = basicConfig.value.established;
+  const establishedYear = established ? toSiteTime(established).year() : NaN;
   const startYear = Number.isFinite(establishedYear) ? establishedYear : currentYear;
 
   return startYear >= currentYear ? `${currentYear}` : `${startYear} - ${currentYear}`;

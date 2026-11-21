@@ -26,6 +26,7 @@ export interface BasicForm {
   cover_maker_api: string;
   worker_proxy: string;
   site_language: string;
+  site_timezone: string;
 }
 
 // NotificationForm 通知配置表单

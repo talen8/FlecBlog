@@ -61,6 +61,7 @@ type BasicConfig struct {
 	CoverMakerAPI string // 封面制作图片源 API
 	WorkerProxy   string // Cloudflare Worker 代理地址
 	SiteLanguage  string // 站点语言（zh / en）
+	SiteTimezone  string // 站点时区
 }
 
 // NotificationConfig 通知配置（从数据库动态加载）

@@ -155,20 +155,10 @@ func (r *UserRepository) List(
 	}
 
 	// 最后登录时间范围筛选
-	if lastLoginStart != "" {
-		query = query.Where("last_login >= ?", lastLoginStart)
-	}
-	if lastLoginEnd != "" {
-		query = query.Where("last_login <= ?", lastLoginEnd+" 23:59:59")
-	}
+	query = query.Scopes(dateRange("last_login", lastLoginStart, lastLoginEnd))
 
 	// 注册时间范围筛选
-	if startTime != "" {
-		query = query.Where("created_at >= ?", startTime)
-	}
-	if endTime != "" {
-		query = query.Where("created_at <= ?", endTime+" 23:59:59")
-	}
+	query = query.Scopes(dateRange("created_at", startTime, endTime))
 
 	// 获取总数
 	err := query.Count(&total).Error

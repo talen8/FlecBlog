@@ -8,6 +8,7 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
 	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/utils"
 )
 
 // TagService 标签服务
@@ -89,8 +90,8 @@ func (s *TagService) List(ctx context.Context, page, pageSize int) ([]dto.TagRes
 			Slug:        tag.Slug,
 			Description: tag.Description,
 			Count:       int(count),
-			CreatedAt:   tag.CreatedAt.Format("2006-01-02 15:04:05"),
-			UpdatedAt:   tag.UpdatedAt.Format("2006-01-02 15:04:05"),
+			CreatedAt:   tag.CreatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
+			UpdatedAt:   tag.UpdatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
 		})
 	}
 	return result, total, nil

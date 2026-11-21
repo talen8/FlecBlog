@@ -265,7 +265,7 @@ import { getSettingGroup } from '@/api/sysconfig';
 import { downloadImage } from '@/api/tools';
 import { uploadFile } from '@/api/file';
 import { generateAISummary, generateSummary, generateTitle } from '@/api/ai';
-import { parseBackendDate, formatForBackend } from '@/utils/date';
+import { formatDateTime, parseBackendDate, formatForBackend } from '@/utils/date';
 import { useDebounceFn } from '@vueuse/core';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import CodeMirrorEditor from './components/CodeMirrorEditor.vue';
@@ -392,9 +392,7 @@ const saveDraftSilently = async () => {
     // 准备保存数据
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const saveData: any = {
-      title:
-        formData.title.trim() ||
-        `未命名草稿 ${new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}`,
+      title: formData.title.trim() || `未命名草稿 ${formatDateTime(new Date()).slice(5, 16)}`,
       slug: formData.slug.trim(),
       content: formData.content.trim(),
       summary: formData.summary.trim(),

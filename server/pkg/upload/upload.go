@@ -16,6 +16,7 @@ import (
 	"flec_blog/config"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/upload/storage"
+	"flec_blog/pkg/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -326,7 +327,7 @@ func (m *Manager) SaveFileData(data []byte, fileHash string, originalName string
 		FileHash:     fileHash,
 		UploadType:   uploadType,
 		UserID:       userID,
-		UploadTime:   time.Now(),
+		UploadTime:   time.Now().UTC(),
 		FileURL:      m.storage.GetURL(filePath, host),
 	}
 	fileInfo.applyStorageMeta(meta)
@@ -373,7 +374,7 @@ func (m *Manager) generateFilePath(uploadType Type, userID uint, originalName st
 
 // GenerateFilePath 生成文件路径
 func GenerateFilePath(uploadType Type, userID uint, originalName string, pattern string) string {
-	now := time.Now()
+	now := utils.SiteNow()
 	ext := filepath.Ext(originalName)
 	filename := strings.TrimSuffix(originalName, ext)
 	timestamp := now.Format("20060102150405")
@@ -447,7 +448,7 @@ func (m *Manager) createFileInfo(req *Request, filePath string, fileHash string,
 		UploadType:   req.UploadType,
 		StorageType:  m.config.Upload.StorageType,
 		UserID:       req.UserID,
-		UploadTime:   time.Now(),
+		UploadTime:   time.Now().UTC(),
 		FileURL:      m.storage.GetURL(filePath, host),
 	}
 }

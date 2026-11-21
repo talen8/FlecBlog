@@ -1550,10 +1550,10 @@ func (s *ArticleService) buildYAMLFrontMatter(article *model.Article, imageMap m
 		}
 	}
 	if article.PublishTime != nil {
-		fmt.Fprintf(&b, "date: %s\n", article.PublishTime.Format("2006-01-02 15:04:05"))
+		fmt.Fprintf(&b, "date: %s\n", article.PublishTime.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"))
 	}
 	if article.UpdateTime != nil {
-		fmt.Fprintf(&b, "updated: %s\n", article.UpdateTime.Format("2006-01-02 15:04:05"))
+		fmt.Fprintf(&b, "updated: %s\n", article.UpdateTime.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"))
 	}
 
 	b.WriteString("---\n")

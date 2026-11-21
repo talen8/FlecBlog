@@ -131,12 +131,7 @@ func (r *CommentRepository) List(
 	}
 
 	// 时间范围筛选
-	if startTime != "" {
-		query = query.Where("created_at >= ?", startTime)
-	}
-	if endTime != "" {
-		query = query.Where("created_at <= ?", endTime+" 23:59:59")
-	}
+	query = query.Scopes(dateRange("created_at", startTime, endTime))
 
 	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, err

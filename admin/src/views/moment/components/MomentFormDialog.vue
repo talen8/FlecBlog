@@ -513,7 +513,6 @@
         type="datetime"
         placeholder="选择发布时间"
         format="YYYY-MM-DD HH:mm"
-        value-format="YYYY-MM-DD HH:mm:ss"
         style="width: 100%"
       />
       <div style="margin-top: 12px; font-size: 12px; color: #999">
@@ -542,7 +541,9 @@ import { createMoment, updateMoment } from '@/api/moment';
 import { fetchLinkInfo, parseVideo } from '@/api/tools';
 import { uploadFile } from '@/api/file';
 import { getSettingGroup } from '@/api/sysconfig';
-import { formatForBackend } from '@/utils/date';
+import { formatForBackend, parseBackendDate } from '@/utils/date';
+import { getTimezone } from '@/utils/timezone';
+import dayjs from 'dayjs';
 const props = defineProps<{
   modelValue: boolean;
   editMoment?: Moment | null;
@@ -643,7 +644,7 @@ const formData = reactive<CreateMomentRequest>({
   },
   is_publish: true,
 });
-const publishTime = ref('');
+const publishTime = ref<Date | null>(null);
 
 // 计算属性
 const otherContentPreviews = computed(() => {
@@ -704,18 +705,13 @@ const otherContentPreviews = computed(() => {
 });
 
 // 工具方法
-const formatTime = (time: string) => {
+const formatTime = (time: string | Date | null | undefined) => {
   if (!time) return '';
-  const date = new Date(time);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-  if (targetDay.getTime() === today.getTime()) {
-    return `今天 ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-  } else {
-    return `${date.getMonth() + 1}-${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-  }
+  const target = dayjs(time).tz(getTimezone());
+  if (!target.isValid()) return '';
+  const now = dayjs().tz(getTimezone());
+  const hm = target.format('HH:mm');
+  return target.isSame(now, 'day') ? `今天 ${hm}` : target.format('M-D HH:mm');
 };
 
 const resetForm = () => {
@@ -740,7 +736,7 @@ const resetForm = () => {
     },
     is_publish: true,
   });
-  publishTime.value = '';
+  publishTime.value = null;
   imageUrlInput.value = '';
   videoUrlInput.value = '';
   audioUrlInput.value = '';
@@ -1120,7 +1116,7 @@ watch(
     if (moment) {
       Object.assign(formData.content, moment.content);
       formData.is_publish = moment.is_publish;
-      publishTime.value = moment.publish_time || '';
+      publishTime.value = parseBackendDate(moment.publish_time);
 
       // 加载已有图片（编辑时）
       if (moment.content.images?.length) {
@@ -1246,7 +1242,7 @@ const handleSubmit = async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const saveData: any = { content, is_publish: formData.is_publish };
     // 如果没有设置发布时间，使用当前时间
-    saveData.publish_time = publishTime.value || formatForBackend(new Date());
+    saveData.publish_time = formatForBackend(publishTime.value || new Date());
 
     if (isEdit.value && props.editMoment) {
       await updateMoment(props.editMoment.id, saveData as UpdateMomentRequest);

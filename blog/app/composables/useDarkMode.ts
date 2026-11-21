@@ -14,8 +14,8 @@ const parseTimeToMinutes = (timeStr: string): number => {
 };
 
 const getCurrentMinutes = (): number => {
-  const now = new Date();
-  return now.getHours() * 60 + now.getMinutes();
+  const now = siteNow();
+  return now.hour() * 60 + now.minute();
 };
 
 const shouldBeDarkByTime = (config: DarkModeAutoSwitchConfig): boolean => {
