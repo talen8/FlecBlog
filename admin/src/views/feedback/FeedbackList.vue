@@ -11,7 +11,7 @@
     </transition>
 
     <common-list
-      title="反馈投诉"
+      :title="t('feedback.pageTitle')"
       :data="list"
       :loading="loading"
       :total="total"
@@ -30,39 +30,39 @@
         <template v-if="!showFilter">
           <el-select
             v-model="quickFilters.report_type"
-            placeholder="反馈类型"
+            :placeholder="t('feedback.reportType')"
             clearable
             class="quick-filter-769"
             style="width: 150px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="版权侵权" value="copyright" />
-            <el-option label="不当内容" value="inappropriate" />
-            <el-option label="摘要问题" value="summary" />
-            <el-option label="功能建议" value="suggestion" />
+            <el-option :label="t('feedback.reportCopyright')" value="copyright" />
+            <el-option :label="t('feedback.reportInappropriate')" value="inappropriate" />
+            <el-option :label="t('feedback.reportSummary')" value="summary" />
+            <el-option :label="t('feedback.reportSuggestion')" value="suggestion" />
           </el-select>
           <el-select
             v-model="quickFilters.status"
-            placeholder="状态"
+            :placeholder="t('feedback.status')"
             clearable
             class="quick-filter-769"
             style="width: 110px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="待处理" value="pending" />
-            <el-option label="已解决" value="resolved" />
-            <el-option label="已关闭" value="closed" />
+            <el-option :label="t('feedback.statusPending')" value="pending" />
+            <el-option :label="t('feedback.statusResolved')" value="resolved" />
+            <el-option :label="t('feedback.statusClosed')" value="closed" />
           </el-select>
         </template>
       </template>
 
-      <el-table-column label="工单号" width="150" align="center">
+      <el-table-column :label="t('feedback.ticketNo')" width="150" align="center">
         <template #default="{ row }">
           <span>{{ row.ticket_no }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="类型" width="200" align="center">
+      <el-table-column :label="t('feedback.type')" width="200" align="center">
         <template #default="{ row }">
           <el-tag :type="getReportTypeTagType(row.report_type)">
             {{ getReportTypeLabel(row.report_type) }}
@@ -70,7 +70,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="投诉地址" min-width="200" align="center">
+      <el-table-column :label="t('feedback.reportUrl')" min-width="200" align="center">
         <template #default="{ row }">
           <span :title="row.report_url">
             {{ truncateUrl(row.report_url) }}
@@ -78,13 +78,13 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="联系方式" width="200" align="center">
+      <el-table-column :label="t('feedback.contact')" width="200" align="center">
         <template #default="{ row }">
           <span v-if="row.email">{{ row.email }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="状态" width="120" align="center">
+      <el-table-column :label="t('feedback.status')" width="120" align="center">
         <template #default="{ row }">
           <el-tag :type="getStatusTagType(row.status)">
             {{ getStatusLabel(row.status) }}
@@ -92,19 +92,19 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="反馈时间" width="180" align="center">
+      <el-table-column :label="t('feedback.feedbackTime')" width="180" align="center">
         <template #default="{ row }">
           {{ formatDateTime(row.feedback_time) }}
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column :label="t('feedback.actions')" width="180" align="center" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" size="small" text @click="handleView(row.id)">
-            查看详情
+            {{ t('feedback.viewDetail') }}
           </el-button>
           <el-button type="danger" size="small" text @click="handleDelete(row.id)">
-            删除
+            {{ t('feedback.delete') }}
           </el-button>
         </template>
       </el-table-column>
@@ -121,6 +121,7 @@ import FeedbackFilter from './components/FeedbackFilter.vue';
 import { getFeedbackList, deleteFeedback } from '@/api/feedback';
 import type { Feedback, FeedbackStatus, FeedbackListQuery, ReportType } from '@/types/feedback';
 import { formatDateTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 
 const router = useRouter();
 const loading = ref(false);
@@ -185,7 +186,7 @@ const fetchList = async () => {
     list.value = res.list || [];
     total.value = res.total || 0;
   } catch (_error) {
-    ElMessage.error('获取反馈列表失败');
+    ElMessage.error(t('feedback.fetchFailed'));
     list.value = [];
     total.value = 0;
   } finally {
@@ -200,25 +201,24 @@ const handleView = (id: number) => {
 // 删除反馈
 const handleDelete = async (id: number) => {
   try {
-    await ElMessageBox.confirm('确定要删除此反馈吗？', '提示', {
+    await ElMessageBox.confirm(t('feedback.deleteConfirm'), t('feedback.deleteTitle'), {
       type: 'warning',
     });
     await deleteFeedback(id);
-    ElMessage.success('删除成功');
     fetchList();
   } catch (error: unknown) {
     if (error !== 'cancel') {
-      ElMessage.error('删除失败');
+      ElMessage.error(t('feedback.deleteFailed'));
     }
   }
 };
 
 const getReportTypeLabel = (reportType: string) => {
   const labels: Record<string, string> = {
-    copyright: '版权侵权内容投诉',
-    inappropriate: '不当内容举报投诉',
-    summary: '文章摘要问题反馈',
-    suggestion: '功能建议优化反馈',
+    copyright: t('feedback.reportTypeCopyright'),
+    inappropriate: t('feedback.reportTypeInappropriate'),
+    summary: t('feedback.reportTypeSummary'),
+    suggestion: t('feedback.reportTypeSuggestion'),
   };
   return labels[reportType] || reportType;
 };
@@ -238,9 +238,9 @@ const getReportTypeTagType = (reportType: string): TagType => {
 
 const getStatusLabel = (status: FeedbackStatus) => {
   const labels: Record<FeedbackStatus, string> = {
-    pending: '待处理',
-    resolved: '已解决',
-    closed: '已关闭',
+    pending: t('feedback.statusPending'),
+    resolved: t('feedback.statusResolved'),
+    closed: t('feedback.statusClosed'),
   };
   return labels[status] || status;
 };
@@ -255,7 +255,7 @@ const getStatusTagType = (status: FeedbackStatus): TagType => {
 };
 
 const truncateUrl = (url: string) => {
-  if (!url) return '无地址';
+  if (!url) return t('feedback.noUrl');
   if (url.length <= 60) return url;
   return url.substring(0, 60) + '...';
 };

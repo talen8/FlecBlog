@@ -359,12 +359,12 @@ func (s *SystemService) setDynamicDB(info *dto.SystemDynamicInfo) {
 }
 
 // checkDB 检查数据库状态
-func (s *SystemService) checkDB() string {
+func (s *SystemService) checkDB() dto.HealthStatus {
 	db, err := s.db.DB()
 	if err != nil || db.Ping() != nil {
-		return "连接失败"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // getDBType 获取数据库类型
@@ -373,39 +373,39 @@ func (s *SystemService) getDBType() string {
 }
 
 // checkStorage 检查存储状态
-func (s *SystemService) checkStorage() string {
+func (s *SystemService) checkStorage() dto.HealthStatus {
 	if s.uploadManager == nil {
-		return "未配置"
+		return dto.HealthUnconfigured
 	}
 	if err := s.uploadManager.HealthCheck(); err != nil {
-		return "异常"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // checkEmail 检查邮件状态
-func (s *SystemService) checkEmail() string {
+func (s *SystemService) checkEmail() dto.HealthStatus {
 	if s.emailClient == nil {
-		return "未配置"
+		return dto.HealthUnconfigured
 	}
 	if err := s.emailClient.HealthCheck(); err != nil {
-		return "异常"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // checkPanel 校验官版身份
-func (s *SystemService) checkPanel() string {
+func (s *SystemService) checkPanel() dto.HealthStatus {
 	if !panel.IsOfficialBuild() {
-		return "异常"
+		return dto.HealthError
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := s.panelClient.Ping(ctx); err != nil {
-		return "异常"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // getDBSize 获取数据库大小

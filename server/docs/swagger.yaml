@@ -796,6 +796,16 @@ definitions:
         description: 分组总数
         type: integer
     type: object
+  dto.HealthStatus:
+    enum:
+    - ok
+    - error
+    - unconfigured
+    type: string
+    x-enum-varnames:
+    - HealthOK
+    - HealthError
+    - HealthUnconfigured
   dto.ImportArticleError:
     properties:
       error:
@@ -1192,7 +1202,7 @@ definitions:
       db_size:
         type: integer
       db_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       disk_free:
         type: integer
       disk_used:
@@ -1233,7 +1243,7 @@ definitions:
       disk_total:
         type: integer
       email_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       hostname:
         type: string
       memory_total:
@@ -1241,11 +1251,11 @@ definitions:
       os:
         type: string
       panel_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       server_ip:
         type: string
       storage_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       swap_total:
         type: integer
       timezone:
@@ -2732,7 +2742,7 @@ paths:
         in: query
         name: status
         type: integer
-      - description: 上传类型/用途
+      - description: 上传用途 code
         in: query
         name: upload_type
         type: string
@@ -2800,7 +2810,7 @@ paths:
         name: file
         required: true
         type: file
-      - description: 上传类型
+      - description: 上传用途 code
         in: formData
         name: type
         required: true
@@ -6659,7 +6669,7 @@ paths:
         name: file
         required: true
         type: file
-      - description: 上传类型：用户头像/评论贴图/反馈投诉
+      - description: 上传用途 code
         in: formData
         name: type
         required: true

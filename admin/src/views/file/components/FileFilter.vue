@@ -1,8 +1,17 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('file.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <el-col :span="5">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索文件名" clearable>
+      <el-form-item :label="t('file.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('file.keywordPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -11,77 +20,79 @@
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="文件类型">
+      <el-form-item :label="t('file.fileType')">
         <el-select
           v-model="filterForm.file_type"
-          placeholder="选择文件类型"
+          :placeholder="t('file.fileTypeSelectPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="图片" value="image" />
-          <el-option label="视频" value="video" />
-          <el-option label="音频" value="audio" />
-          <el-option label="文档" value="application" />
+          <el-option :label="t('file.image')" value="image" />
+          <el-option :label="t('file.video')" value="video" />
+          <el-option :label="t('file.audio')" value="audio" />
+          <el-option :label="t('file.document')" value="application" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="使用状态">
+      <el-form-item :label="t('file.usageStatus')">
         <el-select
           v-model="filterForm.status"
-          placeholder="选择使用状态"
+          :placeholder="t('file.usageStatusSelectPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="使用中" :value="1" />
-          <el-option label="未使用" :value="0" />
+          <el-option :label="t('file.inUse')" :value="1" />
+          <el-option :label="t('file.unused')" :value="0" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="上传用途">
+      <el-form-item :label="t('file.uploadUsage')">
         <el-select
           v-model="filterForm.upload_type"
-          placeholder="选择上传用途"
+          :placeholder="t('file.uploadUsageSelectPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option-group label="文章板块">
-            <el-option label="文章封面" value="文章封面" />
-            <el-option label="文章图片" value="文章图片" />
-            <el-option label="文章视频" value="文章视频" />
-            <el-option label="文章音频" value="文章音频" />
+          <el-option-group :label="t('file.groupArticle')">
+            <el-option :label="t('file.usage.article_cover')" value="article_cover" />
+            <el-option :label="t('file.usage.article_image')" value="article_image" />
+            <el-option :label="t('file.usage.article_video')" value="article_video" />
+            <el-option :label="t('file.usage.article_audio')" value="article_audio" />
+            <el-option :label="t('file.usage.article_attachment')" value="article_attachment" />
           </el-option-group>
-          <el-option-group label="动态板块">
-            <el-option label="动态配图" value="动态配图" />
-            <el-option label="动态视频" value="动态视频" />
+          <el-option-group :label="t('file.groupMoment')">
+            <el-option :label="t('file.usage.moment_image')" value="moment_image" />
+            <el-option :label="t('file.usage.moment_video')" value="moment_video" />
+            <el-option :label="t('file.usage.moment_audio')" value="moment_audio" />
           </el-option-group>
-          <el-option-group label="互动板块">
-            <el-option label="评论贴图" value="评论贴图" />
-            <el-option label="反馈投诉" value="反馈投诉" />
-            <el-option label="友情链接A" value="友情链接A" />
-            <el-option label="友情链接S" value="友情链接S" />
+          <el-option-group :label="t('file.groupInteraction')">
+            <el-option :label="t('file.usage.comment_image')" value="comment_image" />
+            <el-option :label="t('file.usage.feedback')" value="feedback" />
+            <el-option :label="t('file.usage.friend_link_a')" value="friend_link_a" />
+            <el-option :label="t('file.usage.friend_link_s')" value="friend_link_s" />
           </el-option-group>
-          <el-option-group label="系统板块">
-            <el-option label="用户头像" value="用户头像" />
-            <el-option label="博客图标" value="博客图标" />
-            <el-option label="站长头像" value="站长头像" />
+          <el-option-group :label="t('file.groupSystem')">
+            <el-option :label="t('file.usage.user_avatar')" value="user_avatar" />
+            <el-option :label="t('file.usage.blog_icon')" value="blog_icon" />
+            <el-option :label="t('file.usage.owner_avatar')" value="owner_avatar" />
           </el-option-group>
-          <el-option-group label="主题板块">
-            <el-option label="主题图片" value="主题图片" />
-            <el-option label="菜单图标" value="菜单图标" />
+          <el-option-group :label="t('file.groupTheme')">
+            <el-option :label="t('file.usage.theme_image')" value="theme_image" />
+            <el-option :label="t('file.usage.menu_icon')" value="menu_icon" />
           </el-option-group>
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="文件大小">
+      <el-form-item :label="t('file.fileSize')">
         <el-select
           v-model="sizeRange"
-          placeholder="选择文件大小"
+          :placeholder="t('file.fileSizeSelectPlaceholder')"
           clearable
           style="width: 100%"
           @change="handleSizeChange"
@@ -95,13 +106,13 @@
     </el-col>
 
     <el-col :span="7">
-      <el-form-item label="上传时间">
+      <el-form-item :label="t('file.uploadTime')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('file.rangeSeparator')"
+          :start-placeholder="t('file.startDate')"
+          :end-placeholder="t('file.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -116,6 +127,7 @@ import { ref, watch, onMounted } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { FileListQuery } from '@/types/file';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

@@ -1,40 +1,40 @@
 <template>
   <el-form label-width="100px" class="setting-form">
-    <el-form-item label="文章数据">
-      <el-button type="primary" :disabled="readonly" @click="articleImportVisible = true"
-        >导入文章</el-button
-      >
+    <el-form-item :label="t('setting.importExport.articleData')">
+      <el-button type="primary" :disabled="readonly" @click="articleImportVisible = true">{{
+        t('setting.importExport.importArticles')
+      }}</el-button>
     </el-form-item>
 
-    <el-form-item label="评论数据">
-      <el-button type="primary" :disabled="readonly" @click="commentImportVisible = true"
-        >导入评论</el-button
-      >
+    <el-form-item :label="t('setting.importExport.commentData')">
+      <el-button type="primary" :disabled="readonly" @click="commentImportVisible = true">{{
+        t('setting.importExport.importComments')
+      }}</el-button>
     </el-form-item>
   </el-form>
 
   <!-- 文章导入对话框 -->
   <el-dialog
     v-model="articleImportVisible"
-    title="导入文章"
+    :title="t('setting.importExport.importArticles')"
     width="600px"
     :close-on-click-modal="false"
   >
     <el-form label-width="100px">
-      <el-form-item label="数据来源">
+      <el-form-item :label="t('setting.importExport.dataSource')">
         <el-select
           v-model="articleSourceType"
-          placeholder="请选择数据来源"
+          :placeholder="t('setting.importExport.dataSourcePlaceholder')"
           style="width: 100%"
           :disabled="readonly"
         >
-          <el-option label="Hexo 格式" value="hexo" />
-          <el-option label="Markdown 格式" value="markdown" />
+          <el-option :label="t('setting.importExport.sourceHexo')" value="hexo" />
+          <el-option :label="t('setting.importExport.sourceMarkdown')" value="markdown" />
         </el-select>
-        <div class="form-tip">Hexo 格式需要包含 Front Matter，Markdown 格式 仅需 Markdown 内容</div>
+        <div class="form-tip">{{ t('setting.importExport.articleSourceTip') }}</div>
       </el-form-item>
 
-      <el-form-item label="上传文件">
+      <el-form-item :label="t('setting.importExport.uploadFile')">
         <el-upload
           :auto-upload="false"
           :file-list="articleFileList"
@@ -47,16 +47,18 @@
           :disabled="readonly"
         >
           <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-          <div class="el-upload__text">拖拽或点击选择文件</div>
+          <div class="el-upload__text">{{ t('setting.importExport.dropOrClick') }}</div>
           <template #tip>
-            <div class="el-upload__tip">最多添加 100 个文件，如遇上传失败请减少数量后重试</div>
+            <div class="el-upload__tip">{{ t('setting.importExport.articleFileTip') }}</div>
           </template>
         </el-upload>
       </el-form-item>
 
-      <el-form-item label="图片处理">
+      <el-form-item :label="t('setting.importExport.imageHandling')">
         <el-switch v-model="articleUploadImages" :disabled="readonly" />
-        <div class="form-tip" style="margin: 0 15px">开启后将自动下载并上传文章中的图片</div>
+        <div class="form-tip" style="margin: 0 15px">
+          {{ t('setting.importExport.imageHandlingTip') }}
+        </div>
       </el-form-item>
     </el-form>
 
@@ -66,7 +68,14 @@
       :closable="false"
       style="margin-top: 16px"
     >
-      <div>成功 {{ articleImportResult.success }} 篇，失败 {{ articleImportResult.failed }} 篇</div>
+      <div>
+        {{
+          t('setting.importExport.articleResult', {
+            success: articleImportResult.success,
+            failed: articleImportResult.failed,
+          })
+        }}
+      </div>
       <div
         v-if="articleImportResult.errors?.length"
         style="margin-top: 8px; font-size: 12px; color: #909399"
@@ -78,14 +87,18 @@
     </el-alert>
 
     <template #footer>
-      <el-button @click="articleImportVisible = false">取消</el-button>
+      <el-button @click="articleImportVisible = false">{{ t('common.cancel') }}</el-button>
       <el-button
         type="primary"
         :loading="articleUploading"
         :disabled="readonly || articleFileList.length === 0"
         @click="handleArticleImport"
       >
-        {{ articleUploading ? '导入中...' : '开始导入' }}
+        {{
+          articleUploading
+            ? t('setting.importExport.importing')
+            : t('setting.importExport.startImport')
+        }}
       </el-button>
     </template>
   </el-dialog>
@@ -93,24 +106,24 @@
   <!-- 评论导入对话框 -->
   <el-dialog
     v-model="commentImportVisible"
-    title="导入评论"
+    :title="t('setting.importExport.importComments')"
     width="600px"
     :close-on-click-modal="false"
   >
     <el-form label-width="100px">
-      <el-form-item label="数据来源">
+      <el-form-item :label="t('setting.importExport.dataSource')">
         <el-select
           v-model="commentSourceType"
-          placeholder="请选择数据来源"
+          :placeholder="t('setting.importExport.dataSourcePlaceholder')"
           style="width: 100%"
           :disabled="readonly"
         >
           <el-option label="Artalk" value="artalk" />
         </el-select>
-        <div class="form-tip">选择评论数据的来源系统，目前支持 Artalk 评论系统</div>
+        <div class="form-tip">{{ t('setting.importExport.commentSourceTip') }}</div>
       </el-form-item>
 
-      <el-form-item label="上传文件">
+      <el-form-item :label="t('setting.importExport.uploadFile')">
         <el-upload
           :auto-upload="false"
           :file-list="commentFileList"
@@ -122,9 +135,9 @@
           :disabled="readonly"
         >
           <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-          <div class="el-upload__text">拖拽或点击选择文件</div>
+          <div class="el-upload__text">{{ t('setting.importExport.dropOrClick') }}</div>
           <template #tip>
-            <div class="el-upload__tip">支持 JSON 或 Artrans 格式文件，单个文件最大 10MB</div>
+            <div class="el-upload__tip">{{ t('setting.importExport.commentFileTip') }}</div>
           </template>
         </el-upload>
       </el-form-item>
@@ -137,18 +150,22 @@
       style="margin-top: 16px"
     >
       <div>
-        <strong>导入完成</strong>
+        <strong>{{ t('setting.importExport.importDone') }}</strong>
       </div>
       <div style="margin-top: 8px">
-        总计 {{ commentImportResult.total }} 条，成功 {{ commentImportResult.success }} 条，失败
-        {{ commentImportResult.failed }}
-        条
+        {{
+          t('setting.importExport.commentResult', {
+            total: commentImportResult.total,
+            success: commentImportResult.success,
+            failed: commentImportResult.failed,
+          })
+        }}
       </div>
       <div
         v-if="commentImportResult.user_created > 0"
         style="margin-top: 4px; font-size: 12px; color: #909399"
       >
-        自动创建了 {{ commentImportResult.user_created }} 个游客用户账号
+        {{ t('setting.importExport.guestCreated', { count: commentImportResult.user_created }) }}
       </div>
       <div
         v-if="commentImportResult.errors?.length"
@@ -160,22 +177,28 @@
           overflow-y: auto;
         "
       >
-        <div><strong>失败详情：</strong></div>
+        <div>
+          <strong>{{ t('setting.importExport.failureDetails') }}{{ t('common.colon') }}</strong>
+        </div>
         <div v-for="(err, i) in commentImportResult.errors" :key="i" style="margin-top: 4px">
-          第 {{ err.index + 1 }} 条: {{ err.error }}
+          {{ t('setting.importExport.errorLine', { index: err.index + 1, error: err.error }) }}
         </div>
       </div>
     </el-alert>
 
     <template #footer>
-      <el-button @click="commentImportVisible = false">取消</el-button>
+      <el-button @click="commentImportVisible = false">{{ t('common.cancel') }}</el-button>
       <el-button
         type="primary"
         :loading="commentUploading"
         :disabled="readonly || commentFileList.length === 0 || !commentSourceType"
         @click="handleCommentImport"
       >
-        {{ commentUploading ? '导入中...' : '开始导入' }}
+        {{
+          commentUploading
+            ? t('setting.importExport.importing')
+            : t('setting.importExport.startImport')
+        }}
       </el-button>
     </template>
   </el-dialog>
@@ -188,6 +211,7 @@ import { UploadFilled } from '@element-plus/icons-vue';
 import type { UploadUserFile, UploadFile } from 'element-plus';
 import { importArticles } from '@/api/article';
 import { importComments } from '@/api/comment';
+import { t } from '@/utils/i18n';
 import type { ImportArticlesResult } from '@/types/article';
 import type { ImportCommentsResult } from '@/types/comment';
 
@@ -217,7 +241,7 @@ const handleArticleFileRemove = (file: UploadFile, files: UploadUserFile[]) => {
 
 const handleArticleImport = async () => {
   if (props.readonly) {
-    ElMessage.warning('仅超级管理员可执行导入操作');
+    ElMessage.warning(t('setting.importExport.superAdminOnly'));
     return;
   }
 
@@ -238,16 +262,20 @@ const handleArticleImport = async () => {
     articleImportResult.value = result;
 
     if (result.failed === 0) {
-      ElMessage.success(`成功导入 ${result.success} 篇文章`);
       emit('import-success');
     } else if (result.success > 0) {
-      ElMessage.warning(`导入完成：成功 ${result.success} 篇，失败 ${result.failed} 篇`);
+      ElMessage.warning(
+        t('setting.importExport.articleImportPartial', {
+          success: result.success,
+          failed: result.failed,
+        })
+      );
       emit('import-success');
     } else {
-      ElMessage.error('导入失败');
+      ElMessage.error(t('setting.importExport.importFailed'));
     }
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '导入失败');
+    ElMessage.error((error as Error)?.message || t('setting.importExport.importFailed'));
   } finally {
     articleUploading.value = false;
   }
@@ -281,17 +309,17 @@ const handleCommentFileRemove = (file: UploadFile, files: UploadUserFile[]) => {
 
 const handleCommentImport = async () => {
   if (props.readonly) {
-    ElMessage.warning('仅超级管理员可执行导入操作');
+    ElMessage.warning(t('setting.importExport.superAdminOnly'));
     return;
   }
 
   if (commentFileList.value.length === 0) {
-    ElMessage.warning('请选择要导入的文件');
+    ElMessage.warning(t('setting.importExport.fileRequired'));
     return;
   }
 
   if (!commentSourceType.value) {
-    ElMessage.warning('请选择数据来源');
+    ElMessage.warning(t('setting.importExport.sourceRequired'));
     return;
   }
 
@@ -302,7 +330,7 @@ const handleCommentImport = async () => {
     const formData = new FormData();
     const rawFile = commentFileList.value[0]?.raw;
     if (!rawFile) {
-      ElMessage.error('文件读取失败');
+      ElMessage.error(t('setting.importExport.fileReadFailed'));
       return;
     }
     formData.append('file', rawFile);
@@ -312,16 +340,20 @@ const handleCommentImport = async () => {
     commentImportResult.value = result;
 
     if (result.failed === 0) {
-      ElMessage.success(`成功导入 ${result.success} 条评论`);
       emit('import-success');
     } else if (result.success > 0) {
-      ElMessage.warning(`导入完成：成功 ${result.success} 条，失败 ${result.failed} 条`);
+      ElMessage.warning(
+        t('setting.importExport.commentImportPartial', {
+          success: result.success,
+          failed: result.failed,
+        })
+      );
       emit('import-success');
     } else {
-      ElMessage.error('导入失败，请检查文件格式');
+      ElMessage.error(t('setting.importExport.importFailedCheckFormat'));
     }
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '导入失败');
+    ElMessage.error((error as Error)?.message || t('setting.importExport.importFailed'));
   } finally {
     commentUploading.value = false;
   }

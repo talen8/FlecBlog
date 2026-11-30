@@ -1,9 +1,18 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('comment.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <!-- 第一行：关键词、显示状态、删除状态、评论类型、评论时间 -->
     <el-col :span="5">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索评论内容" clearable>
+      <el-form-item :label="t('comment.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('comment.keywordPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -12,55 +21,55 @@
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="显示状态">
+      <el-form-item :label="t('comment.status')">
         <el-select
           v-model="filterForm.status"
-          placeholder="选择显示状态"
+          :placeholder="t('comment.statusSelectPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="显示" :value="1" />
-          <el-option label="隐藏" :value="0" />
+          <el-option :label="t('comment.visible')" :value="1" />
+          <el-option :label="t('comment.hidden')" :value="0" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="删除状态">
+      <el-form-item :label="t('comment.deleteStatus')">
         <el-select
           v-model="filterForm.is_deleted"
-          placeholder="选择删除状态"
+          :placeholder="t('comment.deleteStatusSelectPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已删除" :value="true" />
-          <el-option label="未删除" :value="false" />
+          <el-option :label="t('comment.deleted')" :value="true" />
+          <el-option :label="t('comment.notDeleted')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="评论类型">
+      <el-form-item :label="t('comment.commentType')">
         <el-select
           v-model="filterForm.is_sub"
-          placeholder="选择评论类型"
+          :placeholder="t('comment.commentTypeSelectPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="子评论" :value="true" />
-          <el-option label="父评论" :value="false" />
+          <el-option :label="t('comment.subComment')" :value="true" />
+          <el-option :label="t('comment.parentComment')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="7">
-      <el-form-item label="评论时间">
+      <el-form-item :label="t('comment.createdAt')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('comment.rangeSeparator')"
+          :start-placeholder="t('comment.startDate')"
+          :end-placeholder="t('comment.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -75,6 +84,7 @@ import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { CommentListQuery } from '@/types/comment';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

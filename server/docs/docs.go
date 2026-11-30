@@ -1748,7 +1748,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "上传类型/用途",
+                        "description": "上传用途 code",
                         "name": "upload_type",
                         "in": "query"
                     },
@@ -1851,7 +1851,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "上传类型",
+                        "description": "上传用途 code",
                         "name": "type",
                         "in": "formData",
                         "required": true
@@ -8032,7 +8032,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "上传类型：用户头像/评论贴图/反馈投诉",
+                        "description": "上传用途 code",
                         "name": "type",
                         "in": "formData",
                         "required": true
@@ -9575,6 +9575,19 @@ const docTemplate = `{
                 }
             }
         },
+        "dto.HealthStatus": {
+            "type": "string",
+            "enum": [
+                "ok",
+                "error",
+                "unconfigured"
+            ],
+            "x-enum-varnames": [
+                "HealthOK",
+                "HealthError",
+                "HealthUnconfigured"
+            ]
+        },
         "dto.ImportArticleError": {
             "type": "object",
             "properties": {
@@ -10156,7 +10169,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "db_status": {
-                    "type": "string"
+                    "$ref": "#/definitions/dto.HealthStatus"
                 },
                 "disk_free": {
                     "type": "integer"
@@ -10218,7 +10231,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "email_status": {
-                    "type": "string"
+                    "$ref": "#/definitions/dto.HealthStatus"
                 },
                 "hostname": {
                     "type": "string"
@@ -10230,13 +10243,13 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "panel_status": {
-                    "type": "string"
+                    "$ref": "#/definitions/dto.HealthStatus"
                 },
                 "server_ip": {
                     "type": "string"
                 },
                 "storage_status": {
-                    "type": "string"
+                    "$ref": "#/definitions/dto.HealthStatus"
                 },
                 "swap_total": {
                     "type": "integer"

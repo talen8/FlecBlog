@@ -10,53 +10,53 @@
   >
     <div class="dialog-scroll-content">
       <el-form ref="formRef" :model="formData" :rules="formRules" label-width="80px">
-        <el-form-item label="友链名称" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入友链名称" clearable />
+        <el-form-item :label="t('friendForm.name')" prop="name">
+          <el-input
+            v-model="formData.name"
+            :placeholder="t('friendForm.namePlaceholder')"
+            clearable
+          />
         </el-form-item>
 
-        <el-form-item label="链接地址" prop="url">
-          <el-input
-            v-model="formData.url"
-            placeholder="请输入链接地址，如：https://example.com"
-            clearable
-          >
+        <el-form-item :label="t('friendForm.url')" prop="url">
+          <el-input v-model="formData.url" :placeholder="t('friendForm.urlPlaceholder')" clearable>
             <template #append>
               <el-button
                 type="primary"
                 @click="handleParseLink"
                 :disabled="!formData.url || parseLoading"
               >
-                {{ parseLoading ? '解析中...' : '解析' }}
+                {{ parseLoading ? t('friendForm.parsing') : t('friendForm.parse') }}
               </el-button>
             </template>
           </el-input>
         </el-form-item>
 
-        <el-form-item label="友链描述" prop="description">
+        <el-form-item :label="t('friendForm.description')" prop="description">
           <el-input
             v-model="formData.description"
             type="textarea"
             :rows="3"
-            placeholder="请输入友链描述"
+            :placeholder="t('friendForm.descriptionPlaceholder')"
             clearable
           />
         </el-form-item>
 
-        <el-form-item label="RSS地址" prop="rss_url">
+        <el-form-item :label="t('friendForm.rssUrl')" prop="rss_url">
           <el-input
             v-model="formData.rss_url"
-            placeholder="请输入RSS订阅地址，如：https://example.com/feed"
+            :placeholder="t('friendForm.rssUrlPlaceholder')"
             clearable
           />
         </el-form-item>
 
         <el-row :gutter="20">
           <el-col :span="9">
-            <el-form-item label="友链头像" prop="avatar">
+            <el-form-item :label="t('friendForm.avatar')" prop="avatar">
               <ImageUploader
                 ref="avatarUploaderRef"
                 v-model="formData.avatar"
-                upload-type="友情链接A"
+                upload-type="friend_link_a"
                 width="120px"
                 height="120px"
               />
@@ -64,11 +64,11 @@
           </el-col>
 
           <el-col :span="15">
-            <el-form-item label="网站截图" prop="screenshot">
+            <el-form-item :label="t('friendForm.screenshot')" prop="screenshot">
               <ImageUploader
                 ref="screenshotUploaderRef"
                 v-model="formData.screenshot"
-                upload-type="友情链接S"
+                upload-type="friend_link_s"
                 width="213px"
                 height="120px"
               />
@@ -78,10 +78,10 @@
 
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="友链类型" prop="type_id">
+            <el-form-item :label="t('friendForm.type')" prop="type_id">
               <el-select
                 v-model="formData.type_id"
-                placeholder="请选择友链类型"
+                :placeholder="t('friendForm.typePlaceholder')"
                 style="width: 100%"
               >
                 <el-option
@@ -91,8 +91,12 @@
                   :value="type.id"
                 >
                   <span>{{ type.name }}</span>
-                  <el-tag v-if="!type.is_visible" size="small" type="info" style="margin-left: 8px"
-                    >已隐藏</el-tag
+                  <el-tag
+                    v-if="!type.is_visible"
+                    size="small"
+                    type="info"
+                    style="margin-left: 8px"
+                    >{{ t('friendForm.hidden') }}</el-tag
                   >
                 </el-option>
               </el-select>
@@ -100,12 +104,12 @@
           </el-col>
 
           <el-col :span="12">
-            <el-form-item label="排序值" prop="sort">
+            <el-form-item :label="t('friendForm.sort')" prop="sort">
               <el-input-number
                 v-model="formData.sort"
                 :min="1"
                 :max="10"
-                placeholder="排序值，范围1-10，数值越大排序越靠前"
+                :placeholder="t('friendForm.sortPlaceholder')"
                 style="width: 100%"
               />
             </el-form-item>
@@ -115,22 +119,22 @@
         <!-- 只有编辑时才显示状态控制 -->
         <el-row v-if="isEdit" :gutter="20">
           <el-col :span="6">
-            <el-form-item label="已失效">
+            <el-form-item :label="t('friendForm.invalid')">
               <el-switch v-model="formData.is_invalid" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="待审核">
+            <el-form-item :label="t('friendForm.pending')">
               <el-switch v-model="formData.is_pending" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="忽略检查">
+            <el-form-item :label="t('friendForm.ignoreCheck')">
               <el-switch v-model="formData.ignoreCheck" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="友圈屏蔽">
+            <el-form-item :label="t('friendForm.blockCircle')">
               <el-switch v-model="formData.block_circle" />
             </el-form-item>
           </el-col>
@@ -140,8 +144,10 @@
 
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="handleCancel">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitLoading"> 确定 </el-button>
+        <el-button @click="handleCancel">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handleSubmit" :loading="submitLoading">
+          {{ t('common.confirm') }}
+        </el-button>
       </span>
     </template>
   </el-dialog>
@@ -155,6 +161,7 @@ import { createFriend, updateFriend, getFriendTypes } from '@/api/friend';
 import { fetchLinkInfo } from '@/api/tools';
 import request from '@/utils/request';
 import ImageUploader from '@/components/common/ImageUploader.vue';
+import { t } from '@/utils/i18n';
 const props = defineProps<{
   modelValue: boolean;
   editFriend?: Friend | null;
@@ -168,7 +175,9 @@ const visible = computed({
 });
 
 const isEdit = computed(() => !!props.editFriend);
-const dialogTitle = computed(() => (isEdit.value ? '编辑友链' : '新增友链'));
+const dialogTitle = computed(() =>
+  isEdit.value ? t('friendForm.editTitle') : t('friendForm.createTitle')
+);
 
 const submitLoading = ref(false);
 const parseLoading = ref(false);
@@ -214,27 +223,27 @@ const formData = ref<FriendFormData>({
 // 表单验证规则
 const formRules: FormRules = {
   name: [
-    { required: true, message: '请输入友链名称', trigger: 'blur' },
-    { min: 1, max: 50, message: '友链名称长度为1-50个字符', trigger: 'blur' },
+    { required: true, message: t('friendForm.nameRequired'), trigger: 'blur' },
+    { min: 1, max: 50, message: t('friendForm.nameLength'), trigger: 'blur' },
   ],
   url: [
-    { required: true, message: '请输入链接地址', trigger: 'blur' },
+    { required: true, message: t('friendForm.urlRequired'), trigger: 'blur' },
     {
       pattern: /^https?:\/\/.+/,
-      message: '请输入正确的链接地址，必须以http://或https://开头',
+      message: t('friendForm.urlFormat'),
       trigger: 'blur',
     },
-    { max: 255, message: '链接地址长度不能超过255个字符', trigger: 'blur' },
+    { max: 255, message: t('friendForm.urlMaxLength'), trigger: 'blur' },
   ],
-  description: [{ max: 500, message: '描述长度不能超过500个字符', trigger: 'blur' }],
-  type_id: [{ required: true, message: '请选择友链类型', trigger: 'change' }],
+  description: [{ max: 500, message: t('friendForm.descriptionMaxLength'), trigger: 'blur' }],
+  type_id: [{ required: true, message: t('friendForm.typeRequired'), trigger: 'change' }],
   sort: [
-    { required: true, message: '请输入排序值', trigger: 'blur' },
+    { required: true, message: t('friendForm.sortRequired'), trigger: 'blur' },
     {
       type: 'number',
       min: 1,
       max: 10,
-      message: '排序值必须在 1-10 之间',
+      message: t('friendForm.sortRange'),
       trigger: 'blur',
     },
   ],
@@ -353,7 +362,7 @@ const downloadPreviewImage = async (
 // 解析链接
 const handleParseLink = async () => {
   if (!formData.value.url) {
-    ElMessage.warning('请输入链接地址');
+    ElMessage.warning(t('friendForm.urlRequired'));
     return;
   }
 
@@ -376,10 +385,8 @@ const handleParseLink = async () => {
         avatarUploaderRef.value.setPendingFile?.(previewInfo.file);
       }
     }
-
-    ElMessage.success('解析成功');
   } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : '解析失败');
+    ElMessage.error(error instanceof Error ? error.message : t('friendForm.parseFailed'));
   } finally {
     parseLoading.value = false;
   }
@@ -417,7 +424,10 @@ const handleSubmit = async () => {
           })
           .catch((error: unknown) => {
             ElMessage.error(
-              (error as Error)?.message || `${field === 'avatar' ? '头像' : '截图'}上传失败`
+              (error as Error)?.message ||
+                (field === 'avatar'
+                  ? t('friendForm.avatarUploadFailed')
+                  : t('friendForm.screenshotUploadFailed'))
             );
           })
       );
@@ -429,7 +439,7 @@ const handleSubmit = async () => {
       const failedCount = results.filter(r => r.status === 'rejected').length;
       if (failedCount > 0) {
         submitLoading.value = false;
-        ElMessage.error(`${failedCount} 个文件上传失败，请重试`);
+        ElMessage.error(t('friendForm.uploadFailedCount', { count: failedCount }));
         return;
       }
     }
@@ -451,7 +461,6 @@ const handleSubmit = async () => {
         block_circle: formData.value.block_circle,
       };
       await updateFriend(props.editFriend.id, updateData);
-      ElMessage.success('更新友链成功');
     } else {
       // 新增友链
       const createData: CreateFriendRequest = {
@@ -466,7 +475,6 @@ const handleSubmit = async () => {
         block_circle: formData.value.block_circle,
       };
       await createFriend(createData);
-      ElMessage.success('创建友链成功');
     }
 
     resetFormData();

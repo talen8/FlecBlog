@@ -16,8 +16,12 @@
       </el-segmented>
 
       <div class="menu-actions">
-        <el-button type="primary" :disabled="disabled" @click="handleCreate">新增菜单</el-button>
-        <el-button :disabled="loading" @click="fetchMenuTree">刷新</el-button>
+        <el-button type="primary" :disabled="disabled" @click="handleCreate">{{
+          t('theme.menu.create')
+        }}</el-button>
+        <el-button :disabled="loading" @click="fetchMenuTree">
+          {{ t('theme.menu.refresh') }}
+        </el-button>
       </div>
     </div>
 
@@ -30,7 +34,7 @@
       default-expand-all
       class="menu-table"
     >
-      <el-table-column label="菜单标题" min-width="200">
+      <el-table-column :label="t('theme.menu.title')" min-width="200">
         <template #default="{ row }">
           <div class="menu-title">
             <i v-if="row.icon && isRemixIcon(row.icon)" :class="row.icon" class="menu-icon"></i>
@@ -40,16 +44,16 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="链接地址" min-width="250">
+      <el-table-column :label="t('theme.menu.url')" min-width="250">
         <template #default="{ row }">
           <span v-if="row.url">{{ row.url }}</span>
           <span v-else class="empty-value">-</span>
         </template>
       </el-table-column>
 
-      <el-table-column prop="sort" label="排序" width="100" align="center" />
+      <el-table-column prop="sort" :label="t('theme.menu.sort')" width="100" align="center" />
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column :label="t('theme.operation')" width="180" align="center" fixed="right">
         <template #default="{ row }">
           <el-button
             v-if="(row as any)._depth < currentMaxDepth - 1"
@@ -59,10 +63,10 @@
             :disabled="disabled"
             @click="handleAddChild(row)"
           >
-            新增子菜单
+            {{ t('theme.menu.addChild') }}
           </el-button>
           <el-button type="primary" link size="small" :disabled="disabled" @click="handleEdit(row)">
-            编辑
+            {{ t('theme.edit') }}
           </el-button>
           <el-button
             type="danger"
@@ -71,7 +75,7 @@
             :disabled="disabled"
             @click="handleDelete(row.id)"
           >
-            删除
+            {{ t('theme.delete') }}
           </el-button>
         </template>
       </el-table-column>
@@ -79,7 +83,7 @@
 
     <el-dialog
       v-model="dialogVisible"
-      :title="editingMenu ? '编辑菜单' : '新增菜单'"
+      :title="editingMenu ? t('theme.menu.edit') : t('theme.menu.create')"
       width="90%"
       style="max-width: 600px"
       :close-on-click-modal="false"
@@ -87,58 +91,67 @@
       <el-form ref="formRef" :model="formData" :rules="rules" label-width="100px">
         <div class="form-info">
           <div class="info-item">
-            <span class="info-label">菜单类型</span>
+            <span class="info-label">{{ t('theme.menu.menuType') }}</span>
             <span class="info-value">{{ currentTypeLabel }}</span>
           </div>
           <div v-if="parentMenu && !editingMenu" class="info-item">
-            <span class="info-label">父菜单</span>
+            <span class="info-label">{{ t('theme.menu.parent') }}</span>
             <span class="info-value">{{ parentMenu.title }}</span>
           </div>
         </div>
 
-        <el-form-item label="菜单标题" prop="title">
+        <el-form-item :label="t('theme.menu.title')" prop="title">
           <el-input
             v-model="formData.title"
-            placeholder="请输入菜单标题"
+            :placeholder="t('theme.menu.placeholderTitle')"
             maxlength="100"
             show-word-limit
           />
         </el-form-item>
 
-        <el-form-item label="链接地址" prop="url">
+        <el-form-item :label="t('theme.menu.url')" prop="url">
           <el-input
             v-model="formData.url"
-            placeholder="请输入链接地址"
+            :placeholder="t('theme.menu.placeholderUrl')"
             maxlength="500"
             show-word-limit
           />
         </el-form-item>
 
-        <el-form-item label="图标" prop="icon">
+        <el-form-item :label="t('theme.menu.icon')" prop="icon">
           <div class="icon-input-wrapper">
             <el-input
               v-model="formData.icon"
-              placeholder="请输入图标类名(ri-home-line)或上传图片"
+              :placeholder="t('theme.menu.placeholderIcon')"
               maxlength="500"
             >
               <template #append>
                 <el-button @click="handleIconUpload">
                   <el-icon><Upload /></el-icon>
-                  上传
+                  {{ t('theme.menu.upload') }}
                 </el-button>
               </template>
             </el-input>
             <div v-if="formData.icon" class="icon-preview">
               <i v-if="isRemixIcon(formData.icon)" :class="formData.icon"></i>
-              <img v-else :src="formData.icon" alt="图标预览" @error="handleIconError" />
+              <img
+                v-else
+                :src="formData.icon"
+                :alt="t('theme.menu.iconPreview')"
+                @error="handleIconError"
+              />
             </div>
           </div>
         </el-form-item>
 
-        <el-form-item v-if="editingMenu" label="父菜单">
+        <el-form-item v-if="editingMenu" :label="t('theme.menu.parent')">
           <el-select
             v-model="selectedParentId"
-            :placeholder="editingMenu.children?.length ? '包含子菜单，无法设置' : '请选择父菜单'"
+            :placeholder="
+              editingMenu.children?.length
+                ? t('theme.menu.parentDisabled')
+                : t('theme.menu.parentPlaceholder')
+            "
             :disabled="editingMenu.children?.length! > 0"
             clearable
             style="width: 100%"
@@ -166,18 +179,20 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item label="排序" prop="sort">
+        <el-form-item :label="t('theme.menu.sort')" prop="sort">
           <el-input-number v-model="formData.sort" :min="1" :max="10" />
         </el-form-item>
 
-        <el-form-item label="是否启用" prop="is_enabled">
+        <el-form-item :label="t('theme.menu.enabled')" prop="is_enabled">
           <el-switch v-model="formData.is_enabled" />
         </el-form-item>
       </el-form>
 
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
+        <el-button @click="dialogVisible = false">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">{{
+          t('common.confirm')
+        }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -192,6 +207,10 @@ import type { FormInstance, FormRules } from 'element-plus';
 import type { ThemeMenuItem, MenuSlot, ThemeSchema } from '@/types/theme';
 import { updateThemeMenus } from '@/api/theme';
 import { uploadFile } from '@/api/file';
+import { t } from '@/utils/i18n';
+
+const menuSlotLabel = (slot: MenuSlot | undefined, fallback: string): string =>
+  slot?.label || fallback;
 
 const findMenu = (items: ThemeMenuItem[], id: number): ThemeMenuItem | null => {
   for (const item of items) {
@@ -283,7 +302,7 @@ const parentMenu = ref<ThemeMenuItem | null>(null);
 const menuTypeOptions = computed<MenuTypeOption[]>(() => {
   const slots = (props.schema as ThemeSchema)?.$menus || {};
   return Object.entries(slots).map(([value, slot]) => ({
-    label: slot.label || value,
+    label: menuSlotLabel(slot, value),
     value,
     icon: Menu,
   }));
@@ -292,7 +311,7 @@ const menuTypeOptions = computed<MenuTypeOption[]>(() => {
 const currentTypeLabel = computed(() => {
   const slots = (props.schema as ThemeSchema)?.$menus || {};
   const slot = slots[selectedType.value];
-  return slot?.label || selectedType.value;
+  return menuSlotLabel(slot, selectedType.value);
 });
 
 const currentMaxDepth = computed(() => {
@@ -367,27 +386,30 @@ const handleDelete = async (id: number) => {
     const hasChildren = menuNode?.children && menuNode.children.length > 0;
 
     const action = hasChildren
-      ? await ElMessageBox.confirm(`包含 ${menuNode.children?.length} 个子菜单。`, '提示', {
-          distinguishCancelAndClose: true,
-          confirmButtonText: '保留子菜单',
-          cancelButtonText: '全部删除',
-          type: 'warning',
-        })
+      ? await ElMessageBox.confirm(
+          t('theme.menu.deleteWithChildren', { count: menuNode.children?.length ?? 0 }),
+          t('theme.prompt'),
+          {
+            distinguishCancelAndClose: true,
+            confirmButtonText: t('theme.menu.keepChildren'),
+            cancelButtonText: t('theme.menu.deleteAll'),
+            type: 'warning',
+          }
+        )
           .then(() => 'upgrade' as const)
           .catch(action => {
             if (action === 'cancel') return 'delete' as const;
             throw 'close';
           })
-      : await ElMessageBox.confirm('确定要删除此菜单吗？', '提示', { type: 'warning' }).then(
-          () => 'delete' as const
-        );
+      : await ElMessageBox.confirm(t('theme.menu.deleteConfirm'), t('theme.prompt'), {
+          type: 'warning',
+        }).then(() => 'delete' as const);
 
     const tree = [...menuTree.value];
     removeMenu(tree, id, action);
     menuTree.value = tree;
     await updateThemeMenus(flushMenus());
 
-    ElMessage.success('删除成功');
     emit('refresh');
   } catch (error) {
     if (error !== 'cancel' && error !== 'close' && error instanceof Error) {
@@ -414,11 +436,16 @@ const formData = ref<ThemeMenuItem>({
 
 const rules: FormRules = {
   title: [
-    { message: '请输入菜单标题', trigger: 'blur' },
-    { min: 1, max: 100, message: '长度在 1 到 100 个字符', trigger: 'blur' },
+    { message: t('theme.menu.placeholderTitle'), trigger: 'blur' },
+    {
+      min: 1,
+      max: 100,
+      message: t('theme.menu.titleLength', { min: 1, max: 100 }),
+      trigger: 'blur',
+    },
   ],
-  url: [{ max: 500, message: '链接地址不能超过 500 个字符', trigger: 'blur' }],
-  icon: [{ max: 500, message: '图标不能超过 500 个字符', trigger: 'blur' }],
+  url: [{ max: 500, message: t('theme.menu.urlTooLong', { max: 500 }), trigger: 'blur' }],
+  icon: [{ max: 500, message: t('theme.menu.iconTooLong', { max: 500 }), trigger: 'blur' }],
 };
 
 const cleanupIconBlob = () => {
@@ -446,7 +473,7 @@ const handleIconUpload = () => {
 const handleIconError = (e: Event) => {
   const target = e.target as HTMLImageElement;
   target.style.display = 'none';
-  ElMessage.warning('图标加载失败');
+  ElMessage.warning(t('theme.menu.iconLoadFailed'));
 };
 
 const fetchParentMenuOptions = () => {
@@ -473,7 +500,7 @@ const handleSubmit = async () => {
     submitLoading.value = true;
 
     if (pendingFile.value) {
-      const result = await uploadFile(pendingFile.value, '菜单图标');
+      const result = await uploadFile(pendingFile.value, 'menu_icon');
       formData.value.icon = result.file_url;
     }
 
@@ -481,7 +508,7 @@ const handleSubmit = async () => {
 
     if (editingMenu.value) {
       const existing = findMenu(tree, editingMenu.value.id);
-      if (!existing) throw new Error('菜单不存在');
+      if (!existing) throw new Error(t('theme.menu.notFound'));
 
       Object.assign(existing, {
         title: formData.value.title,
@@ -496,8 +523,6 @@ const handleSubmit = async () => {
         removeMenu(tree, editingMenu.value.id);
         if (!appendMenu(tree, selectedParentId.value, existing)) tree.push(existing);
       }
-
-      ElMessage.success('更新成功');
     } else {
       const menu: ThemeMenuItem = {
         id: 0,
@@ -509,7 +534,6 @@ const handleSubmit = async () => {
         children: [],
       };
       if (!appendMenu(tree, selectedParentId.value, menu)) tree.push(menu);
-      ElMessage.success('创建成功');
     }
 
     await updateThemeMenus(flushMenus());
@@ -517,7 +541,7 @@ const handleSubmit = async () => {
     emit('refresh');
   } catch (error) {
     if (error instanceof Error) {
-      ElMessage.error(error.message || '操作失败');
+      ElMessage.error(error.message || t('common.operationFailed'));
     }
   } finally {
     submitLoading.value = false;

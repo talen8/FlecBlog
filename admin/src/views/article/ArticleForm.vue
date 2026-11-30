@@ -3,15 +3,17 @@
     <!-- 固定顶部导航栏 -->
     <header class="editor-header">
       <div class="header-left">
-        <el-button :icon="ArrowLeft" circle @click="handleCancel" title="返回" />
-        <span class="page-label">{{ isEdit ? '编辑文章' : '新增文章' }}</span>
+        <el-button :icon="ArrowLeft" circle @click="handleCancel" :title="t('articleForm.back')" />
+        <span class="page-label">{{
+          isEdit ? t('articleForm.editArticle') : t('articleForm.createArticle')
+        }}</span>
       </div>
 
       <div class="header-center">
         <div class="title-container">
           <input
             v-model="formData.title"
-            placeholder="请输入文章标题..."
+            :placeholder="t('articleForm.titlePlaceholder')"
             maxlength="200"
             class="simple-title-input"
           />
@@ -25,9 +27,11 @@
       </div>
 
       <div class="header-right">
-        <el-button @click="drawerVisible = true" :icon="Setting" text> 文章设置 </el-button>
+        <el-button @click="drawerVisible = true" :icon="Setting" text>
+          {{ t('articleForm.articleSettings') }}
+        </el-button>
         <el-button type="primary" @click="() => handleSave(false)" :loading="loading">
-          {{ loading ? '保存中...' : '保存' }}
+          {{ loading ? t('articleForm.saving') : t('articleForm.save') }}
         </el-button>
       </div>
     </header>
@@ -38,7 +42,12 @@
     </main>
 
     <!-- 侧边抽屉 - 文章设置 -->
-    <el-drawer v-model="drawerVisible" title="文章设置" :size="drawerSize" direction="rtl">
+    <el-drawer
+      v-model="drawerVisible"
+      :title="t('articleForm.articleSettings')"
+      :size="drawerSize"
+      direction="rtl"
+    >
       <el-form
         ref="formRef"
         :model="formData"
@@ -47,19 +56,19 @@
         class="drawer-form"
       >
         <div class="form-row form-row-three">
-          <el-form-item label="文章Slug" prop="slug" class="form-col-1-4">
+          <el-form-item :label="t('articleForm.slug')" prop="slug" class="form-col-1-4">
             <el-input
               v-model="formData.slug"
-              placeholder="留空自动生成"
+              :placeholder="t('articleForm.slugPlaceholder')"
               clearable
               maxlength="200"
             />
           </el-form-item>
 
-          <el-form-item label="文章分类" prop="category_id" class="form-col-1-4">
+          <el-form-item :label="t('articleForm.category')" prop="category_id" class="form-col-1-4">
             <el-select
               v-model="formData.category_id"
-              placeholder="请选择或输入分类名称"
+              :placeholder="t('articleForm.categoryPlaceholder')"
               style="width: 100%"
               clearable
               filterable
@@ -75,10 +84,10 @@
             </el-select>
           </el-form-item>
 
-          <el-form-item label="文章标签" prop="tag_ids" class="form-col-1-2">
+          <el-form-item :label="t('articleForm.tags')" prop="tag_ids" class="form-col-1-2">
             <el-select
               v-model="formData.tag_ids"
-              placeholder="请选择或输入标签名称"
+              :placeholder="t('articleForm.tagsPlaceholder')"
               style="width: 100%"
               multiple
               clearable
@@ -97,7 +106,7 @@
         <el-form-item prop="summary">
           <template #label>
             <div class="form-item-header">
-              <span>文章摘要</span>
+              <span>{{ t('articleForm.summary') }}</span>
               <i
                 v-if="!generatingSummary"
                 class="ri-quill-pen-ai-line ai-generate-icon"
@@ -109,7 +118,7 @@
           <el-input
             v-model="formData.summary"
             type="textarea"
-            placeholder="请输入文章摘要，如不填写将自动截取内容前150字符"
+            :placeholder="t('articleForm.summaryPlaceholder')"
             :rows="3"
             maxlength="150"
             show-word-limit
@@ -120,7 +129,7 @@
         <el-form-item prop="ai_summary">
           <template #label>
             <div class="form-item-header">
-              <span>AI 总结</span>
+              <span>{{ t('articleForm.aiSummary') }}</span>
               <i
                 v-if="!generatingAISummary"
                 class="ri-quill-pen-ai-line ai-generate-icon"
@@ -132,7 +141,7 @@
           <el-input
             v-model="formData.ai_summary"
             type="textarea"
-            placeholder="AI 总结"
+            :placeholder="t('articleForm.aiSummaryPlaceholder')"
             :rows="3"
             maxlength="300"
             show-word-limit
@@ -140,14 +149,14 @@
           />
         </el-form-item>
 
-        <el-form-item label="文章封面" prop="cover">
+        <el-form-item :label="t('articleForm.cover')" prop="cover">
           <div class="cover-upload-container">
             <!-- 左侧：上传器/预览 -->
             <div class="cover-left">
               <ImageUploader
                 ref="coverUploaderRef"
                 v-model="formData.cover"
-                upload-type="文章封面"
+                upload-type="article_cover"
                 width="285px"
                 height="160px"
               />
@@ -156,39 +165,51 @@
             <!-- 右侧：在线图片输入和制作封面 -->
             <div class="cover-right">
               <div class="online-image-section">
-                <el-input v-model="onlineImageUrl" placeholder="输入在线图片URL" clearable>
+                <el-input
+                  v-model="onlineImageUrl"
+                  :placeholder="t('articleForm.onlineImagePlaceholder')"
+                  clearable
+                >
                   <template #prepend>
-                    <span>在线图片</span>
+                    <span>{{ t('articleForm.onlineImage') }}</span>
                   </template>
                 </el-input>
               </div>
 
               <el-button type="primary" @click="handleCoverCommand" class="make-cover-btn">
-                制作封面
+                {{ t('articleForm.makeCover') }}
               </el-button>
             </div>
           </div>
         </el-form-item>
 
         <div class="form-row">
-          <el-form-item label="发布地点" prop="location" class="form-col">
-            <el-input v-model="formData.location" placeholder="请输入发布地点" clearable />
+          <el-form-item :label="t('articleForm.location')" prop="location" class="form-col">
+            <el-input
+              v-model="formData.location"
+              :placeholder="t('articleForm.locationPlaceholder')"
+              clearable
+            />
           </el-form-item>
 
           <div class="form-col form-switches">
-            <el-form-item label="是否置顶" prop="is_top" class="switch-item">
+            <el-form-item :label="t('articleForm.isTop')" prop="is_top" class="switch-item">
               <el-switch v-model="formData.is_top" />
             </el-form-item>
 
-            <el-form-item label="是否精选" prop="is_essence" class="switch-item">
+            <el-form-item :label="t('articleForm.isEssence')" prop="is_essence" class="switch-item">
               <el-switch v-model="formData.is_essence" />
             </el-form-item>
 
-            <el-form-item label="过时提醒" prop="is_outdated" class="switch-item">
+            <el-form-item
+              :label="t('articleForm.isOutdated')"
+              prop="is_outdated"
+              class="switch-item"
+            >
               <el-switch v-model="formData.is_outdated" />
             </el-form-item>
 
-            <el-form-item label="是否发布" prop="is_publish" class="switch-item">
+            <el-form-item :label="t('articleForm.isPublish')" prop="is_publish" class="switch-item">
               <el-switch v-model="formData.is_publish" />
             </el-form-item>
           </div>
@@ -198,22 +219,22 @@
           <el-divider />
 
           <div class="form-row">
-            <el-form-item label="发布时间" class="form-col">
+            <el-form-item :label="t('articleForm.publishTime')" class="form-col">
               <el-date-picker
                 v-model="formData.publish_time"
                 type="datetime"
-                placeholder="选择发布时间"
+                :placeholder="t('articleForm.publishTimePlaceholder')"
                 style="width: 100%"
                 format="YYYY-MM-DD HH:mm:ss"
                 clearable
               />
             </el-form-item>
 
-            <el-form-item label="更新时间" class="form-col">
+            <el-form-item :label="t('articleForm.updateTime')" class="form-col">
               <el-date-picker
                 v-model="formData.update_time"
                 type="datetime"
-                placeholder="选择更新时间"
+                :placeholder="t('articleForm.updateTimePlaceholder')"
                 style="width: 100%"
                 format="YYYY-MM-DD HH:mm:ss"
                 clearable
@@ -231,7 +252,7 @@
             size="large"
             style="width: 100%"
           >
-            {{ loading ? '保存中...' : '保存' }}
+            {{ loading ? t('articleForm.saving') : t('articleForm.save') }}
           </el-button>
         </div>
       </el-form>
@@ -266,6 +287,7 @@ import { downloadImage } from '@/api/tools';
 import { uploadFile } from '@/api/file';
 import { generateAISummary, generateSummary, generateTitle } from '@/api/ai';
 import { formatDateTime, parseBackendDate, formatForBackend } from '@/utils/date';
+import { t } from '@/utils/i18n';
 import { useDebounceFn } from '@vueuse/core';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import CodeMirrorEditor from './components/CodeMirrorEditor.vue';
@@ -392,7 +414,9 @@ const saveDraftSilently = async () => {
     // 准备保存数据
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const saveData: any = {
-      title: formData.title.trim() || `未命名草稿 ${formatDateTime(new Date()).slice(5, 16)}`,
+      title:
+        formData.title.trim() ||
+        t('articleForm.untitledDraft', { time: formatDateTime(new Date()).slice(5, 16) }),
       slug: formData.slug.trim(),
       content: formData.content.trim(),
       summary: formData.summary.trim(),
@@ -469,8 +493,9 @@ const fetchData = async (
   }
 };
 
-const fetchCategories = () => fetchData(getCategories, categories, '获取分类列表失败');
-const fetchTags = () => fetchData(getTags, tags, '获取标签列表失败');
+const fetchCategories = () =>
+  fetchData(getCategories, categories, t('articleForm.fetchCategoriesFailed'));
+const fetchTags = () => fetchData(getTags, tags, t('articleForm.fetchTagsFailed'));
 
 // 获取文章详情（编辑模式）
 const fetchArticle = async (id: number) => {
@@ -511,7 +536,7 @@ const fetchArticle = async (id: number) => {
       update_time: data.update_time ? new Date(data.update_time) : null,
     });
   } catch (_error) {
-    ElMessage.error('获取文章详情失败');
+    ElMessage.error(t('articleForm.fetchArticleFailed'));
     router.push('/articles');
   } finally {
     loading.value = false;
@@ -527,14 +552,14 @@ const handleSave = async (autoRedirect: boolean = true) => {
     } else {
       // 表单未渲染时，手动验证标题
       if (!formData.title || !formData.title.trim()) {
-        ElMessage.error('请输入文章标题');
+        ElMessage.error(t('articleForm.titleRequired'));
         return;
       }
     }
 
     // 手动验证内容
     if (!formData.content || !formData.content.trim()) {
-      ElMessage.error('请输入文章内容');
+      ElMessage.error(t('articleForm.contentRequired'));
       return;
     }
 
@@ -567,13 +592,13 @@ const handleSave = async (autoRedirect: boolean = true) => {
           const file = new File([blob], 'cover.jpg', {
             type: downloadResult.content_type,
           });
-          const uploadResult = await uploadFile(file, '文章封面');
+          const uploadResult = await uploadFile(file, 'article_cover');
           formData.cover = uploadResult.file_url;
 
           // 清空在线图片URL
           onlineImageUrl.value = '';
         } catch (error: unknown) {
-          ElMessage.error((error as Error)?.message || '在线图片下载失败');
+          ElMessage.error((error as Error)?.message || t('articleForm.onlineImageDownloadFailed'));
           return;
         } finally {
           downloadingImage.value = false;
@@ -581,7 +606,7 @@ const handleSave = async (autoRedirect: boolean = true) => {
       }
       // 2. 如果没有在线图片，但有制作封面的文件
       else if (coverFile.value) {
-        const result = await uploadFile(coverFile.value, '文章封面');
+        const result = await uploadFile(coverFile.value, 'article_cover');
         formData.cover = result.file_url;
         coverFile.value = null; // 清理文件对象
       }
@@ -591,7 +616,7 @@ const handleSave = async (autoRedirect: boolean = true) => {
       }
     } catch (error: unknown) {
       loading.value = false;
-      ElMessage.error((error as Error)?.message || '封面上传失败');
+      ElMessage.error((error as Error)?.message || t('articleForm.coverUploadFailed'));
       return;
     }
 
@@ -641,14 +666,18 @@ const handleSave = async (autoRedirect: boolean = true) => {
 
     if (isEdit.value) {
       await updateArticle(id, submitData);
-      ElMessage.success('更新文章成功');
+      ElMessage.success(t('articleForm.updateSuccess'));
     } else if (draftArticleId.value) {
       // 新建模式：如果已有自动保存的草稿，更新它而不是创建新文章
       await updateArticle(draftArticleId.value, submitData);
-      ElMessage.success(submitData.is_publish ? '文章已发布' : '保存成功');
+      ElMessage.success(
+        submitData.is_publish ? t('articleForm.articlePublished') : t('articleForm.saveSuccess')
+      );
     } else {
       await createArticle(submitData);
-      ElMessage.success(submitData.is_publish ? '文章已发布' : '创建文章成功');
+      ElMessage.success(
+        submitData.is_publish ? t('articleForm.articlePublished') : t('articleForm.createSuccess')
+      );
     }
 
     // 标记已保存，避免离开页面时提示
@@ -718,7 +747,7 @@ const handleCancel = () => {
 // 生成AI总结
 const handleGenerateAISummary = async () => {
   if (!formData.content.trim()) {
-    ElMessage.warning('请先输入文章内容');
+    ElMessage.warning(t('articleForm.contentRequiredFirst'));
     return;
   }
 
@@ -726,9 +755,8 @@ const handleGenerateAISummary = async () => {
   try {
     const result = await generateAISummary({ content: formData.content });
     formData.ai_summary = result.summary;
-    ElMessage.success('AI总结生成成功');
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || 'AI总结生成失败');
+    ElMessage.error((error as Error)?.message || t('articleForm.aiSummaryFailed'));
   } finally {
     generatingAISummary.value = false;
   }
@@ -737,7 +765,7 @@ const handleGenerateAISummary = async () => {
 // 生成文章摘要
 const handleGenerateSummary = async () => {
   if (!formData.content.trim()) {
-    ElMessage.warning('请先输入文章内容');
+    ElMessage.warning(t('articleForm.contentRequiredFirst'));
     return;
   }
 
@@ -745,9 +773,8 @@ const handleGenerateSummary = async () => {
   try {
     const result = await generateSummary({ content: formData.content });
     formData.summary = result.summary;
-    ElMessage.success('文章摘要生成成功');
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '文章摘要生成失败');
+    ElMessage.error((error as Error)?.message || t('articleForm.summaryFailed'));
   } finally {
     generatingSummary.value = false;
   }
@@ -756,7 +783,7 @@ const handleGenerateSummary = async () => {
 // 生成标题
 const handleGenerateTitle = async () => {
   if (!formData.content.trim()) {
-    ElMessage.warning('请先输入文章内容');
+    ElMessage.warning(t('articleForm.contentRequiredFirst'));
     return;
   }
 
@@ -765,12 +792,11 @@ const handleGenerateTitle = async () => {
     const result = await generateTitle({ content: formData.content });
     if (result.title) {
       formData.title = result.title;
-      ElMessage.success('标题生成成功');
     } else {
-      ElMessage.warning('未生成有效标题');
+      ElMessage.warning(t('articleForm.titleGenerateEmpty'));
     }
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '标题生成失败');
+    ElMessage.error((error as Error)?.message || t('articleForm.titleGenerateFailed'));
   } finally {
     generatingTitle.value = false;
   }
@@ -785,13 +811,17 @@ const createNewItem = async (
 ) => {
   const maxLength = type === 'category' ? 50 : 50;
   if (name.length > maxLength) {
-    ElMessage.error(`${type === 'category' ? '分类' : '标签'}名称不能超过${maxLength}个字符`);
+    ElMessage.error(
+      type === 'category'
+        ? t('articleForm.nameTooLongCategory', { count: maxLength })
+        : t('articleForm.nameTooLongTag', { count: maxLength })
+    );
     return null;
   }
 
   const loadingInstance = ElLoading.service({
     lock: true,
-    text: `正在创建${type === 'category' ? '分类' : '标签'}...`,
+    text: type === 'category' ? t('articleForm.creatingCategory') : t('articleForm.creatingTag'),
     background: 'rgba(0, 0, 0, 0.7)',
   });
 
@@ -799,11 +829,12 @@ const createNewItem = async (
     const newItem = await createFn({ name, description: '', sort: 0 });
     await refreshFn();
     loadingInstance.close();
-    ElMessage.success(`${type === 'category' ? '分类' : '标签'}"${name}"创建成功`);
     return newItem;
   } catch {
     loadingInstance.close();
-    ElMessage.error(`创建${type === 'category' ? '分类' : '标签'}失败`);
+    ElMessage.error(
+      type === 'category' ? t('articleForm.createFailedCategory') : t('articleForm.createFailedTag')
+    );
     return null;
   }
 };
@@ -824,7 +855,7 @@ const handleCategorySelect = async (value: string | number) => {
   );
   if (existing) {
     formData.category_id = existing.id;
-    ElMessage.info(`已选择现有分类"${existing.name}"`);
+    ElMessage.info(t('articleForm.existingCategorySelected', { name: existing.name }));
     return;
   }
 
@@ -853,7 +884,7 @@ const handleTagSelect = async (values: (string | number)[]) => {
         const existing = tags.value.find(tag => tag.name.toLowerCase() === tagName.toLowerCase());
         if (existing) {
           acc.validIds.push(existing.id);
-          ElMessage.info(`已选择现有标签"${existing.name}"`);
+          ElMessage.info(t('articleForm.existingTagSelected', { name: existing.name }));
         } else {
           acc.newNames.push(tagName);
         }
@@ -871,23 +902,18 @@ const handleTagSelect = async (values: (string | number)[]) => {
   if (newNames.length > 0) {
     const loadingInstance = ElLoading.service({
       lock: true,
-      text: `正在创建${newNames.length}个新标签...`,
+      text: t('articleForm.batchCreatingTags', { count: newNames.length }),
       background: 'rgba(0, 0, 0, 0.7)',
     });
 
-    let successCount = 0;
     for (const tagName of newNames) {
       const newTag = await createNewItem(tagName, createTag, fetchTags, 'tag');
       if (newTag) {
         formData.tag_ids.push(newTag.id);
-        successCount++;
       }
     }
 
     loadingInstance.close();
-    if (successCount > 0) {
-      ElMessage.success(`成功创建${successCount}个新标签`);
-    }
   }
 };
 
@@ -900,7 +926,7 @@ const initData = async () => {
     if (id) {
       await fetchArticle(id);
     } else {
-      ElMessage.error('无效的文章ID');
+      ElMessage.error(t('articleForm.invalidArticleId'));
       router.push('/articles');
     }
   }
@@ -934,7 +960,7 @@ const handleCoverMakerConfirm = async (imageUrl: string) => {
     formData.cover = URL.createObjectURL(blob);
   } catch (error) {
     console.error('封面制作错误:', error);
-    ElMessage.error('封面制作失败');
+    ElMessage.error(t('articleForm.coverMakerFailed'));
   }
 };
 
@@ -960,7 +986,7 @@ const handleCoverMakerSave = async (imageUrl: string) => {
     formData.cover = URL.createObjectURL(blob);
   } catch (error) {
     console.error('封面制作错误:', error);
-    ElMessage.error('封面制作失败');
+    ElMessage.error(t('articleForm.coverMakerFailed'));
   }
 };
 
@@ -977,14 +1003,14 @@ onBeforeRouteLeave(async (to, from, next) => {
     // 只有草稿或新建文章才自动保存
     if (canAutoSave.value) {
       await saveDraftSilently();
-      ElMessage.info('内容已自动保存为草稿');
+      ElMessage.info(t('articleForm.draftAutoSaved'));
     } else {
       // 已发布文章：提示用户选择操作
       try {
-        await ElMessageBox.confirm('当前文章未保存，是否保存后退出？', '提示', {
+        await ElMessageBox.confirm(t('articleForm.unsavedConfirm'), t('articleForm.tipTitle'), {
           type: 'warning',
-          confirmButtonText: '保存并退出',
-          cancelButtonText: '放弃修改',
+          confirmButtonText: t('articleForm.saveAndExit'),
+          cancelButtonText: t('articleForm.discardChanges'),
           showClose: true, // 显示 X 按钮
           closeOnPressEscape: true, // 允许 ESC 关闭
           closeOnClickModal: true, // 允许点击遮罩关闭

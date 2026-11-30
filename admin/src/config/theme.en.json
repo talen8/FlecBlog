@@ -1,0 +1,395 @@
+{
+  "$menus": {
+    "aggregate": { "label": "Aggregate Menus", "maxDepth": 2, "defaults": [] },
+    "navigation": { "label": "Navigation Menus", "maxDepth": 2, "defaults": [{"title":"Home","url":"/","icon":"ri-home-line","sort":1,"is_enabled":true}] },
+    "footer": { "label": "Footer Menus", "maxDepth": 2, "defaults": [] }
+  },
+  "$pages": [
+    "/archive",
+    "/categories",
+    "/tags",
+    "/friend",
+    "/fcircle",
+    "/moment",
+    "/message",
+    "/about",
+    "/feedback",
+    "/subscribe",
+    "/statistics",
+    "/ask",
+    "/cookies",
+    "/privacy",
+    "/copyright",
+    "/profile",
+    "/notifications"
+  ],
+  "Appearance & Theme": {
+    "theme_color": {
+      "type": "string",
+      "title": "Theme Color",
+      "format": "color",
+      "default": "#49B1F5"
+    },
+    "background_image": {
+      "type": "string",
+      "title": "Background Image",
+      "format": "upload",
+      "placeholder": "Paste an image URL or upload",
+      "default": ""
+    },
+    "theme_light_start": {
+      "type": "string",
+      "title": "Light Mode Start Time",
+      "format": "time",
+      "default": "06:00:00"
+    },
+    "theme_dark_start": {
+      "type": "string",
+      "title": "Dark Mode Start Time",
+      "format": "time",
+      "default": "18:00:00"
+    },
+    "font": {
+      "type": "string",
+      "title": "Font Configuration",
+      "placeholder": "Font file URL | Font name (https://hanzi.bluu.pl/fonts/986/result.css|LXGW WenKai)",
+      "default": ""
+    }
+  },
+  "Page Settings": {
+    "typing_texts": {
+      "type": "array",
+      "title": "Typewriter Texts",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "value",
+          "type": "text",
+          "placeholder": "Typewriter text"
+        }
+      ]
+    },
+    "home_layout": {
+      "type": "string",
+      "title": "Home Layout",
+      "enum": [
+        { "label": "Waterfall", "value": "waterfall" },
+        { "label": "Single Column", "value": "single_column" }
+      ],
+      "default": "waterfall"
+    },
+    "sidebar_social": {
+      "type": "array",
+      "title": "Sidebar Social",
+      "default": [],
+      "x-item-fields": [
+        { "key": "name", "type": "text", "placeholder": "Platform Name" },
+        { "key": "icon", "type": "text", "placeholder": "Icon Class" },
+        { "key": "url",  "type": "text", "placeholder": "Link URL" }
+      ]
+    },
+    "footer_social": {
+      "type": "array",
+      "title": "Footer Social",
+      "default": [],
+      "x-item-fields": [
+        { "key": "name", "type": "text", "placeholder": "Platform Name" },
+        { "key": "icon", "type": "text", "placeholder": "Icon Class", "width": 2 },
+        { "key": "url",  "type": "text", "placeholder": "Link URL", "width": 2 },
+        { "key": "position", "type": "select", "placeholder": "Position", "options": [{ "label": "Left", "value": "left" }, { "label": "Right", "value": "right" }] }
+      ]
+    },
+    "moments_size": {
+      "type": "integer",
+      "title": "Number of Moments",
+      "default": 30,
+      "min": 1,
+      "max": 100
+    },
+    "music_server": {
+      "type": "string",
+      "title": "Music Platform",
+      "enum": [
+        { "label": "NetEase Cloud Music", "value": "netease" },
+        { "label": "QQ Music", "value": "tencent" }
+      ],
+      "default": "netease"
+    },
+    "music_id": {
+      "type": "string",
+      "title": "Playlist ID",
+      "placeholder": "Playlist ID from NetEase Cloud / QQ Music",
+      "default": ""
+    },
+    "announcement": {
+      "type": "string",
+      "title": "Announcement",
+      "format": "textarea",
+      "default": ""
+    },
+    "message_content": {
+      "type": "string",
+      "title": "Message",
+      "format": "textarea",
+      "default": ""
+    },
+    "slogan": {
+      "type": "string",
+      "title": "Friend Link Description",
+      "default": ""
+    },
+    "screenshot": {
+      "type": "string",
+      "title": "Friend Link Screenshot",
+      "format": "image",
+      "width": 213,
+      "default": ""
+    },
+    "donation_methods": {
+      "type": "array",
+      "title": "Donation Methods",
+      "default": [],
+      "max": 3,
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "Donation Method"
+        },
+        {
+          "key": "qrcode",
+          "type": "upload",
+          "placeholder": "Donation QR Code"
+        }
+      ]
+    },
+    "wechat_qrcode": {
+      "type": "string",
+      "title": "WeChat Official Account QR Code",
+      "format": "image",
+      "default": ""
+    },
+    "wechat_name": {
+      "type": "string",
+      "title": "WeChat Official Account Name",
+      "default": ""
+    },
+    "footer_links": {
+      "type": "array",
+      "title": "Footer Links",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "Name"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "Link URL"
+        }
+      ]
+    },
+    "copyright_license": {
+      "type": "string",
+      "title": "Copyright License",
+      "enum": [
+        { "label": "CC BY 4.0 (Attribution)", "value": "cc-by" },
+        { "label": "CC BY-SA 4.0 (Attribution-ShareAlike)", "value": "cc-by-sa" },
+        { "label": "CC BY-ND 4.0 (Attribution-NoDerivatives)", "value": "cc-by-nd" },
+        { "label": "CC BY-NC 4.0 (Attribution-NonCommercial)", "value": "cc-by-nc" },
+        { "label": "CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike)", "value": "cc-by-nc-sa" },
+        { "label": "CC BY-NC-ND 4.0 (Attribution-NonCommercial-NoDerivatives)", "value": "cc-by-nc-nd" },
+        { "label": "CC0 1.0 (Public Domain Dedication)", "value": "cc0" }
+      ],
+      "default": "cc-by-nc-sa"
+    }
+  },
+  "About Page": {
+    "author_photo": {
+      "type": "string",
+      "title": "Author Photo",
+      "format": "image",
+      "width": 80,
+      "default": ""
+    },
+    "about_describe": {
+      "type": "string",
+      "title": "Personal Description",
+      "format": "textarea",
+      "default": ""
+    },
+    "about_describe_tips": {
+      "type": "string",
+      "title": "Description Tips",
+      "default": ""
+    },
+    "about_exhibition": {
+      "type": "string",
+      "title": "Exhibition Image",
+      "format": "image",
+      "width": 580,
+      "height": 60,
+      "default": ""
+    },
+    "about_profile": {
+      "type": "array",
+      "title": "Profile",
+      "min": 6,
+      "max": 6,
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "label",
+          "type": "text",
+          "placeholder": "Label"
+        },
+        {
+          "key": "value",
+          "type": "text",
+          "placeholder": "Value"
+        },
+        {
+          "key": "color",
+          "type": "color",
+          "placeholder": "Color"
+        }
+      ]
+    },
+    "about_personality": {
+      "type": "string",
+      "title": "Personality Type",
+      "enum": [
+        { "label": "INTJ-A (Architect - Confident)", "value": "INTJ-A" },
+        { "label": "INTJ-T (Architect - Turbulent)", "value": "INTJ-T" },
+        { "label": "INTP-A (Logician - Confident)", "value": "INTP-A" },
+        { "label": "INTP-T (Logician - Turbulent)", "value": "INTP-T" },
+        { "label": "ENTJ-A (Commander - Confident)", "value": "ENTJ-A" },
+        { "label": "ENTJ-T (Commander - Turbulent)", "value": "ENTJ-T" },
+        { "label": "ENTP-A (Debater - Confident)", "value": "ENTP-A" },
+        { "label": "ENTP-T (Debater - Turbulent)", "value": "ENTP-T" },
+        { "label": "INFJ-A (Advocate - Confident)", "value": "INFJ-A" },
+        { "label": "INFJ-T (Advocate - Turbulent)", "value": "INFJ-T" },
+        { "label": "INFP-A (Mediator - Confident)", "value": "INFP-A" },
+        { "label": "INFP-T (Mediator - Turbulent)", "value": "INFP-T" },
+        { "label": "ENFJ-A (Protagonist - Confident)", "value": "ENFJ-A" },
+        { "label": "ENFJ-T (Protagonist - Turbulent)", "value": "ENFJ-T" },
+        { "label": "ENFP-A (Campaigner - Confident)", "value": "ENFP-A" },
+        { "label": "ENFP-T (Campaigner - Turbulent)", "value": "ENFP-T" },
+        { "label": "ISTJ-A (Logistician - Confident)", "value": "ISTJ-A" },
+        { "label": "ISTJ-T (Logistician - Turbulent)", "value": "ISTJ-T" },
+        { "label": "ISFJ-A (Defender - Confident)", "value": "ISFJ-A" },
+        { "label": "ISFJ-T (Defender - Turbulent)", "value": "ISFJ-T" },
+        { "label": "ESTJ-A (Executive - Confident)", "value": "ESTJ-A" },
+        { "label": "ESTJ-T (Executive - Turbulent)", "value": "ESTJ-T" },
+        { "label": "ESFJ-A (Consul - Confident)", "value": "ESFJ-A" },
+        { "label": "ESFJ-T (Consul - Turbulent)", "value": "ESFJ-T" },
+        { "label": "ISTP-A (Virtuoso - Confident)", "value": "ISTP-A" },
+        { "label": "ISTP-T (Virtuoso - Turbulent)", "value": "ISTP-T" },
+        { "label": "ISFP-A (Adventurer - Confident)", "value": "ISFP-A" },
+        { "label": "ISFP-T (Adventurer - Turbulent)", "value": "ISFP-T" },
+        { "label": "ESTP-A (Entrepreneur - Confident)", "value": "ESTP-A" },
+        { "label": "ESTP-T (Entrepreneur - Turbulent)", "value": "ESTP-T" },
+        { "label": "ESFP-A (Entertainer - Confident)", "value": "ESFP-A" },
+        { "label": "ESFP-T (Entertainer - Turbulent)", "value": "ESFP-T" }
+      ],
+      "default": "INTJ-A"
+    },
+    "about_motto_main": {
+      "type": "array",
+      "title": "Motto",
+      "default": [],
+      "min": 2,
+      "max": 2,
+      "x-item-fields": [
+        {
+          "key": "value",
+          "type": "text",
+          "placeholder": "Motto Text"
+        }
+      ]
+    },
+    "about_motto_sub": {
+      "type": "string",
+      "title": "Quote",
+      "default": ""
+    },
+    "about_socialize": {
+      "type": "array",
+      "title": "Contact Information",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "Platform Name"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "Link URL"
+        }
+      ]
+    },
+    "about_creation": {
+      "type": "array",
+      "title": "Creative Platforms",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "Platform Name"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "Link URL"
+        }
+      ]
+    },
+    "about_versions": {
+      "type": "array",
+      "title": "Version Information",
+      "min": 3,
+      "max": 3,
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "Technology Name"
+        },
+        {
+          "key": "version",
+          "type": "text",
+          "placeholder": "Version Number"
+        }
+      ]
+    },
+    "about_unions": {
+      "type": "array",
+      "title": "Webmaster Alliances",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "Alliance Name"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "Link URL"
+        }
+      ]
+    },
+    "about_story": {
+      "type": "string",
+      "title": "Personal Journey",
+      "format": "textarea",
+      "default": ""
+    }
+  }
+}

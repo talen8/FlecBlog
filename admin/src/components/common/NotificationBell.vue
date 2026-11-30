@@ -10,7 +10,7 @@
       <div class="notification-popover">
         <!-- 上：标题和全部已读 -->
         <div class="notification-header">
-          <span class="title">通知消息</span>
+          <span class="title">{{ t('notification.title') }}</span>
           <el-button
             type="primary"
             size="small"
@@ -18,13 +18,15 @@
             @click="handleMarkAllRead"
             v-if="unreadCount > 0"
           >
-            全部已读
+            {{ t('notification.markAllRead') }}
           </el-button>
         </div>
 
         <!-- 中：通知列表 -->
         <div class="notification-list" v-loading="loading" @scroll="handleScroll">
-          <div v-if="notifications.length === 0" class="empty">暂无通知</div>
+          <div v-if="notifications.length === 0" class="empty">
+            {{ t('notification.empty') }}
+          </div>
           <div v-else class="notification-items">
             <div
               v-for="item in notifications"
@@ -67,12 +69,14 @@
                 :loading="loading"
                 @click="loadNotifications()"
               >
-                {{ loading ? '加载中...' : '查看更多' }}
+                {{ loading ? t('notification.loading') : t('notification.more') }}
               </el-button>
             </div>
 
             <!-- 没有更多 -->
-            <div v-else-if="notifications.length > 0" class="no-more">没有更多了</div>
+            <div v-else-if="notifications.length > 0" class="no-more">
+              {{ t('notification.noMore') }}
+            </div>
           </div>
         </div>
       </div>
@@ -95,6 +99,7 @@ import {
 import { getNotifications, markAsRead, markAllAsRead } from '@/api/notification';
 import type { Notification, NotificationType } from '@/types/notification';
 import { formatMomentTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 import { notificationManager } from '@/utils/notification';
 
 const router = useRouter();
@@ -168,10 +173,9 @@ const handleBellClick = () => loadNotifications(true);
 const handleMarkAllRead = async () => {
   try {
     await markAllAsRead();
-    ElMessage.success('已全部标记为已读');
     await loadNotifications(true);
   } catch (_error) {
-    ElMessage.error('操作失败');
+    ElMessage.error(t('common.operationFailed'));
   }
 };
 

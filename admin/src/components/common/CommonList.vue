@@ -67,6 +67,7 @@
 
 <script setup lang="ts">
 import { Refresh, Filter, Plus } from '@element-plus/icons-vue';
+import { t } from '@/utils/i18n';
 
 withDefaults(
   defineProps<{
@@ -90,7 +91,7 @@ withDefaults(
     pageSize: 10,
     showPagination: true,
     showCreate: true,
-    createText: '新增',
+    createText: t('common.create'),
     showFilter: true,
     filterActive: false,
     filterCount: 0,

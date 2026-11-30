@@ -3,7 +3,7 @@
     <el-card shadow="never">
       <!-- 工具栏 -->
       <div class="toolbar">
-        <h2>系统设置</h2>
+        <h2>{{ t('setting.title') }}</h2>
         <div class="actions">
           <el-button
             type="primary"
@@ -11,16 +11,16 @@
             :disabled="!canEditSettings"
             @click="handleSave"
           >
-            保存配置
+            {{ t('setting.saveConfig') }}
           </el-button>
-          <el-button @click="loadAllConfigs">重置</el-button>
+          <el-button @click="loadAllConfigs">{{ t('common.reset') }}</el-button>
         </div>
       </div>
 
       <!-- 标签页 -->
       <el-tabs v-model="activeTab" class="setting-tabs">
         <!-- 基本配置标签页 -->
-        <el-tab-pane label="基本配置" name="basic">
+        <el-tab-pane :label="t('setting.tabBasic')" name="basic">
           <BasicSettingsTab
             ref="basicTabRef"
             v-model:form="basicForm"
@@ -30,7 +30,7 @@
         </el-tab-pane>
 
         <!-- 通知配置标签页 -->
-        <el-tab-pane label="通知配置" name="notification">
+        <el-tab-pane :label="t('setting.tabNotification')" name="notification">
           <NotificationSettingsTab
             v-model:form="notificationForm"
             :is-field-modified="notificationIsFieldModified"
@@ -39,7 +39,7 @@
         </el-tab-pane>
 
         <!-- 上传配置标签页 -->
-        <el-tab-pane label="上传配置" name="upload">
+        <el-tab-pane :label="t('setting.tabUpload')" name="upload">
           <UploadSettingsTab
             v-model:form="uploadForm"
             :is-field-modified="uploadIsFieldModified"
@@ -48,7 +48,7 @@
         </el-tab-pane>
 
         <!-- AI 配置标签页 -->
-        <el-tab-pane label="AI 配置" name="ai">
+        <el-tab-pane :label="t('setting.tabAi')" name="ai">
           <AISettingsTab
             v-model:form="aiForm"
             :is-field-modified="aiIsFieldModified"
@@ -57,7 +57,7 @@
         </el-tab-pane>
 
         <!-- OAuth 配置标签页 -->
-        <el-tab-pane label="OAuth 配置" name="oauth">
+        <el-tab-pane :label="t('setting.tabOauth')" name="oauth">
           <OAuthSettingsTab
             v-model:form="oauthForm"
             :is-field-modified="oauthIsFieldModified"
@@ -66,7 +66,7 @@
         </el-tab-pane>
 
         <!-- 导入导出标签页 -->
-        <el-tab-pane label="导入导出" name="import-export">
+        <el-tab-pane :label="t('setting.tabImportExport')" name="import-export">
           <ImportExportTab :readonly="!canEditSettings" @import-success="handleImportSuccess" />
         </el-tab-pane>
       </el-tabs>
@@ -80,6 +80,7 @@ import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { getSettingGroup, updateSettingGroup } from '@/api/sysconfig';
 import { isSuperAdmin } from '@/utils/auth';
+import { t } from '@/utils/i18n';
 import { setTimezone } from '@/utils/timezone';
 import BasicSettingsTab from './components/BasicSettingsTab.vue';
 import NotificationSettingsTab from './components/NotificationSettingsTab.vue';
@@ -252,7 +253,7 @@ const loadBasicConfigs = async () => {
     Object.assign(basicForm.value, data);
     originalBasicForm.value = { ...data };
   } catch {
-    ElMessage.error('获取基本配置失败');
+    ElMessage.error(t('setting.basicLoadFailed'));
   }
 };
 
@@ -275,7 +276,7 @@ const loadNotificationConfigs = async () => {
     Object.assign(notificationForm.value, data);
     originalNotificationForm.value = { ...data };
   } catch {
-    ElMessage.error('获取通知配置失败');
+    ElMessage.error(t('setting.notificationLoadFailed'));
   }
 };
 
@@ -298,7 +299,7 @@ const loadUploadConfigs = async () => {
     Object.assign(uploadForm.value, data);
     originalUploadForm.value = { ...data };
   } catch {
-    ElMessage.error('获取上传配置失败');
+    ElMessage.error(t('setting.uploadLoadFailed'));
   }
 };
 
@@ -318,7 +319,7 @@ const loadAIConfigs = async () => {
     Object.assign(aiForm.value, data);
     originalAiForm.value = { ...data };
   } catch {
-    ElMessage.error('获取 AI 配置失败');
+    ElMessage.error(t('setting.aiLoadFailed'));
   }
 };
 
@@ -355,7 +356,7 @@ const loadOAuthConfigs = async () => {
     Object.assign(oauthForm.value, data);
     originalOAuthForm.value = { ...data };
   } catch {
-    ElMessage.error('获取 OAuth 配置失败');
+    ElMessage.error(t('setting.oauthLoadFailed'));
   }
 };
 
@@ -404,7 +405,7 @@ const oauthIsFieldModified = computed(() =>
 // 统一保存配置
 const handleSave = async () => {
   if (!canEditSettings.value) {
-    ElMessage.warning('仅超级管理员可修改系统配置');
+    ElMessage.warning(t('setting.superAdminOnly'));
     return;
   }
 
@@ -437,7 +438,7 @@ const handleSave = async () => {
       const failedUploads = results.filter(r => r.status === 'rejected');
       if (failedUploads.length > 0) {
         saving.value = false;
-        ElMessage.error(`${failedUploads.length} 个文件上传失败，请重试`);
+        ElMessage.error(t('setting.uploadFailedCount', { count: failedUploads.length }));
         return;
       }
     }
@@ -557,10 +558,10 @@ const handleSave = async () => {
     originalOAuthForm.value = { ...oauthForm.value };
 
     setTimezone(basicForm.value.site_timezone);
-    ElMessage.success('配置保存成功');
+    ElMessage.success(t('setting.saveSuccess'));
   } catch (e) {
     if (e instanceof Error) ElMessage.error(e.message);
-    else ElMessage.error('保存失败');
+    else ElMessage.error(t('setting.saveFailed'));
   } finally {
     saving.value = false;
   }

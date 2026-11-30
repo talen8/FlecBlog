@@ -10,7 +10,7 @@
     </transition>
 
     <common-list
-      title="文件管理"
+      :title="t('file.pageTitle')"
       :data="fileList"
       :loading="loading"
       :total="total"
@@ -28,32 +28,32 @@
         <template v-if="!showFilter">
           <el-select
             v-model="quickFilters.file_type"
-            placeholder="全部类型"
+            :placeholder="t('file.allTypes')"
             clearable
             class="quick-filter-769"
             style="width: 120px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="图片" value="image" />
-            <el-option label="视频" value="video" />
-            <el-option label="音频" value="audio" />
-            <el-option label="文档" value="application" />
+            <el-option :label="t('file.image')" value="image" />
+            <el-option :label="t('file.video')" value="video" />
+            <el-option :label="t('file.audio')" value="audio" />
+            <el-option :label="t('file.document')" value="application" />
           </el-select>
           <el-select
             v-model="quickFilters.status"
-            placeholder="使用状态"
+            :placeholder="t('file.usageStatus')"
             clearable
             class="quick-filter-769"
             style="width: 100px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="使用中" :value="1" />
-            <el-option label="未使用" :value="0" />
+            <el-option :label="t('file.inUse')" :value="1" />
+            <el-option :label="t('file.unused')" :value="0" />
           </el-select>
         </template>
       </template>
 
-      <el-table-column label="预览" width="80" align="center">
+      <el-table-column :label="t('file.previewColumn')" width="80" align="center">
         <template #default="{ row }">
           <el-image
             v-if="isImage(row)"
@@ -67,7 +67,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="文件名" min-width="180">
+      <el-table-column :label="t('file.fileName')" min-width="180">
         <template #default="{ row }">
           <span style="margin-right: 8px; font-weight: 500">{{ row.file_name }}</span>
           <span style="font-size: 12px; color: #909399">{{ formatFileSize(row.file_size) }}</span>
@@ -76,14 +76,14 @@
 
       <el-table-column
         prop="original_name"
-        label="原始文件名"
+        :label="t('file.originalName')"
         min-width="200"
         show-overflow-tooltip
       />
 
-      <el-table-column prop="file_type" label="类型" width="120" align="center" />
+      <el-table-column prop="file_type" :label="t('file.typeColumn')" width="120" align="center" />
 
-      <el-table-column label="状态" width="100" align="center">
+      <el-table-column :label="t('file.statusColumn')" width="100" align="center">
         <template #default="{ row }">
           <el-tag :type="getStatusTagType(row.status)" size="small" effect="light">
             {{ getStatusText(row.status) }}
@@ -91,18 +91,31 @@
         </template>
       </el-table-column>
 
-      <el-table-column prop="upload_type" label="用途" width="100" align="center" />
+      <el-table-column
+        :label="t('file.usageColumn')"
+        width="130"
+        align="center"
+        show-overflow-tooltip
+      >
+        <template #default="{ row }">
+          {{ getUploadTypeLabel(row.upload_type) }}
+        </template>
+      </el-table-column>
 
-      <el-table-column label="上传时间" width="180" align="center">
+      <el-table-column :label="t('file.uploadTime')" width="180" align="center">
         <template #default="{ row }">
           {{ formatDateTime(row.upload_time) }}
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column :label="t('file.actionColumn')" width="180" align="center" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" size="small" @click="copyUrl(row)">复制链接</el-button>
-          <el-button link type="danger" size="small" @click="handleDelete(row.id)">删除</el-button>
+          <el-button link type="primary" size="small" @click="copyUrl(row)">
+            {{ t('file.copyLink') }}
+          </el-button>
+          <el-button link type="danger" size="small" @click="handleDelete(row.id)">
+            {{ t('file.delete') }}
+          </el-button>
         </template>
       </el-table-column>
     </common-list>
@@ -117,6 +130,7 @@ import FileFilter from './components/FileFilter.vue';
 import { getFileList, deleteFile } from '@/api/file';
 import type { FileInfo, FileListQuery } from '@/types/file';
 import { formatDateTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 
 const query = ref<FileListQuery>({ page: 1, page_size: 20 });
 const fileList = ref<FileInfo[]>([]);
@@ -181,7 +195,7 @@ const loadList = async () => {
     fileList.value = data.list;
     total.value = data.total;
   } catch {
-    ElMessage.error('加载失败');
+    ElMessage.error(t('file.fetchFailed'));
   } finally {
     loading.value = false;
   }
@@ -190,19 +204,18 @@ const loadList = async () => {
 const copyUrl = async (file: FileInfo) => {
   try {
     await navigator.clipboard.writeText(file.file_url);
-    ElMessage.success('已复制');
+    ElMessage.success(t('file.copied'));
   } catch {
-    ElMessage.error('复制失败');
+    ElMessage.error(t('file.copyFailed'));
   }
 };
 
 const handleDelete = async (id: number) => {
   try {
-    await ElMessageBox.confirm('确定要删除这个文件吗？', '提示', {
+    await ElMessageBox.confirm(t('file.deleteConfirm'), t('file.tipTitle'), {
       type: 'warning',
     });
     await deleteFile(id);
-    ElMessage.success('删除成功');
     loadList();
   } catch (error) {
     if (error !== 'cancel' && error instanceof Error) ElMessage.error(error.message);
@@ -222,7 +235,13 @@ const getStatusTagType = (status: number) => {
 };
 
 const getStatusText = (status: number) => {
-  return status === 1 ? '使用中' : '未使用';
+  return status === 1 ? t('file.inUse') : t('file.unused');
+};
+
+const getUploadTypeLabel = (code: string) => {
+  const key = `file.usage.${code}`;
+  const label = t(key);
+  return label === key ? code : label;
 };
 
 onMounted(() => {

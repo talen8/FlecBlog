@@ -1,9 +1,18 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('user.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <!-- 第一行：关键词、是否启用、是否删除、注册时间 -->
     <el-col :span="6">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索邮箱、昵称" clearable>
+      <el-form-item :label="t('user.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('user.keywordPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -12,41 +21,41 @@
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="是否启用">
+      <el-form-item :label="t('user.enabledFilter')">
         <el-select
           v-model="filterForm.is_enabled"
-          placeholder="选择状态"
+          :placeholder="t('user.selectStatus')"
           clearable
           style="width: 100%"
         >
-          <el-option label="启用" :value="true" />
-          <el-option label="禁用" :value="false" />
+          <el-option :label="t('user.enabled')" :value="true" />
+          <el-option :label="t('user.disabled')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="是否删除">
+      <el-form-item :label="t('user.deletedFilter')">
         <el-select
           v-model="filterForm.is_deleted"
-          placeholder="选择状态"
+          :placeholder="t('user.selectStatus')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已删除" :value="true" />
-          <el-option label="未删除" :value="false" />
+          <el-option :label="t('user.deleted')" :value="true" />
+          <el-option :label="t('user.notDeleted')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="10">
-      <el-form-item label="注册时间">
+      <el-form-item :label="t('user.registerTime')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('user.rangeSeparator')"
+          :start-placeholder="t('user.startDate')"
+          :end-placeholder="t('user.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -56,25 +65,30 @@
 
     <!-- 第二行：角色、登录方式、最后登录时间 -->
     <el-col :span="4">
-      <el-form-item label="角色">
-        <el-select v-model="filterForm.role" placeholder="选择角色" clearable style="width: 100%">
-          <el-option label="超级管理员" value="super_admin" />
-          <el-option label="管理员" value="admin" />
-          <el-option label="普通用户" value="user" />
-          <el-option label="访客" value="guest" />
+      <el-form-item :label="t('user.role')">
+        <el-select
+          v-model="filterForm.role"
+          :placeholder="t('user.selectRole')"
+          clearable
+          style="width: 100%"
+        >
+          <el-option :label="t('user.roleSuperAdmin')" value="super_admin" />
+          <el-option :label="t('user.roleAdmin')" value="admin" />
+          <el-option :label="t('user.roleUser')" value="user" />
+          <el-option :label="t('user.roleGuest')" value="guest" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="登录方式">
+      <el-form-item :label="t('user.loginMethod')">
         <el-select
           v-model="filterForm.login_method"
-          placeholder="选择登录方式"
+          :placeholder="t('user.selectLoginMethod')"
           clearable
           style="width: 100%"
         >
-          <el-option label="密码登录" value="password" />
+          <el-option :label="t('user.loginPassword')" value="password" />
           <el-option label="GitHub" value="github" />
           <el-option label="Google" value="google" />
           <el-option label="QQ" value="qq" />
@@ -84,13 +98,13 @@
     </el-col>
 
     <el-col :span="10">
-      <el-form-item label="最后登录时间">
+      <el-form-item :label="t('user.lastLoginTime')">
         <el-date-picker
           v-model="lastLoginDateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('user.rangeSeparator')"
+          :start-placeholder="t('user.startDate')"
+          :end-placeholder="t('user.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleLastLoginDateChange"
@@ -105,6 +119,7 @@ import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { UserListQuery } from '@/types/user';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

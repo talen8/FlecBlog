@@ -11,13 +11,13 @@
     </transition>
 
     <common-list
-      title="文章管理"
+      :title="t('article.pageTitle')"
       :data="articleList"
       :loading="loading"
       :total="total"
       v-model:page="queryParams.page"
       v-model:page-size="queryParams.page_size"
-      create-text="新增文章"
+      :create-text="t('article.createArticle')"
       :filter-active="showFilter"
       :filter-count="activeFilterCount"
       @create="handleCreate"
@@ -32,7 +32,7 @@
         <template v-if="!showFilter">
           <el-select
             v-model="quickFilters.category_id"
-            placeholder="全部分类"
+            :placeholder="t('article.allCategories')"
             clearable
             class="quick-filter-960"
             style="width: 130px"
@@ -47,36 +47,38 @@
           </el-select>
           <el-select
             v-model="quickFilters.is_top"
-            placeholder="置顶状态"
+            :placeholder="t('article.topStatus')"
             clearable
             class="quick-filter-1080"
             style="width: 100px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="已置顶" :value="true" />
-            <el-option label="未置顶" :value="false" />
+            <el-option :label="t('article.pinned')" :value="true" />
+            <el-option :label="t('article.notPinned')" :value="false" />
           </el-select>
           <el-select
             v-model="quickFilters.is_essence"
-            placeholder="精选状态"
+            :placeholder="t('article.featuredStatus')"
             clearable
             class="quick-filter-1200"
             style="width: 100px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="已精选" :value="true" />
-            <el-option label="未精选" :value="false" />
+            <el-option :label="t('article.featured')" :value="true" />
+            <el-option :label="t('article.notFeatured')" :value="false" />
           </el-select>
         </template>
         <el-button class="icon-btn" @click="openCategoryManager">
-          <el-icon><Folder /></el-icon><span class="btn-text">分类管理</span>
+          <el-icon><Folder /></el-icon
+          ><span class="btn-text">{{ t('category.managerTitle') }}</span>
         </el-button>
         <el-button class="icon-btn" @click="openTagManager">
-          <el-icon><CollectionTag /></el-icon><span class="btn-text">标签管理</span>
+          <el-icon><CollectionTag /></el-icon
+          ><span class="btn-text">{{ t('tag.managerTitle') }}</span>
         </el-button>
       </template>
 
-      <el-table-column label="封面" width="120" align="center">
+      <el-table-column :label="t('article.cover')" width="120" align="center">
         <template #default="{ row }">
           <el-image
             :src="row.cover"
@@ -86,29 +88,29 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="标题" min-width="300">
+      <el-table-column :label="t('article.title')" min-width="300">
         <template #default="{ row }">
           <span>{{ row.title }}</span>
-          <el-tag v-if="row.is_top" type="primary" size="small" style="margin-left: 8px"
-            >置顶</el-tag
-          >
-          <el-tag v-if="row.is_essence" type="success" size="small" style="margin-left: 8px"
-            >精选</el-tag
-          >
-          <el-tag v-if="!row.is_publish" type="warning" size="small" style="margin-left: 8px"
-            >草稿</el-tag
-          >
+          <el-tag v-if="row.is_top" type="primary" size="small" style="margin-left: 8px">{{
+            t('article.top')
+          }}</el-tag>
+          <el-tag v-if="row.is_essence" type="success" size="small" style="margin-left: 8px">{{
+            t('article.essence')
+          }}</el-tag>
+          <el-tag v-if="!row.is_publish" type="warning" size="small" style="margin-left: 8px">{{
+            t('article.draft')
+          }}</el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column label="分类" width="120" align="center">
+      <el-table-column :label="t('article.category')" width="120" align="center">
         <template #default="{ row }">
           <span v-if="row.category">{{ row.category.name }}</span>
           <span v-else style="color: #999">-</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="标签" width="200" align="center">
+      <el-table-column :label="t('article.tag')" width="200" align="center">
         <template #default="{ row }">
           <el-tag
             v-for="tag in row.tags"
@@ -123,14 +125,14 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="发布地点" width="120" align="center">
+      <el-table-column :label="t('article.location')" width="120" align="center">
         <template #default="{ row }">
           <span v-if="row.location">{{ row.location }}</span>
           <span v-else style="color: #999">-</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="统计" width="140" align="center">
+      <el-table-column :label="t('article.stats')" width="140" align="center">
         <template #default="{ row }">
           <div
             style="
@@ -157,7 +159,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="发布时间" width="180" align="center">
+      <el-table-column :label="t('article.publishTime')" width="180" align="center">
         <template #default="{ row }">
           <div v-if="row.publish_time" style="font-size: 13px; line-height: 1.8">
             <div style="display: flex; align-items: center; justify-content: center; gap: 4px">
@@ -176,17 +178,21 @@
               <span>{{ formatDateTime(row.update_time) }}</span>
             </div>
           </div>
-          <span v-else style="color: #999">未发布</span>
+          <span v-else style="color: #999">{{ t('article.unpublished') }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column :label="t('article.actions')" width="180" align="center" fixed="right">
         <template #default="{ row }">
-          <el-button type="primary" link size="small" @click="handleEdit(row.id)">编辑</el-button>
-          <el-button type="success" link size="small" @click="openExportDialog(row.id)"
-            >导出</el-button
-          >
-          <el-button type="danger" link size="small" @click="handleDelete(row.id)">删除</el-button>
+          <el-button type="primary" link size="small" @click="handleEdit(row.id)">{{
+            t('article.edit')
+          }}</el-button>
+          <el-button type="success" link size="small" @click="openExportDialog(row.id)">{{
+            t('article.export')
+          }}</el-button>
+          <el-button type="danger" link size="small" @click="handleDelete(row.id)">{{
+            t('article.delete')
+          }}</el-button>
         </template>
       </el-table-column>
     </common-list>
@@ -199,7 +205,7 @@
   <!-- 导出弹窗 -->
   <el-dialog
     v-model="exportDialogVisible"
-    title="导出文章"
+    :title="t('article.exportTitle')"
     width="480px"
     :close-on-click-modal="false"
   >
@@ -359,6 +365,7 @@ import { getCategories } from '@/api/category';
 import CategoryManager from './components/CategoryManager.vue';
 import TagManager from './components/TagManager.vue';
 import { formatDateTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 
 const router = useRouter();
 const loading = ref(false);
@@ -470,7 +477,7 @@ const fetchArticles = async () => {
   } catch {
     if (!errorMessageShown) {
       errorMessageShown = true;
-      ElMessage.error('获取文章列表失败');
+      ElMessage.error(t('article.fetchFailed'));
       // 3秒后重置标记，允许再次提示
       setTimeout(() => {
         errorMessageShown = false;
@@ -486,11 +493,10 @@ const handleEdit = (id: number) => router.push(`/articles/edit/${id}`);
 
 const handleDelete = async (id: number) => {
   try {
-    await ElMessageBox.confirm('确定要删除这篇文章吗？', '提示', {
+    await ElMessageBox.confirm(t('article.deleteConfirm'), t('article.deleteConfirmTitle'), {
       type: 'warning',
     });
     await deleteArticle(id);
-    ElMessage.success('删除成功');
     fetchArticles();
   } catch (error) {
     if (error instanceof Error) ElMessage.error(error.message);
@@ -505,8 +511,8 @@ const exportArticleId = ref<number>(0);
 const exportOptions = reactive([
   {
     key: 'markdown',
-    title: '下载为 Markdown',
-    desc: '下载含图片资源的完整文章',
+    title: t('article.exportMarkdown'),
+    desc: t('article.exportMarkdownDesc'),
     icon: 'ri-markdown-line',
     loading: false,
   },
@@ -539,7 +545,7 @@ const handleDownloadMarkdown = async () => {
   let waitingMessage: ReturnType<typeof ElMessage> | undefined;
   const waitingTimer = setTimeout(() => {
     waitingMessage = ElMessage({
-      message: '网络较慢或文件资源较大，请耐心等待...',
+      message: t('article.exportSlowTip'),
       type: 'info',
       duration: 0,
     });
@@ -553,12 +559,12 @@ const handleDownloadMarkdown = async () => {
     const article = articleList.value.find(a => a.id === exportArticleId.value);
     const filename = article ? `${article.title}.zip` : `article-${exportArticleId.value}.zip`;
     downloadBlob(blob, filename);
-    ElMessage.success('下载完成');
+    ElMessage.success(t('article.downloadSuccess'));
     exportDialogVisible.value = false;
   } catch (error) {
     clearTimeout(waitingTimer);
     waitingMessage?.close();
-    const errorMsg = error instanceof Error ? error.message : '下载失败，请稍后重试';
+    const errorMsg = error instanceof Error ? error.message : t('article.downloadFailed');
     ElMessage.error(errorMsg);
   }
 };

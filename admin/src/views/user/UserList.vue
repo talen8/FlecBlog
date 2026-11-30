@@ -11,7 +11,7 @@
     </transition>
 
     <common-list
-      title="用户管理"
+      :title="t('user.pageTitle')"
       :data="userList"
       :loading="loading"
       :total="total"
@@ -19,7 +19,7 @@
       :filter-count="filterCount"
       v-model:page="queryParams.page"
       v-model:page-size="queryParams.page_size"
-      create-text="新增用户"
+      :create-text="t('user.createUser')"
       @create="handleCreate"
       @refresh="fetchUsers"
       @filter="toggleFilter"
@@ -31,33 +31,33 @@
         <template v-if="!showFilter">
           <el-select
             v-model="quickFilters.role"
-            placeholder="全部角色"
+            :placeholder="t('user.allRoles')"
             clearable
             class="quick-filter-769"
             style="width: 130px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="超级管理员" value="super_admin" />
-            <el-option label="管理员" value="admin" />
-            <el-option label="普通用户" value="user" />
-            <el-option label="访客" value="guest" />
+            <el-option :label="t('user.roleSuperAdmin')" value="super_admin" />
+            <el-option :label="t('user.roleAdmin')" value="admin" />
+            <el-option :label="t('user.roleUser')" value="user" />
+            <el-option :label="t('user.roleGuest')" value="guest" />
           </el-select>
           <el-select
             v-model="quickFilters.is_enabled"
-            placeholder="启用状态"
+            :placeholder="t('user.enabledStatus')"
             clearable
             class="quick-filter-840"
             style="width: 110px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="启用" :value="true" />
-            <el-option label="禁用" :value="false" />
+            <el-option :label="t('user.enabled')" :value="true" />
+            <el-option :label="t('user.disabled')" :value="false" />
           </el-select>
         </template>
       </template>
 
       <!-- 表格列 -->
-      <el-table-column label="头像" width="100" align="center">
+      <el-table-column :label="t('user.avatar')" width="100" align="center">
         <template #default="{ row }">
           <el-avatar v-if="row.avatar" :src="row.avatar" :size="40" />
           <el-avatar v-else :size="40">
@@ -68,45 +68,55 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="昵称" min-width="130" align="center">
+      <el-table-column :label="t('user.nickname')" min-width="130" align="center">
         <template #default="{ row }">
           <div style="display: flex; align-items: center; justify-content: center; gap: 8px">
             <span>{{ row.nickname }}</span>
             <el-tag v-if="row.badge" type="info" effect="plain" size="small">{{
               row.badge
             }}</el-tag>
-            <el-tag v-if="row.deleted_at" type="danger" size="small">已删除</el-tag>
+            <el-tag v-if="row.deleted_at" type="danger" size="small">{{
+              t('user.deleted')
+            }}</el-tag>
           </div>
         </template>
       </el-table-column>
 
-      <el-table-column label="邮箱" min-width="150" align="center">
+      <el-table-column :label="t('user.email')" min-width="150" align="center">
         <template #default="{ row }">
           <div style="display: flex; align-items: center; justify-content: center; gap: 8px">
             <span v-if="row.email">{{ row.email }}</span>
             <span v-else style="color: #999">-</span>
-            <el-tag v-if="!row.is_enabled" type="danger" size="small">禁用</el-tag>
+            <el-tag v-if="!row.is_enabled" type="danger" size="small">{{
+              t('user.disabled')
+            }}</el-tag>
           </div>
         </template>
       </el-table-column>
 
-      <el-table-column label="网站地址" min-width="150" align="center">
+      <el-table-column :label="t('user.website')" min-width="150" align="center">
         <template #default="{ row }">
           <span v-if="row.website">{{ row.website }}</span>
           <span v-else style="color: #999">-</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="角色" width="120" align="center">
+      <el-table-column :label="t('user.role')" width="120" align="center">
         <template #default="{ row }">
-          <el-tag v-if="row.role === 'super_admin'" type="danger" size="small">超级管理员</el-tag>
-          <el-tag v-else-if="row.role === 'admin'" type="warning" size="small">管理员</el-tag>
-          <el-tag v-else-if="row.role === 'user'" type="success" size="small">普通用户</el-tag>
-          <el-tag v-else type="info" size="small">访客</el-tag>
+          <el-tag v-if="row.role === 'super_admin'" type="danger" size="small">{{
+            t('user.roleSuperAdmin')
+          }}</el-tag>
+          <el-tag v-else-if="row.role === 'admin'" type="warning" size="small">{{
+            t('user.roleAdmin')
+          }}</el-tag>
+          <el-tag v-else-if="row.role === 'user'" type="success" size="small">{{
+            t('user.roleUser')
+          }}</el-tag>
+          <el-tag v-else type="info" size="small">{{ t('user.roleGuest') }}</el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column label="登录方式" width="150" align="center">
+      <el-table-column :label="t('user.loginMethod')" width="150" align="center">
         <template #default="{ row }">
           <div class="login-methods">
             <template v-if="row.has_password">
@@ -132,19 +142,21 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="最后登录" width="180" align="center">
+      <el-table-column :label="t('user.lastLogin')" width="180" align="center">
         <template #default="{ row }">
           {{ formatDateTime(row.last_login) }}
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column :label="t('user.actions')" width="180" align="center" fixed="right">
         <template #default="{ row }">
           <template v-if="!row.deleted_at && canOperateUser(row)">
-            <el-button type="primary" link size="small" @click="handleEdit(row)">编辑</el-button>
-            <el-button type="danger" link size="small" @click="handleDelete(row.id)"
-              >删除</el-button
-            >
+            <el-button type="primary" link size="small" @click="handleEdit(row)">{{
+              t('user.edit')
+            }}</el-button>
+            <el-button type="danger" link size="small" @click="handleDelete(row.id)">{{
+              t('user.delete')
+            }}</el-button>
           </template>
         </template>
       </el-table-column>
@@ -169,6 +181,7 @@ import { getUsers, deleteUser } from '@/api/user';
 import UserFormDialog from './components/UserFormDialog.vue';
 import { formatDateTime } from '@/utils/date';
 import { getCurrentUserRole } from '@/utils/auth';
+import { t } from '@/utils/i18n';
 
 const loading = ref(false);
 const userList = ref<UserType[]>([]);
@@ -246,7 +259,7 @@ const fetchUsers = async () => {
     userList.value = result.list;
     total.value = result.total;
   } catch {
-    ElMessage.error('获取用户列表失败');
+    ElMessage.error(t('user.fetchFailed'));
   } finally {
     loading.value = false;
   }
@@ -268,11 +281,10 @@ const handleDelete = async (id: number) => {
   if (target && !canOperateUser(target)) return;
 
   try {
-    await ElMessageBox.confirm('确定要删除这个用户吗？', '提示', {
+    await ElMessageBox.confirm(t('user.deleteConfirm'), t('user.deleteTitle'), {
       type: 'warning',
     });
     await deleteUser(id);
-    ElMessage.success('删除成功');
     fetchUsers();
   } catch (error) {
     if (error !== 'cancel' && error instanceof Error) ElMessage.error(error.message);

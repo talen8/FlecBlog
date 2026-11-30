@@ -1,9 +1,18 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('rssfeed.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <!-- 第一行：关键词、友链、已读状态、发布时间 -->
     <el-col :span="6">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索标题" clearable>
+      <el-form-item :label="t('rssfeed.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('rssfeed.searchTitlePlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -12,10 +21,10 @@
     </el-col>
 
     <el-col :span="6">
-      <el-form-item label="友链">
+      <el-form-item :label="t('rssfeed.friend')">
         <el-select
           v-model="filterForm.friend_id"
-          placeholder="选择友链"
+          :placeholder="t('rssfeed.selectFriend')"
           clearable
           style="width: 100%"
         >
@@ -30,27 +39,27 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="阅读状态">
+      <el-form-item :label="t('rssfeed.readStatus')">
         <el-select
           v-model="filterForm.is_read"
-          placeholder="选择阅读状态"
+          :placeholder="t('rssfeed.selectReadStatus')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已读" :value="true" />
-          <el-option label="未读" :value="false" />
+          <el-option :label="t('rssfeed.read')" :value="true" />
+          <el-option :label="t('rssfeed.unread')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="7">
-      <el-form-item label="发布时间">
+      <el-form-item :label="t('rssfeed.publishedAt')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('rssfeed.dateRangeSeparator')"
+          :start-placeholder="t('rssfeed.startDate')"
+          :end-placeholder="t('rssfeed.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -67,6 +76,7 @@ import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { RssArticleQuery } from '@/types/rssfeed';
 import type { Friend } from '@/types/friend';
 import { getFriends } from '@/api/friend';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

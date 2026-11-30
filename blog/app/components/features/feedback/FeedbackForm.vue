@@ -138,7 +138,7 @@ const handleFileUpload = (event: Event, targetKey: keyof typeof fileArrayMap) =>
   // 验证每个文件
   const validFiles: File[] = [];
   for (const file of files) {
-    const validationError = validate(file, '反馈投诉');
+    const validationError = validate(file, 'feedback');
     if (validationError) {
       toast.warning(validationError);
       continue;
@@ -171,7 +171,7 @@ const validateForm = (): boolean => {
 const uploadFiles = async (files: File[]): Promise<string[]> => {
   if (files.length === 0) return [];
 
-  const uploadPromises = files.map(file => upload(file, '反馈投诉'));
+  const uploadPromises = files.map(file => upload(file, 'feedback'));
   const uploadResults = await Promise.all(uploadPromises);
   return uploadResults.map(result => result.file_url);
 };

@@ -16,6 +16,7 @@ import underline from 'markdown-it-plugin-underline';
 import katex from '@traptitech/markdown-it-katex';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js';
+import { t } from './i18n';
 
 // Meting-API URL（可通过 setMetingApiUrl 更新）
 let metingApiUrl = 'https://meting.flec.top/api';
@@ -238,7 +239,7 @@ function renderTabs(
  * @param lineNum - 源码行号（可选，用于滚动同步）
  */
 function renderFold(content: string, params: string[], sourceAttrs = ''): string {
-  const title = params[0] || '点击展开';
+  const title = params[0] || t('editor.defaults.foldTitle');
   const open = params[1] === 'true' || params[1] === 'open';
   const foldId = `fold-${Math.random().toString(36).slice(2, 9)}`;
   const openClass = open ? 'open' : '';
@@ -260,7 +261,7 @@ function renderLinkCard(params: string[], sourceAttrs = ''): string {
 
   // 判断是否为外部链接
   const isExternal = link.startsWith('http://') || link.startsWith('https://');
-  const linkType = isExternal ? '引用站外链接' : '站内链接';
+  const linkType = isExternal ? t('editor.linkCard.external') : t('editor.linkCard.internal');
   const linkTypeClass = isExternal ? 'external' : 'internal';
 
   return `<div class="custom-link-card ${linkTypeClass}"${sourceAttrs}>
@@ -380,10 +381,11 @@ function renderFile(params: string[], sourceAttrs = ''): string {
 
   const name = params.slice(1).join(' ') || resolveFileName(url);
   const ext = resolveFileExt(url);
-  const meta = ext ? `${ext.toUpperCase()} · 点击下载` : '点击下载';
+  const downloadText = t('editor.attachment.clickToDownload');
+  const meta = ext ? `${ext.toUpperCase()} · ${downloadText}` : downloadText;
 
   return `<div class="custom-file-card"${sourceAttrs}>
-    <div class="custom-file-type">文章附件</div>
+    <div class="custom-file-type">${t('editor.attachment.typeLabel')}</div>
     <a href="${md.utils.escapeHtml(url)}" class="custom-file-main" download="${md.utils.escapeHtml(name)}" target="_blank" rel="noopener noreferrer">
       <div class="custom-file-icon">
         <i class="${resolveFileIcon(ext)}"></i>
@@ -415,7 +417,7 @@ function renderAudio(params: string[], sourceAttrs = ''): string {
   const audioId = `audio-${Math.random().toString(36).slice(2, 9)}`;
 
   return `<div class="custom-audio" data-audio-id="${audioId}"${sourceAttrs}>
-  <div class="custom-audio-type">播放音频</div>
+  <div class="custom-audio-type">${t('editor.music.playAudio')}</div>
   <div class="custom-audio-main">
     <div class="custom-audio-icon">
       <i class="ri-music-line"></i>
@@ -455,7 +457,7 @@ function renderMusic(params: string[], sourceAttrs = ''): string {
   const embedUrl = `${metingApiUrl}?server=${server}&type=song&id=${musicId}`;
 
   return `<div class="custom-audio" data-audio-id="${audioId}" data-music-id="${musicId}"${sourceAttrs}>
-  <div class="custom-audio-type">播放在线音乐</div>
+  <div class="custom-audio-type">${t('editor.music.playOnline')}</div>
   <div class="custom-audio-main">
     <div class="custom-audio-icon">
       <i class="ri-music-line"></i>
@@ -464,7 +466,7 @@ function renderMusic(params: string[], sourceAttrs = ''): string {
       </button>
     </div>
     <div class="custom-audio-content">
-      <div class="custom-audio-info" data-music-info="${audioId}">加载中...</div>
+      <div class="custom-audio-info" data-music-info="${audioId}">${t('editor.music.loading')}</div>
       <div class="custom-audio-controls">
         <div class="custom-audio-progress" onclick="seekMusic('${audioId}', event)">
           <div class="custom-audio-progress-bar"></div>
@@ -501,7 +503,7 @@ function renderPhotoWall(rows: string[][], sourceAttrs = ''): string {
             imgSrc = imgMatch[2] || img;
           }
 
-          return `<div class="custom-photo-wall-item"><img src="${imgSrc}" alt="${imgAlt || '图片'}" loading="lazy" /></div>`;
+          return `<div class="custom-photo-wall-item"><img src="${imgSrc}" alt="${imgAlt || t('editor.imageAlt')}" loading="lazy" /></div>`;
         })
         .join('');
 
@@ -596,7 +598,7 @@ function renderFence(
   // 将原始代码内容存储在 data 属性中，用于复制功能
   const escapedCode = escapeHtml(code.replace(/\n$/, ''));
 
-  return `<div class="code-block-container" data-code-content="${escapedCode}"${sourceAttrs}><div class="code-toolbar"><button class="code-fold-btn" onclick="this.closest('.code-block-container').classList.toggle('collapsed')" title="折叠/展开"><i class="ri-arrow-down-s-line"></i></button><span class="code-lang">${displayLang}</span><button class="code-copy-btn" onclick="copyCodeBlock(this)" title="复制代码"><i class="ri-file-copy-fill"></i></button></div><pre><code>${numberedLines}</code></pre></div>`;
+  return `<div class="code-block-container" data-code-content="${escapedCode}"${sourceAttrs}><div class="code-toolbar"><button class="code-fold-btn" onclick="this.closest('.code-block-container').classList.toggle('collapsed')" title="${t('editor.codeBlock.fold')}"><i class="ri-arrow-down-s-line"></i></button><span class="code-lang">${displayLang}</span><button class="code-copy-btn" onclick="copyCodeBlock(this)" title="${t('editor.codeBlock.copy')}"><i class="ri-file-copy-fill"></i></button></div><pre><code>${numberedLines}</code></pre></div>`;
 }
 
 // 创建 markdown-it 实例
@@ -1518,7 +1520,7 @@ export function toggleMusicPlay(audioId: string, _server: string, _musicId: stri
         if (data && data.length > 0) {
           const info = data[0];
           if (musicInfoEl) {
-            musicInfoEl.textContent = `${info.name || '未知歌曲'} - ${info.artist || info.author || '未知艺术家'}`;
+            musicInfoEl.textContent = `${info.name || t('editor.music.unknownTitle')} - ${info.artist || info.author || t('editor.music.unknownArtist')}`;
           }
 
           audio = container.querySelector('audio') as HTMLAudioElement;
@@ -1554,7 +1556,7 @@ export function toggleMusicPlay(audioId: string, _server: string, _musicId: stri
       .catch(err => {
         console.error('Failed to load music:', err);
         if (musicInfoEl) {
-          musicInfoEl.textContent = '加载失败';
+          musicInfoEl.textContent = t('editor.music.loadFailed');
         }
       });
     return;
@@ -1728,7 +1730,7 @@ function initMusicCard(container: Element): void {
       if (data && data.length > 0) {
         const info = data[0];
         if (musicInfoEl) {
-          musicInfoEl.textContent = `${info.name || '未知歌曲'} - ${info.artist || info.author || '未知艺术家'}`;
+          musicInfoEl.textContent = `${info.name || t('editor.music.unknownTitle')} - ${info.artist || info.author || t('editor.music.unknownArtist')}`;
         }
         // 创建 audio 元素但不播放
         const existingAudio = container.querySelector('audio');
@@ -1744,7 +1746,7 @@ function initMusicCard(container: Element): void {
     })
     .catch(() => {
       if (musicInfoEl) {
-        musicInfoEl.textContent = '加载失败';
+        musicInfoEl.textContent = t('editor.music.loadFailed');
       }
     });
 }

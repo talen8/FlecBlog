@@ -1,9 +1,18 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('article.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <!-- 第一行：关键字、分类、标签、发布状态、过时状态 -->
     <el-col :span="5">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索标题或内容" clearable>
+      <el-form-item :label="t('article.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('article.keywordPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -12,10 +21,10 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="分类">
+      <el-form-item :label="t('article.category')">
         <el-select
           v-model="filterForm.category_id"
-          placeholder="选择分类"
+          :placeholder="t('article.categoryPlaceholder')"
           clearable
           style="width: 100%"
         >
@@ -30,10 +39,10 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="标签">
+      <el-form-item :label="t('article.tag')">
         <el-select
           v-model="filterForm.tag_ids"
-          placeholder="选择标签"
+          :placeholder="t('article.tagPlaceholder')"
           multiple
           collapse-tags
           collapse-tags-tooltip
@@ -46,65 +55,69 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="发布状态">
+      <el-form-item :label="t('article.publishStatus')">
         <el-select
           v-model="filterForm.is_publish"
-          placeholder="选择发布状态"
+          :placeholder="t('article.publishStatusPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已发布" :value="true" />
-          <el-option label="草稿" :value="false" />
+          <el-option :label="t('article.published')" :value="true" />
+          <el-option :label="t('article.draft')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="过时状态">
+      <el-form-item :label="t('article.outdatedStatus')">
         <el-select
           v-model="filterForm.is_outdated"
-          placeholder="选择过时状态"
+          :placeholder="t('article.outdatedStatusPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已过时" :value="true" />
-          <el-option label="未过时" :value="false" />
+          <el-option :label="t('article.outdated')" :value="true" />
+          <el-option :label="t('article.notOutdated')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <!-- 第二行：置顶状态、精选状态、发布地点、发布时间 -->
     <el-col :span="5">
-      <el-form-item label="置顶状态">
+      <el-form-item :label="t('article.topStatus')">
         <el-select
           v-model="filterForm.is_top"
-          placeholder="选择置顶状态"
+          :placeholder="t('article.topStatusPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已置顶" :value="true" />
-          <el-option label="未置顶" :value="false" />
+          <el-option :label="t('article.pinned')" :value="true" />
+          <el-option :label="t('article.notPinned')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="精选状态">
+      <el-form-item :label="t('article.featuredStatus')">
         <el-select
           v-model="filterForm.is_essence"
-          placeholder="选择精选状态"
+          :placeholder="t('article.featuredStatusPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已精选" :value="true" />
-          <el-option label="未精选" :value="false" />
+          <el-option :label="t('article.featured')" :value="true" />
+          <el-option :label="t('article.notFeatured')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="发布地点">
-        <el-input v-model="filterForm.location" placeholder="搜索发布地点" clearable>
+      <el-form-item :label="t('article.location')">
+        <el-input
+          v-model="filterForm.location"
+          :placeholder="t('article.locationPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Location /></el-icon>
           </template>
@@ -113,13 +126,13 @@
     </el-col>
 
     <el-col :span="9">
-      <el-form-item label="发布时间">
+      <el-form-item :label="t('article.publishTime')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('article.dateRangeSeparator')"
+          :start-placeholder="t('article.startDate')"
+          :end-placeholder="t('article.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -138,6 +151,7 @@ import type { Tag } from '@/types/tag';
 import type { ArticleListQuery } from '@/types/article';
 import { getCategories } from '@/api/category';
 import { getTags } from '@/api/tag';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

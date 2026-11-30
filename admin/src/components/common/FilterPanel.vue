@@ -10,11 +10,11 @@
         <div class="filter-actions">
           <el-button link type="primary" @click="handleReset">
             <el-icon><Refresh /></el-icon>
-            重置
+            {{ t('common.reset') }}
           </el-button>
           <el-button link @click="handleClose">
             <el-icon><Close /></el-icon>
-            收起
+            {{ t('common.collapse') }}
           </el-button>
         </div>
       </div>
@@ -50,8 +50,10 @@
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button size="small" @click="handleReset">重置</el-button>
-          <el-button type="primary" size="small" @click="handleClose">关闭</el-button>
+          <el-button size="small" @click="handleReset">{{ t('common.reset') }}</el-button>
+          <el-button type="primary" size="small" @click="handleClose">
+            {{ t('common.close') }}
+          </el-button>
         </div>
       </template>
     </el-dialog>
@@ -61,6 +63,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { Filter, Refresh, Close } from '@element-plus/icons-vue';
+import { t } from '@/utils/i18n';
 
 /**
  * 组件属性定义
@@ -73,7 +76,7 @@ const props = withDefaults(
     modelValue: Record<string, unknown>;
   }>(),
   {
-    title: '筛选条件',
+    title: t('filter.title'),
   }
 );
 

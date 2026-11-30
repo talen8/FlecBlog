@@ -112,7 +112,7 @@ const handleAvatarUpload = async () => {
     try {
       uploading.value = true;
       editErrors.value = {};
-      const result = await upload(file, '用户头像');
+      const result = await upload(file, 'user_avatar');
       editForm.value.avatar = result.file_url;
     } catch (error: unknown) {
       editErrors.value.avatar = (error as Error).message;
@@ -227,11 +227,11 @@ const handlePasswordSubmit = async () => {
       router.push('/');
     }, 1500);
   } catch (error: unknown) {
-    const errorMsg = (error as Error).message;
-    if (errorMsg.includes('原密码')) {
+    const errorKey = (error as { data?: { message_key?: string } }).data?.message_key;
+    if (errorKey === 'error.oldPasswordIncorrect') {
       passwordErrors.value.old_password = $t('profile.wrongOldPassword');
     } else {
-      toast.error(errorMsg);
+      toast.error((error as Error).message);
     }
   } finally {
     passwordLoading.value = false;
@@ -389,11 +389,11 @@ const handleDeactivateSubmit = async () => {
       router.push('/');
     }, 1500);
   } catch (error: unknown) {
-    const errorMsg = (error as Error).message;
-    if (errorMsg.includes('密码') || errorMsg.includes('password')) {
+    const errorKey = (error as { data?: { message_key?: string } }).data?.message_key;
+    if (errorKey === 'error.passwordIncorrect') {
       deactivateErrors.value.password = $t('profile.wrongPassword');
     } else {
-      toast.error(errorMsg);
+      toast.error((error as Error).message);
     }
   } finally {
     deactivateLoading.value = false;

@@ -7,45 +7,67 @@
     :close-on-click-modal="false"
   >
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
-      <el-form-item label="邮箱" prop="email">
-        <el-input v-model="formData.email" placeholder="请输入用户邮箱" clearable />
+      <el-form-item :label="t('userForm.email')" prop="email">
+        <el-input
+          v-model="formData.email"
+          :placeholder="t('userForm.emailPlaceholder')"
+          clearable
+        />
       </el-form-item>
 
-      <el-form-item label="昵称" prop="nickname">
-        <el-input v-model="formData.nickname" placeholder="请输入用户昵称" clearable />
+      <el-form-item :label="t('userForm.nickname')" prop="nickname">
+        <el-input
+          v-model="formData.nickname"
+          :placeholder="t('userForm.nicknamePlaceholder')"
+          clearable
+        />
       </el-form-item>
 
-      <el-form-item label="网站" prop="website">
-        <el-input v-model="formData.website" placeholder="请输入用户网站（可选）" clearable />
+      <el-form-item :label="t('userForm.website')" prop="website">
+        <el-input
+          v-model="formData.website"
+          :placeholder="t('userForm.websitePlaceholder')"
+          clearable
+        />
       </el-form-item>
 
-      <el-form-item label="徽章" prop="badge">
-        <el-input v-model="formData.badge" placeholder="请输入用户徽章（可选）" clearable />
+      <el-form-item :label="t('userForm.badge')" prop="badge">
+        <el-input
+          v-model="formData.badge"
+          :placeholder="t('userForm.badgePlaceholder')"
+          clearable
+        />
       </el-form-item>
 
-      <el-form-item label="密码" prop="password">
+      <el-form-item :label="t('userForm.password')" prop="password">
         <el-input
           v-model="formData.password"
           type="password"
-          :placeholder="isEdit ? '留空则不修改密码' : '请输入密码'"
+          :placeholder="
+            isEdit ? t('userForm.passwordEditPlaceholder') : t('userForm.passwordPlaceholder')
+          "
           show-password
           clearable
           autocomplete="new-password"
         />
       </el-form-item>
 
-      <el-form-item label="头像" prop="avatar">
+      <el-form-item :label="t('userForm.avatar')" prop="avatar">
         <ImageUploader
           ref="avatarUploaderRef"
           v-model="formData.avatar"
-          upload-type="用户头像"
+          upload-type="user_avatar"
           width="120px"
           height="120px"
         />
       </el-form-item>
 
-      <el-form-item label="角色" prop="role">
-        <el-select v-model="formData.role" placeholder="请选择角色" style="width: 100%">
+      <el-form-item :label="t('userForm.role')" prop="role">
+        <el-select
+          v-model="formData.role"
+          :placeholder="t('userForm.rolePlaceholder')"
+          style="width: 100%"
+        >
           <el-option
             v-for="option in roleOptions"
             :key="option.value"
@@ -55,15 +77,21 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item v-if="isEdit" label="状态" prop="is_enabled">
-        <el-switch v-model="formData.is_enabled" active-text="启用" inactive-text="禁用" />
+      <el-form-item v-if="isEdit" :label="t('userForm.status')" prop="is_enabled">
+        <el-switch
+          v-model="formData.is_enabled"
+          :active-text="t('userForm.enabled')"
+          :inactive-text="t('userForm.disabled')"
+        />
       </el-form-item>
     </el-form>
 
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="handleCancel">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitLoading"> 确定 </el-button>
+        <el-button @click="handleCancel">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="handleSubmit" :loading="submitLoading">
+          {{ t('common.confirm') }}
+        </el-button>
       </span>
     </template>
   </el-dialog>
@@ -76,6 +104,7 @@ import type { User, CreateUserRequest, UpdateUserRequest } from '@/types/user';
 import { createUser, updateUser } from '@/api/user';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import { isSuperAdmin } from '@/utils/auth';
+import { t } from '@/utils/i18n';
 
 type UserRoleOption = CreateUserRequest['role'];
 
@@ -103,18 +132,20 @@ const visible = computed({
 });
 
 const isEdit = computed(() => !!props.editUser);
-const dialogTitle = computed(() => (isEdit.value ? '编辑用户' : '新增用户'));
+const dialogTitle = computed(() =>
+  isEdit.value ? t('userForm.editTitle') : t('userForm.createTitle')
+);
 const canAssignAdminRole = computed(() => isSuperAdmin());
 const roleOptions = computed<{ label: string; value: UserRoleOption }[]>(() => {
   const options: { label: string; value: UserRoleOption }[] = [
-    { label: '普通用户', value: 'user' },
-    { label: '访客', value: 'guest' },
+    { label: t('userForm.roleUser'), value: 'user' },
+    { label: t('userForm.roleGuest'), value: 'guest' },
   ];
 
   if (canAssignAdminRole.value) {
     return [
-      { label: '超级管理员', value: 'super_admin' },
-      { label: '管理员', value: 'admin' },
+      { label: t('userForm.roleSuperAdmin'), value: 'super_admin' },
+      { label: t('userForm.roleAdmin'), value: 'admin' },
       ...options,
     ];
   }
@@ -145,26 +176,26 @@ const formRules = computed<FormRules>(() => ({
   password: [
     {
       required: !isEdit.value,
-      message: '请输入密码',
+      message: t('userForm.passwordRequired'),
       trigger: 'blur',
     },
     {
       min: 6,
       max: 32,
-      message: '密码长度为6-32个字符',
+      message: t('userForm.passwordLength'),
       trigger: 'blur',
     },
   ],
   email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' },
+    { required: true, message: t('userForm.emailRequired'), trigger: 'blur' },
+    { type: 'email', message: t('userForm.emailFormat'), trigger: 'blur' },
   ],
-  website: [{ type: 'url', message: '请输入正确的网址格式', trigger: 'blur' }],
+  website: [{ type: 'url', message: t('userForm.websiteFormat'), trigger: 'blur' }],
   nickname: [
-    { required: true, message: '请输入昵称', trigger: 'blur' },
-    { min: 2, max: 32, message: '昵称长度为2-32个字符', trigger: 'blur' },
+    { required: true, message: t('userForm.nicknameRequired'), trigger: 'blur' },
+    { min: 2, max: 32, message: t('userForm.nicknameLength'), trigger: 'blur' },
   ],
-  role: [{ required: true, message: '请选择角色', trigger: 'change' }],
+  role: [{ required: true, message: t('userForm.roleRequired'), trigger: 'change' }],
 }));
 
 // 重置表单数据
@@ -236,7 +267,7 @@ const handleSubmit = async () => {
         }
       } catch (error: unknown) {
         submitLoading.value = false;
-        ElMessage.error((error as Error)?.message || '头像上传失败');
+        ElMessage.error((error as Error)?.message || t('userForm.avatarUploadFailed'));
         return;
       }
     }
@@ -259,7 +290,6 @@ const handleSubmit = async () => {
       }
 
       await updateUser(props.editUser.id, updateData);
-      ElMessage.success('更新用户成功');
     } else {
       // 新增用户
       const createData: CreateUserRequest = {
@@ -272,7 +302,6 @@ const handleSubmit = async () => {
         role: formData.value.role,
       };
       await createUser(createData);
-      ElMessage.success('创建用户成功');
     }
 
     visible.value = false;

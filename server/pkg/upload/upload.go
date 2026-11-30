@@ -9,6 +9,7 @@ import (
 	"io"
 	"mime/multipart"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -25,8 +26,35 @@ import (
 // 类型定义和常量
 // ============================================
 
-// Type 上传类型
+// Type 上传用途
 type Type string
+
+// uploadTypes 受支持的上传用途 code
+var uploadTypes = []Type{
+	"generic",
+	"article_cover",
+	"article_image",
+	"article_video",
+	"article_audio",
+	"article_attachment",
+	"moment_image",
+	"moment_video",
+	"moment_audio",
+	"comment_image",
+	"feedback",
+	"friend_link_a",
+	"friend_link_s",
+	"user_avatar",
+	"blog_icon",
+	"owner_avatar",
+	"theme_image",
+	"menu_icon",
+}
+
+// IsValid 判断上传用途是否为受支持的 code
+func (t Type) IsValid() bool {
+	return slices.Contains(uploadTypes, t)
+}
 
 // AllowedFileTypes 支持的文件类型
 var AllowedFileTypes = []string{

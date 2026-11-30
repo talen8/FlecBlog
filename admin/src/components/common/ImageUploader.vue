@@ -16,7 +16,12 @@
         </div>
       </el-upload>
 
-      <div v-if="imageUrl && !disabled" class="delete-btn" @click.stop="handleDelete" title="删除">
+      <div
+        v-if="imageUrl && !disabled"
+        class="delete-btn"
+        @click.stop="handleDelete"
+        :title="t('imageUploader.delete')"
+      >
         <el-icon>
           <Delete />
         </el-icon>
@@ -30,17 +35,18 @@ import { ref, computed } from 'vue';
 import { ElMessage, type UploadRequestOptions } from 'element-plus';
 import { Plus, Delete } from '@element-plus/icons-vue';
 import { uploadFile } from '@/api/file';
+import { t } from '@/utils/i18n';
 
 export interface ImageUploaderProps {
   modelValue?: string; // 图片 URL
-  uploadType?: string; // 上传用途（如：用户头像、文章封面）
+  uploadType?: string; // 上传用途 code
   width?: string; // 宽度
   height?: string; // 高度
   disabled?: boolean;
 }
 
 const props = withDefaults(defineProps<ImageUploaderProps>(), {
-  uploadType: '图片',
+  uploadType: 'generic',
   width: '120px',
   height: '120px',
   disabled: false,
@@ -70,7 +76,7 @@ const handleUpload = async (options: UploadRequestOptions): Promise<void> => {
 
   // 验证文件类型
   if (!file.type.startsWith('image/')) {
-    ElMessage.error('请选择图片文件');
+    ElMessage.error(t('imageUploader.selectImageFile'));
     return Promise.reject();
   }
 
@@ -106,7 +112,7 @@ const handleDelete = () => {
 const uploadPendingFile = async (): Promise<string | null> => {
   if (props.disabled || !pendingFile.value) return null;
 
-  const loading = ElMessage.info({ message: '正在上传...', duration: 0 });
+  const loading = ElMessage.info({ message: t('imageUploader.uploading'), duration: 0 });
   try {
     const result = await uploadFile(pendingFile.value, props.uploadType);
 
@@ -123,7 +129,7 @@ const uploadPendingFile = async (): Promise<string | null> => {
     return result.file_url;
   } catch (error: unknown) {
     loading.close();
-    ElMessage.error((error as Error)?.message || '上传失败');
+    ElMessage.error((error as Error)?.message || t('imageUploader.uploadFailed'));
     throw error;
   }
 };

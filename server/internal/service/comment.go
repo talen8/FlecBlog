@@ -227,6 +227,9 @@ func (s *CommentService) DeleteForWeb(ctx context.Context, id uint, userID uint)
 		return err
 	}
 
+	// 释放被删除评论中的图片
+	s.markImagesAsUnused(comment.Content)
+
 	return nil
 }
 
@@ -296,8 +299,18 @@ func (s *CommentService) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
+	// 删除会级联移除子评论，先取出将被删除的内容用于释放图片
+	contents, err := s.repo.GetContentsByDeleteScope(ctx, id)
+	if err != nil {
+		return err
+	}
+
 	if err := s.repo.Delete(ctx, id); err != nil {
 		return err
+	}
+
+	for _, content := range contents {
+		s.markImagesAsUnused(content)
 	}
 
 	return nil
@@ -613,6 +626,17 @@ func (s *CommentService) markImagesAsUsed(content string) {
 
 	for _, imageURL := range extractCommentImageURLs(content) {
 		_ = s.fileService.MarkAsUsed(imageURL)
+	}
+}
+
+// markImagesAsUnused 标记评论内容中的图片为未使用
+func (s *CommentService) markImagesAsUnused(content string) {
+	if s.fileService == nil || content == "" {
+		return
+	}
+
+	for _, imageURL := range extractCommentImageURLs(content) {
+		_ = s.fileService.MarkAsUnused(imageURL)
 	}
 }
 

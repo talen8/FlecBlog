@@ -42,6 +42,11 @@ function lookup(dict: Dictionary, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined;
 }
 
+/** 判断当前语言词典中是否存在该词条 */
+export function hasMessage(key: string): boolean {
+  return lookup(dictionaries[currentMeta.code], key) !== undefined;
+}
+
 /** 按站点语言翻译词条，支持 {param} 插值 */
 export function $t(key: string, params?: Record<string, string | number>): string {
   const { code } = currentMeta;

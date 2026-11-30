@@ -796,6 +796,7 @@
     "invalidPageKey": "Invalid page identifier",
     "invalidParams": "Invalid request parameters",
     "invalidUnsubscribeToken": "Invalid unsubscribe link",
+    "invalidUploadType": "Invalid upload type",
     "invalidUrl": "Invalid URL",
     "invalidUserId": "Invalid user ID",
     "lastLoginMethod": "At least one login method must be kept",

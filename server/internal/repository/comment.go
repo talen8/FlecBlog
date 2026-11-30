@@ -217,6 +217,16 @@ func (r *CommentRepository) Delete(ctx context.Context, id uint) error {
 	return r.db.WithContext(ctx).Unscoped().Delete(&model.Comment{}, id).Error
 }
 
+// GetContentsByDeleteScope 获取将随该评论一并删除的内容（自身及子评论）
+func (r *CommentRepository) GetContentsByDeleteScope(ctx context.Context, id uint) ([]string, error) {
+	var contents []string
+	err := r.db.WithContext(ctx).Unscoped().
+		Model(&model.Comment{}).
+		Where("id = ? OR root_id = ? OR parent_id = ?", id, id, id).
+		Pluck("content", &contents).Error
+	return contents, err
+}
+
 // CountByTargetKeys 批量获取多个目标的评论数
 func (r *CommentRepository) CountByTargetKeys(ctx context.Context, targetType string, targetKeys []string) (map[string]int64, error) {
 	if len(targetKeys) == 0 {

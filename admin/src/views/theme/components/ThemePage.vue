@@ -1,20 +1,20 @@
 <template>
   <div class="theme-page-panel">
     <el-table :data="rows" border class="page-table">
-      <el-table-column label="路径" min-width="200">
+      <el-table-column :label="t('theme.page.path')" min-width="200">
         <template #default="{ row }">
           <span>{{ (row as PageRow).path }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="页面标题" min-width="200">
+      <el-table-column :label="t('theme.page.title')" min-width="200">
         <template #default="{ row }">
           <span v-if="(row as PageRow).item?.title">{{ (row as PageRow).item?.title }}</span>
           <span v-else class="empty-value"></span>
         </template>
       </el-table-column>
 
-      <el-table-column label="页面描述" min-width="280">
+      <el-table-column :label="t('theme.page.description')" min-width="280">
         <template #default="{ row }">
           <span v-if="(row as PageRow).item?.description" class="desc-text">
             {{ (row as PageRow).item?.description }}
@@ -23,7 +23,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="180" align="center">
+      <el-table-column :label="t('theme.operation')" width="180" align="center">
         <template #default="{ row }">
           <el-button
             type="primary"
@@ -32,7 +32,7 @@
             :disabled="disabled"
             @click="handleEdit(row as PageRow)"
           >
-            编辑
+            {{ t('theme.edit') }}
           </el-button>
           <el-button
             type="danger"
@@ -41,19 +41,19 @@
             :disabled="disabled || !(row as PageRow).customized"
             @click="handleReset(row as PageRow)"
           >
-            恢复默认
+            {{ t('theme.page.resetDefault') }}
           </el-button>
         </template>
       </el-table-column>
 
       <template #empty>
-        <el-empty description="暂无可管理的页面" />
+        <el-empty :description="t('theme.page.empty')" />
       </template>
     </el-table>
 
     <el-dialog
       v-model="dialogVisible"
-      title="编辑页面文案"
+      :title="t('theme.page.dialogTitle')"
       width="90%"
       style="max-width: 600px"
       :close-on-click-modal="false"
@@ -61,27 +61,27 @@
       <el-form ref="formRef" :model="formData" :rules="rules" label-width="90px">
         <div class="form-info">
           <div class="info-item">
-            <span class="info-label">页面路径</span>
+            <span class="info-label">{{ t('theme.page.pathLabel') }}</span>
             <span class="info-value">{{ editingPath }}</span>
           </div>
         </div>
 
-        <el-form-item label="页面标题" prop="title">
+        <el-form-item :label="t('theme.page.title')" prop="title">
           <el-input
             v-model="formData.title"
-            placeholder="留空则使用默认标题"
+            :placeholder="t('theme.page.titlePlaceholder')"
             maxlength="100"
             show-word-limit
             clearable
           />
         </el-form-item>
 
-        <el-form-item label="页面描述" prop="description">
+        <el-form-item :label="t('theme.page.description')" prop="description">
           <el-input
             v-model="formData.description"
             type="textarea"
             :rows="3"
-            placeholder="留空则使用默认描述，用于页面 SEO 描述"
+            :placeholder="t('theme.page.descriptionPlaceholder')"
             maxlength="500"
             show-word-limit
           />
@@ -89,8 +89,10 @@
       </el-form>
 
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确定</el-button>
+        <el-button @click="dialogVisible = false">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">{{
+          t('common.confirm')
+        }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -102,6 +104,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import type { ThemePageItem, ThemeSchema } from '@/types/theme';
 import { updateThemePages } from '@/api/theme';
+import { t } from '@/utils/i18n';
 
 interface PageRow {
   path: string;
@@ -135,8 +138,10 @@ const editingPath = ref('');
 const formData = ref({ title: '', description: '' });
 
 const rules: FormRules = {
-  title: [{ max: 100, message: '标题不能超过 100 个字符', trigger: 'blur' }],
-  description: [{ max: 500, message: '描述不能超过 500 个字符', trigger: 'blur' }],
+  title: [{ max: 100, message: t('theme.page.titleTooLong', { max: 100 }), trigger: 'blur' }],
+  description: [
+    { max: 500, message: t('theme.page.descriptionTooLong', { max: 500 }), trigger: 'blur' },
+  ],
 };
 
 const rows = computed<PageRow[]>(() =>
@@ -172,14 +177,17 @@ const handleEdit = (row: PageRow) => {
 
 const handleReset = async (row: PageRow) => {
   try {
-    await ElMessageBox.confirm(`确定将「${row.path}」恢复为默认文案吗？`, '提示', {
-      type: 'warning',
-    });
+    await ElMessageBox.confirm(
+      t('theme.page.resetConfirm', { path: row.path }),
+      t('theme.prompt'),
+      {
+        type: 'warning',
+      }
+    );
     await savePages(row.path, null);
-    ElMessage.success('已恢复默认');
   } catch (error) {
     if (error instanceof Error) {
-      ElMessage.error(error.message || '操作失败');
+      ElMessage.error(error.message || t('common.operationFailed'));
     }
   }
 };
@@ -195,16 +203,14 @@ const handleSubmit = async () => {
     const description = formData.value.description.trim();
     if (!title && !description) {
       await savePages(editingPath.value, null);
-      ElMessage.success('已恢复默认');
     } else {
       await savePages(editingPath.value, { title, description });
-      ElMessage.success('保存成功');
     }
 
     dialogVisible.value = false;
   } catch (error) {
     if (error instanceof Error) {
-      ElMessage.error(error.message || '操作失败');
+      ElMessage.error(error.message || t('common.operationFailed'));
     }
   } finally {
     submitLoading.value = false;

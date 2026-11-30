@@ -1,30 +1,34 @@
 <template>
   <el-form :model="form" label-width="120px" class="setting-form" autocomplete="off">
-    <el-divider content-position="left">基础配置</el-divider>
+    <el-divider content-position="left">{{ t('setting.ai.divBasic') }}</el-divider>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('base_url') }">API 端点</span>
+        <span :class="{ 'field-modified': isFieldModified('base_url') }">{{
+          t('setting.ai.apiEndpoint')
+        }}</span>
       </template>
       <el-input
         v-model="form.base_url"
         name="ai-endpoint"
         autocomplete="off"
-        placeholder="例如 https://api.deepseek.com"
+        :placeholder="t('setting.ai.apiEndpointPlaceholder')"
         :disabled="loading"
       />
     </el-form-item>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('api_key') }">API 密钥</span>
+        <span :class="{ 'field-modified': isFieldModified('api_key') }">{{
+          t('setting.ai.apiKey')
+        }}</span>
       </template>
       <el-input
         v-model="form.api_key"
         name="ai-secret"
         type="password"
         show-password
-        placeholder="输入 API Key"
+        :placeholder="t('setting.ai.apiKeyPlaceholder')"
         :disabled="loading"
         autocomplete="new-password"
       />
@@ -32,58 +36,66 @@
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('model') }">模型名称</span>
+        <span :class="{ 'field-modified': isFieldModified('model') }">{{
+          t('setting.ai.modelName')
+        }}</span>
       </template>
       <el-input
         v-model="form.model"
-        placeholder="例如 deepseek-chat，留空使用内置模型"
+        :placeholder="t('setting.ai.modelPlaceholder')"
         :disabled="loading"
       />
     </el-form-item>
 
     <el-form-item label=" ">
-      <el-button :loading="testing" @click="handleTest">测试连接</el-button>
+      <el-button :loading="testing" @click="handleTest">{{
+        t('setting.ai.testConnection')
+      }}</el-button>
     </el-form-item>
 
-    <el-divider content-position="left">提示词配置</el-divider>
+    <el-divider content-position="left">{{ t('setting.ai.divPrompt') }}</el-divider>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('summary_prompt') }">文章摘要提示词</span>
+        <span :class="{ 'field-modified': isFieldModified('summary_prompt') }">{{
+          t('setting.ai.summaryPrompt')
+        }}</span>
       </template>
       <el-input
         v-model="form.summary_prompt"
         type="textarea"
         :rows="5"
-        placeholder="用于生成文章摘要，留空时使用系统默认提示词"
+        :placeholder="t('setting.ai.summaryPromptPlaceholder')"
         :disabled="loading"
       />
     </el-form-item>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('ai_summary_prompt') }"
-          >AI 总结提示词</span
-        >
+        <span :class="{ 'field-modified': isFieldModified('ai_summary_prompt') }">{{
+          t('setting.ai.aiSummaryPrompt')
+        }}</span>
       </template>
       <el-input
         v-model="form.ai_summary_prompt"
         type="textarea"
         :rows="5"
-        placeholder="用于生成 AI 总结，留空时使用系统默认提示词"
+        :placeholder="t('setting.ai.aiSummaryPromptPlaceholder')"
         :disabled="loading"
       />
     </el-form-item>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('title_prompt') }">标题提示词</span>
+        <span :class="{ 'field-modified': isFieldModified('title_prompt') }">{{
+          t('setting.ai.titlePrompt')
+        }}</span>
       </template>
       <el-input
         v-model="form.title_prompt"
         type="textarea"
         :rows="5"
-        placeholder="用于生成标题，留空时使用系统默认提示词"
+        :placeholder="t('setting.ai.titlePromptPlaceholder')"
         :disabled="loading"
       />
     </el-form-item>
@@ -99,7 +111,7 @@
         type="password"
         show-password
         readonly
-        placeholder="系统会自动生成 MCP Secret"
+        :placeholder="t('setting.ai.mcpSecretPlaceholder')"
       >
         <template #append>
           <el-button
@@ -108,7 +120,7 @@
             :disabled="loading || resetting"
             :loading="resetting"
             @click="resetSecret"
-            >重置</el-button
+            >{{ t('common.reset') }}</el-button
           >
         </template>
       </el-input>
@@ -121,6 +133,7 @@ import { ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { testAIConfig } from '@/api/ai';
 import { resetMCPSecret } from '@/api/sysconfig';
+import { t } from '@/utils/i18n';
 import type { AIForm } from '@/types/setting';
 
 const form = defineModel<AIForm>('form', { required: true });
@@ -141,9 +154,9 @@ async function handleTest() {
       api_key: form.value.api_key,
       model: form.value.model,
     });
-    ElMessage.success('连接成功，配置可用');
+    ElMessage.success(t('setting.ai.testSuccess'));
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '连接失败，请检查配置');
+    ElMessage.error((error as Error)?.message || t('setting.ai.testFailed'));
   } finally {
     testing.value = false;
   }
@@ -151,11 +164,15 @@ async function handleTest() {
 
 async function resetSecret() {
   try {
-    await ElMessageBox.confirm('重置后现有客户端会立刻失效，确定继续吗？', '重置 MCP Secret', {
-      type: 'warning',
-      confirmButtonText: '确认重置',
-      cancelButtonText: '取消',
-    });
+    await ElMessageBox.confirm(
+      t('setting.ai.resetConfirmMessage'),
+      t('setting.ai.resetConfirmTitle'),
+      {
+        type: 'warning',
+        confirmButtonText: t('setting.ai.confirmReset'),
+        cancelButtonText: t('common.cancel'),
+      }
+    );
   } catch {
     return;
   }
@@ -164,9 +181,8 @@ async function resetSecret() {
   try {
     const data = await resetMCPSecret();
     form.value.mcp_secret = data.secret || '';
-    ElMessage.success('MCP Secret 已重置');
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '重置失败');
+    ElMessage.error((error as Error)?.message || t('setting.ai.resetFailed'));
   } finally {
     resetting.value = false;
   }

@@ -91,7 +91,7 @@ async function apiRequest<T = any>(
     const msgKey = error?.data?.message_key;
     const msg = error?.data?.message;
     if (!msgKey && !msg) console.error('请求失败:', error);
-    error.message = msgKey ? $t(msgKey) : msg || $t('error.requestFailed');
+    error.message = msgKey && hasMessage(msgKey) ? $t(msgKey) : msg || $t('error.requestFailed');
     throw error;
   }
 }

@@ -11,7 +11,7 @@
     </transition>
 
     <common-list
-      title="RSS订阅"
+      :title="t('rssfeed.pageTitle')"
       :data="articleList"
       :loading="loading"
       :total="total"
@@ -29,7 +29,7 @@
         <template v-if="!showFilter">
           <el-select
             v-model="quickFilters.friend_id"
-            placeholder="全部友链"
+            :placeholder="t('rssfeed.allFriends')"
             clearable
             class="quick-filter-960"
             style="width: 150px"
@@ -44,18 +44,18 @@
           </el-select>
           <el-select
             v-model="quickFilters.is_read"
-            placeholder="阅读状态"
+            :placeholder="t('rssfeed.readStatus')"
             clearable
             class="quick-filter-800"
             style="width: 110px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="已读" :value="true" />
-            <el-option label="未读" :value="false" />
+            <el-option :label="t('rssfeed.read')" :value="true" />
+            <el-option :label="t('rssfeed.unread')" :value="false" />
           </el-select>
         </template>
         <el-button class="icon-btn" @click="openSubscriberDialog">
-          <el-icon><Bell /></el-icon><span class="btn-text">本站订阅</span>
+          <el-icon><Bell /></el-icon><span class="btn-text">{{ t('rssfeed.siteSubscribe') }}</span>
         </el-button>
         <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99" class="unread-badge">
           <el-button
@@ -65,21 +65,21 @@
             v-if="isSuperAdmin"
             type="primary"
           >
-            <el-icon><Check /></el-icon><span class="btn-text">全部已读</span>
+            <el-icon><Check /></el-icon><span class="btn-text">{{ t('rssfeed.markAllRead') }}</span>
           </el-button>
         </el-badge>
       </template>
 
       <!-- 表格列 -->
-      <el-table-column label="状态" width="80" align="center">
+      <el-table-column :label="t('rssfeed.colStatus')" width="80" align="center">
         <template #default="{ row }">
           <el-tag :type="row.is_read ? 'info' : 'danger'" size="small">
-            {{ row.is_read ? '已读' : '未读' }}
+            {{ row.is_read ? t('rssfeed.read') : t('rssfeed.unread') }}
           </el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column label="文章标题" min-width="300">
+      <el-table-column :label="t('rssfeed.colTitle')" min-width="300">
         <template #default="{ row }">
           <a :href="row.link" target="_blank" class="article-link" :class="{ read: row.is_read }">
             {{ row.title }}
@@ -87,7 +87,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="来源" width="180">
+      <el-table-column :label="t('rssfeed.colSource')" width="180">
         <template #default="{ row }">
           <a :href="row.friend_url" target="_blank" class="friend-link">
             {{ row.friend_name }}
@@ -95,20 +95,20 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="发布时间" width="180" align="center">
+      <el-table-column :label="t('rssfeed.publishedAt')" width="180" align="center">
         <template #default="{ row }">
           <span v-if="row.published_at">{{ formatDateTime(row.published_at) }}</span>
           <span v-else style="color: #999">-</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="抓取时间" width="180" align="center">
+      <el-table-column :label="t('rssfeed.colFetchedAt')" width="180" align="center">
         <template #default="{ row }">
           {{ formatDateTime(row.created_at) }}
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="160" align="center" fixed="right">
+      <el-table-column :label="t('rssfeed.colActions')" width="160" align="center" fixed="right">
         <template #default="{ row }">
           <template v-if="isSuperAdmin">
             <el-button
@@ -118,7 +118,7 @@
               size="small"
               @click="handleMarkRead(row)"
             >
-              标记已读
+              {{ t('rssfeed.markRead') }}
             </el-button>
             <el-button
               :type="row.block_circle ? 'success' : 'warning'"
@@ -126,7 +126,7 @@
               size="small"
               @click="handleToggleBlockCircle(row)"
             >
-              {{ row.block_circle ? '取消屏蔽' : '友圈屏蔽' }}
+              {{ row.block_circle ? t('rssfeed.unblockCircle') : t('rssfeed.blockCircle') }}
             </el-button>
           </template>
           <span v-else style="color: #999">-</span>
@@ -138,14 +138,14 @@
   <!-- 本站订阅弹窗 -->
   <el-dialog
     v-model="subscriberDialogVisible"
-    title="本站订阅者"
+    :title="t('rssfeed.subscribersTitle')"
     width="90%"
     style="max-width: 700px"
     :align-center="true"
     destroy-on-close
   >
     <el-table :data="subscriberList" v-loading="subscriberLoading" style="width: 100%">
-      <el-table-column label="邮箱地址" min-width="160">
+      <el-table-column :label="t('rssfeed.colEmail')" min-width="160">
         <template #default="{ row }">
           <div style="display: flex; align-items: center; gap: 8px">
             <el-icon size="16" color="#409eff">
@@ -155,22 +155,22 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="状态" width="80" align="center">
+      <el-table-column :label="t('rssfeed.colStatus')" width="80" align="center">
         <template #default="{ row }">
           <el-tag :type="row.active ? 'success' : 'info'" size="small">
-            {{ row.active ? '活跃' : '已退订' }}
+            {{ row.active ? t('rssfeed.active') : t('rssfeed.unsubscribed') }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="订阅时间" width="100" align="center">
+      <el-table-column :label="t('rssfeed.colSubscribedAt')" width="100" align="center">
         <template #default="{ row }">
           {{ formatDateTime(row.created_at) }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="80" align="center" fixed="right">
+      <el-table-column :label="t('rssfeed.colActions')" width="80" align="center" fixed="right">
         <template #default="{ row }">
           <el-button type="danger" link size="small" @click="handleDeleteSubscriber(row.id)">
-            删除
+            {{ t('rssfeed.delete') }}
           </el-button>
         </template>
       </el-table-column>
@@ -207,6 +207,7 @@ import {
 import { getSubscribers, deleteSubscriber } from '@/api/subscriber';
 import { getFriends } from '@/api/friend';
 import { formatDateTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 import { isSuperAdmin as checkSuperAdmin } from '@/utils/auth';
 
 const isSuperAdmin = computed(() => checkSuperAdmin());
@@ -290,7 +291,7 @@ const fetchArticles = async () => {
     total.value = result.total;
     unreadCount.value = result.unread_count;
   } catch {
-    ElMessage.error('获取RSS文章列表失败');
+    ElMessage.error(t('rssfeed.loadListFailed'));
   } finally {
     loading.value = false;
   }
@@ -304,9 +305,8 @@ const handleMarkRead = async (article: RssArticle) => {
     await markRssArticleRead(article.id);
     article.is_read = true;
     unreadCount.value = Math.max(0, unreadCount.value - 1);
-    ElMessage.success('已标记为已读');
   } catch {
-    ElMessage.error('操作失败');
+    ElMessage.error(t('common.operationFailed'));
   }
 };
 
@@ -319,7 +319,7 @@ const handleToggleBlockCircle = async (article: RssArticle) => {
     await setRssArticleBlockCircle(article.id, block);
     article.block_circle = block;
   } catch {
-    ElMessage.error('操作失败');
+    ElMessage.error(t('common.operationFailed'));
   }
 };
 
@@ -328,11 +328,10 @@ const handleToggleBlockCircle = async (article: RssArticle) => {
  */
 const handleMarkAllRead = async () => {
   try {
-    await ElMessageBox.confirm('确定要将所有未读文章标记为已读吗？', '提示', {
+    await ElMessageBox.confirm(t('rssfeed.markAllReadConfirm'), t('rssfeed.confirmTitle'), {
       type: 'warning',
     });
-    const result = await markAllRssArticlesRead();
-    ElMessage.success(`已标记 ${result.affected} 篇文章为已读`);
+    await markAllRssArticlesRead();
     fetchArticles();
   } catch (error) {
     if (error !== 'cancel' && error instanceof Error) {
@@ -367,7 +366,7 @@ const fetchSubscribers = async () => {
     subscriberList.value = result.list;
     subscriberTotal.value = result.total;
   } catch {
-    ElMessage.error('获取订阅者列表失败');
+    ElMessage.error(t('rssfeed.loadSubscribersFailed'));
   } finally {
     subscriberLoading.value = false;
   }
@@ -378,11 +377,10 @@ const fetchSubscribers = async () => {
  */
 const handleDeleteSubscriber = async (id: number) => {
   try {
-    await ElMessageBox.confirm('确定要删除该订阅者吗？此操作不可恢复。', '提示', {
+    await ElMessageBox.confirm(t('rssfeed.deleteSubscriberConfirm'), t('rssfeed.confirmTitle'), {
       type: 'warning',
     });
     await deleteSubscriber(id);
-    ElMessage.success('删除成功');
     fetchSubscribers();
   } catch (error) {
     if (error !== 'cancel' && error instanceof Error) ElMessage.error(error.message);

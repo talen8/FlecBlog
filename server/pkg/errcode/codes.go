@@ -30,6 +30,7 @@ var (
 var (
 	// 入参（10001 / HTTP 400）
 	SlugRequired                 = NewError(10001, "slug不能为空").WithKey("error.slugRequired").WithHTTPStatus(http.StatusBadRequest)
+	InvalidUploadType            = NewError(10001, "无效的上传类型").WithKey("error.invalidUploadType").WithHTTPStatus(http.StatusBadRequest)
 	ImportFileRequired           = NewError(10001, "请选择要导入的文件").WithKey("error.importFileRequired").WithHTTPStatus(http.StatusBadRequest)
 	ImportFileLimit              = NewError(10001, "单次最多导入100个文件").WithKey("error.importFileLimit").WithHTTPStatus(http.StatusBadRequest)
 	ImportFileTooLarge           = NewError(10001, "文件大小不能超过10MB").WithKey("error.importFileTooLarge").WithHTTPStatus(http.StatusBadRequest)

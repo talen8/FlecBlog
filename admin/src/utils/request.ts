@@ -1,13 +1,21 @@
 import axios from 'axios';
 import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { getAccessToken, setAccessToken, redirectToLogin } from '@/utils/auth';
+import { hasMessage, t } from '@/utils/i18n';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface ApiResponse<T = any> {
   code: number;
   data: T;
   message: string;
+  message_key?: string;
 }
+
+/** 优先用 message_key 查词典，其次用后端原文，最后回退通用失败文案 */
+const resolveErrorMessage = (messageKey?: string, message?: string) => {
+  if (messageKey && hasMessage(messageKey)) return t(messageKey);
+  return message || t('error.requestFailed');
+};
 
 // 获取 API URL（优先使用运行时配置）
 const getApiUrl = () => {
@@ -70,8 +78,8 @@ request.interceptors.response.use(
     if (response.config.responseType === 'blob') {
       return response.data;
     }
-    const { code, message, data } = response.data;
-    return code === 0 ? data : Promise.reject(new Error(message || '请求失败'));
+    const { code, message, message_key, data } = response.data;
+    return code === 0 ? data : Promise.reject(new Error(resolveErrorMessage(message_key, message)));
   },
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
@@ -83,7 +91,7 @@ request.interceptors.response.use(
       const text = await (error.response.data as Blob).text();
       try {
         const json = JSON.parse(text);
-        return Promise.reject(new Error(json.message || '请求失败'));
+        return Promise.reject(new Error(resolveErrorMessage(json.message_key, json.message)));
       } catch {
         return Promise.reject(error);
       }
@@ -127,10 +135,10 @@ request.interceptors.response.use(
       }
     }
 
-    // 非 401 错误：提取后端 message，保持与 HTTP 200 + code!==0 相同的展示路径
-    const apiMessage = (error.response?.data as ApiResponse | undefined)?.message;
-    if (apiMessage) {
-      return Promise.reject(new Error(apiMessage));
+    // 非 401 错误：提取后端 message_key / message，保持与 HTTP 200 + code!==0 相同的展示路径
+    const payload = error.response?.data as ApiResponse | undefined;
+    if (payload?.message_key || payload?.message) {
+      return Promise.reject(new Error(resolveErrorMessage(payload.message_key, payload.message)));
     }
 
     // 其他错误直接返回

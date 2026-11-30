@@ -1,8 +1,17 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('visit.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <el-col :span="5">
-      <el-form-item label="页面URL">
-        <el-input v-model="filterForm.keyword" placeholder="搜索页面URL" clearable>
+      <el-form-item :label="t('visit.pageUrlLabel')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('visit.pageUrlPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -11,8 +20,12 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="访客ID">
-        <el-input v-model="filterForm.visitor_id" placeholder="输入访客ID" clearable>
+      <el-form-item :label="t('visit.visitorId')">
+        <el-input
+          v-model="filterForm.visitor_id"
+          :placeholder="t('visit.visitorIdPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><User /></el-icon>
           </template>
@@ -21,8 +34,8 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="IP地址">
-        <el-input v-model="filterForm.ip" placeholder="输入IP地址" clearable>
+      <el-form-item :label="t('visit.ipAddress')">
+        <el-input v-model="filterForm.ip" :placeholder="t('visit.ipPlaceholder')" clearable>
           <template #prefix>
             <el-icon><Connection /></el-icon>
           </template>
@@ -31,8 +44,12 @@
     </el-col>
 
     <el-col :span="9">
-      <el-form-item label="排除IP">
-        <el-input v-model="filterForm.exclude_ips" placeholder="多个IP用逗号分隔" clearable>
+      <el-form-item :label="t('visit.excludeIps')">
+        <el-input
+          v-model="filterForm.exclude_ips"
+          :placeholder="t('visit.excludeIpsPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><CircleClose /></el-icon>
           </template>
@@ -41,8 +58,12 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="地理位置">
-        <el-input v-model="filterForm.location" placeholder="搜索地理位置" clearable>
+      <el-form-item :label="t('visit.location')">
+        <el-input
+          v-model="filterForm.location"
+          :placeholder="t('visit.locationPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Location /></el-icon>
           </template>
@@ -51,8 +72,12 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="浏览器">
-        <el-input v-model="filterForm.browser" placeholder="搜索浏览器" clearable>
+      <el-form-item :label="t('visit.browser')">
+        <el-input
+          v-model="filterForm.browser"
+          :placeholder="t('visit.browserPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Monitor /></el-icon>
           </template>
@@ -61,8 +86,8 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="操作系统">
-        <el-input v-model="filterForm.os" placeholder="搜索操作系统" clearable>
+      <el-form-item :label="t('visit.os')">
+        <el-input v-model="filterForm.os" :placeholder="t('visit.osPlaceholder')" clearable>
           <template #prefix>
             <el-icon><Platform /></el-icon>
           </template>
@@ -71,13 +96,13 @@
     </el-col>
 
     <el-col :span="9">
-      <el-form-item label="访问时间">
+      <el-form-item :label="t('visit.visitTime')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('visit.rangeSeparator')"
+          :start-placeholder="t('visit.startDate')"
+          :end-placeholder="t('visit.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -100,6 +125,7 @@ import {
 } from '@element-plus/icons-vue';
 import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { VisitListQuery } from '@/types/stats';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

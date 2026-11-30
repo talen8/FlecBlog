@@ -425,7 +425,7 @@ func (s *UserService) downloadAndSaveRemoteAvatar(avatarURL string, userID uint,
 		reader,
 		filename,
 		"image/webp",
-		"用户头像",
+		"user_avatar",
 		userID,
 		host,
 	)
@@ -981,7 +981,7 @@ func (s *UserService) downloadAndSaveCravatarAvatar(email string, userID uint, h
 		reader,
 		filename,
 		"image/webp",
-		"用户头像",
+		"user_avatar",
 		userID,
 		host,
 	)

@@ -20,7 +20,7 @@ export const useUpload = () => {
   });
 
   const allowedFileTypes = (type: UploadType) => {
-    if (type === '反馈投诉') {
+    if (type === 'feedback') {
       return {
         allowedTypes: [
           'image/jpeg',

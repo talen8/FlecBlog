@@ -796,6 +796,7 @@
     "invalidPageKey": "无效的页面标识",
     "invalidParams": "入参错误",
     "invalidUnsubscribeToken": "无效的退订链接",
+    "invalidUploadType": "无效的上传类型",
     "invalidUrl": "无效的URL",
     "invalidUserId": "无效的用户ID",
     "lastLoginMethod": "至少保留一种登录方式",

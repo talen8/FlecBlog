@@ -1,9 +1,18 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('feedback.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <!-- 第一行：关键词、反馈类型、状态、反馈时间 -->
     <el-col :span="6">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索工单号、投诉地址" clearable>
+      <el-form-item :label="t('feedback.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('feedback.keywordPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -12,39 +21,44 @@
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="反馈类型">
+      <el-form-item :label="t('feedback.reportType')">
         <el-select
           v-model="filterForm.report_type"
-          placeholder="选择反馈类型"
+          :placeholder="t('feedback.reportTypePlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="版权侵权内容投诉" value="copyright" />
-          <el-option label="不当内容举报投诉" value="inappropriate" />
-          <el-option label="文章摘要问题反馈" value="summary" />
-          <el-option label="功能建议优化反馈" value="suggestion" />
+          <el-option :label="t('feedback.reportTypeCopyright')" value="copyright" />
+          <el-option :label="t('feedback.reportTypeInappropriate')" value="inappropriate" />
+          <el-option :label="t('feedback.reportTypeSummary')" value="summary" />
+          <el-option :label="t('feedback.reportTypeSuggestion')" value="suggestion" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="5">
-      <el-form-item label="状态">
-        <el-select v-model="filterForm.status" placeholder="选择状态" clearable style="width: 100%">
-          <el-option label="待处理" value="pending" />
-          <el-option label="已解决" value="resolved" />
-          <el-option label="已关闭" value="closed" />
+      <el-form-item :label="t('feedback.status')">
+        <el-select
+          v-model="filterForm.status"
+          :placeholder="t('feedback.selectStatus')"
+          clearable
+          style="width: 100%"
+        >
+          <el-option :label="t('feedback.statusPending')" value="pending" />
+          <el-option :label="t('feedback.statusResolved')" value="resolved" />
+          <el-option :label="t('feedback.statusClosed')" value="closed" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="8">
-      <el-form-item label="反馈时间">
+      <el-form-item :label="t('feedback.feedbackTime')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('feedback.rangeSeparator')"
+          :start-placeholder="t('feedback.startDate')"
+          :end-placeholder="t('feedback.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -59,6 +73,7 @@ import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { FeedbackListQuery } from '@/types/feedback';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

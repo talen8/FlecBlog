@@ -1,7 +1,7 @@
 <template>
   <div class="sidebar" :class="{ 'is-collapse': isCollapse }">
     <div class="logo">
-      <span v-show="!isCollapse">Flec 管理系统</span>
+      <span v-show="!isCollapse">{{ t('layout.logo') }}</span>
     </div>
     <el-menu
       ref="menuRef"
@@ -15,75 +15,77 @@
     >
       <el-menu-item index="/">
         <i class="ri-dashboard-2-line ri-lg"></i>
-        <template #title><span>仪表盘</span></template>
+        <template #title
+          ><span>{{ t('nav.dashboard') }}</span></template
+        >
       </el-menu-item>
 
       <el-sub-menu index="content">
         <template #title>
           <i class="ri-layout-2-line ri-lg"></i>
-          <span>内容管理</span>
+          <span>{{ t('nav.content') }}</span>
         </template>
         <el-menu-item index="/articles">
           <i class="ri-article-line ri-lg"></i>
-          <template #title>文章管理</template>
+          <template #title>{{ t('nav.articles') }}</template>
         </el-menu-item>
         <el-menu-item index="/moments">
           <i class="ri-chat-3-line ri-lg"></i>
-          <template #title>动态管理</template>
+          <template #title>{{ t('nav.moments') }}</template>
         </el-menu-item>
       </el-sub-menu>
 
       <el-sub-menu index="interaction">
         <template #title>
           <i class="ri-chat-2-line ri-lg"></i>
-          <span>互动管理</span>
+          <span>{{ t('nav.interaction') }}</span>
         </template>
         <el-menu-item index="/friends">
           <i class="ri-links-line ri-lg"></i>
-          <template #title>友链管理</template>
+          <template #title>{{ t('nav.friends') }}</template>
         </el-menu-item>
         <el-menu-item index="/comments">
           <i class="ri-message-3-line ri-lg"></i>
-          <template #title>评论管理</template>
+          <template #title>{{ t('nav.comments') }}</template>
         </el-menu-item>
         <el-menu-item index="/rssfeed">
           <i class="ri-rss-line ri-lg"></i>
-          <template #title>RSS订阅</template>
+          <template #title>{{ t('nav.rssfeed') }}</template>
         </el-menu-item>
         <el-menu-item index="/feedback">
           <i class="ri-feedback-line ri-lg"></i>
-          <template #title>反馈投诉</template>
+          <template #title>{{ t('nav.feedback') }}</template>
         </el-menu-item>
       </el-sub-menu>
 
       <el-sub-menu index="management">
         <template #title>
           <i class="ri-admin-line ri-lg"></i>
-          <span>系统管理</span>
+          <span>{{ t('nav.management') }}</span>
         </template>
         <el-menu-item index="/users">
           <i class="ri-team-line ri-lg"></i>
-          <template #title>用户管理</template>
+          <template #title>{{ t('nav.users') }}</template>
         </el-menu-item>
         <el-menu-item index="/files">
           <i class="ri-folder-image-line ri-lg"></i>
-          <template #title>文件管理</template>
+          <template #title>{{ t('nav.files') }}</template>
         </el-menu-item>
         <el-menu-item index="/visits">
           <i class="ri-file-list-3-line ri-lg"></i>
-          <template #title>访问日志</template>
+          <template #title>{{ t('nav.visits') }}</template>
         </el-menu-item>
         <el-menu-item index="/systems">
           <i class="ri-information-line ri-lg"></i>
-          <template #title>系统信息</template>
+          <template #title>{{ t('nav.systems') }}</template>
         </el-menu-item>
         <el-menu-item index="/theme">
           <i class="ri-palette-line ri-lg"></i>
-          <template #title>主题配置</template>
+          <template #title>{{ t('nav.theme') }}</template>
         </el-menu-item>
         <el-menu-item index="/settings">
           <i class="ri-settings-3-line ri-lg"></i>
-          <template #title>系统设置</template>
+          <template #title>{{ t('nav.settings') }}</template>
         </el-menu-item>
       </el-sub-menu>
     </el-menu>
@@ -93,6 +95,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { ref, nextTick } from 'vue';
+import { t } from '@/utils/i18n';
 
 const route = useRoute();
 const menuRef = ref();

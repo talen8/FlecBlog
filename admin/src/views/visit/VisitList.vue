@@ -11,7 +11,7 @@
     </transition>
 
     <common-list
-      title="访问日志"
+      :title="t('visit.pageTitle')"
       :data="visitList"
       :loading="loading"
       :total="total"
@@ -30,7 +30,7 @@
         <template v-if="!showFilter">
           <el-input
             v-model="quickFilters.ip"
-            placeholder="筛选 IP 地址"
+            :placeholder="t('visit.filterIpPlaceholder')"
             clearable
             class="quick-filter-769"
             style="width: 180px"
@@ -43,7 +43,7 @@
         </template>
       </template>
 
-      <el-table-column label="访客ID" width="150" align="center">
+      <el-table-column :label="t('visit.visitorId')" width="150" align="center">
         <template #default="{ row }">
           <el-tooltip :content="row.visitor_id" placement="top">
             <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
@@ -53,9 +53,9 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="IP地址" width="140" align="center" prop="ip" />
+      <el-table-column :label="t('visit.ipAddress')" width="140" align="center" prop="ip" />
 
-      <el-table-column label="访问页面" min-width="250">
+      <el-table-column :label="t('visit.pageUrl')" min-width="250">
         <template #default="{ row }">
           <div style="display: flex; align-items: center; gap: 8px; width: 100%">
             <el-tooltip :content="row.page_url" placement="top">
@@ -67,13 +67,13 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="地理位置" width="150" align="center" prop="location" />
+      <el-table-column :label="t('visit.location')" width="150" align="center" prop="location" />
 
-      <el-table-column label="浏览器" width="140" align="center" prop="browser" />
+      <el-table-column :label="t('visit.browser')" width="140" align="center" prop="browser" />
 
-      <el-table-column label="操作系统" width="120" align="center" prop="os" />
+      <el-table-column :label="t('visit.os')" width="120" align="center" prop="os" />
 
-      <el-table-column label="来源" width="250" align="center">
+      <el-table-column :label="t('visit.referer')" width="250" align="center">
         <template #default="{ row }">
           <el-tooltip v-if="row.referer" :content="row.referer" placement="top">
             <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
@@ -84,7 +84,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="访问时间" width="180" align="center">
+      <el-table-column :label="t('visit.visitTime')" width="180" align="center">
         <template #default="{ row }">
           {{ formatDateTime(row.created_at) }}
         </template>
@@ -102,6 +102,7 @@ import VisitFilter from './components/VisitFilter.vue';
 import type { Visit, VisitListQuery } from '@/types/stats';
 import { getVisits } from '@/api/stats';
 import { formatDateTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 
 const loading = ref(false);
 const visitList = ref<Visit[]>([]);
@@ -193,7 +194,7 @@ const fetchVisits = async () => {
   } catch {
     if (!errorMessageShown) {
       errorMessageShown = true;
-      ElMessage.error('获取访问日志失败');
+      ElMessage.error(t('visit.fetchFailed'));
       // 3秒后重置标记，允许再次提示
       setTimeout(() => {
         errorMessageShown = false;

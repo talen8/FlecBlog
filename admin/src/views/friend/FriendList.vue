@@ -11,13 +11,13 @@
     </transition>
 
     <common-list
-      title="友链管理"
+      :title="t('friend.pageTitle')"
       :data="friendList"
       :loading="loading"
       :total="total"
       v-model:page="queryParams.page"
       v-model:page-size="queryParams.page_size"
-      create-text="新增友链"
+      :create-text="t('friend.createFriend')"
       :filter-active="showFilter"
       :filter-count="activeFilterCount"
       @create="handleCreate"
@@ -31,7 +31,7 @@
         <template v-if="!showFilter">
           <el-input
             v-model="quickFilters.keyword"
-            placeholder="搜索关键词"
+            :placeholder="t('friend.searchKeyword')"
             clearable
             class="quick-filter-1080"
             style="width: 160px"
@@ -43,7 +43,7 @@
           </el-input>
           <el-select
             v-model="quickFilters.type_id"
-            placeholder="友链类型"
+            :placeholder="t('friend.friendType')"
             clearable
             class="quick-filter-1200"
             style="width: 130px"
@@ -58,24 +58,24 @@
           </el-select>
           <el-select
             v-model="quickFilters.accessible_status"
-            placeholder="访问状态"
+            :placeholder="t('friend.visitStatus')"
             clearable
             class="quick-filter-800"
             style="width: 120px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="正常" value="normal" />
-            <el-option label="异常" value="abnormal" />
-            <el-option label="忽略检查" value="ignored" />
+            <el-option :label="t('friend.statusNormal')" value="normal" />
+            <el-option :label="t('friend.statusAbnormal')" value="abnormal" />
+            <el-option :label="t('friend.statusIgnored')" value="ignored" />
           </el-select>
         </template>
         <el-button class="icon-btn" @click="handleTypeManage">
-          <el-icon><Folder /></el-icon><span class="btn-text">类型管理</span>
+          <el-icon><Folder /></el-icon><span class="btn-text">{{ t('friend.typeManage') }}</span>
         </el-button>
       </template>
 
       <!-- 表格列 -->
-      <el-table-column label="头像" width="80" align="center">
+      <el-table-column :label="t('friend.colAvatar')" width="80" align="center">
         <template #default="{ row }">
           <el-avatar v-if="row.avatar" :src="row.avatar" :size="40" />
           <el-avatar v-else :size="40">
@@ -86,44 +86,48 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="友链名称" min-width="130">
+      <el-table-column :label="t('friend.colName')" min-width="130">
         <template #default="{ row }">
           <span>{{ row.name }}</span>
-          <el-tag v-if="row.is_invalid" type="warning" size="small" style="margin-left: 8px"
-            >失效</el-tag
+          <el-tag v-if="row.is_invalid" type="warning" size="small" style="margin-left: 8px">{{
+            t('friend.tagInvalid')
+          }}</el-tag>
+          <el-tag
+            v-else-if="row.accessible > 0"
+            type="danger"
+            size="small"
+            style="margin-left: 8px"
+            >{{ t('friend.tagAbnormal', { count: row.accessible }) }}</el-tag
           >
-          <el-tag v-else-if="row.accessible > 0" type="danger" size="small" style="margin-left: 8px"
-            >异常({{ row.accessible }})</el-tag
-          >
-          <el-tag v-else-if="row.is_pending" type="info" size="small" style="margin-left: 8px"
-            >待审核</el-tag
-          >
+          <el-tag v-else-if="row.is_pending" type="info" size="small" style="margin-left: 8px">{{
+            t('friend.tagPending')
+          }}</el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column label="链接地址" min-width="160">
+      <el-table-column :label="t('friend.colUrl')" min-width="160">
         <template #default="{ row }">
           <span>{{ row.url }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="描述" min-width="180">
+      <el-table-column :label="t('friend.colDescription')" min-width="180">
         <template #default="{ row }">
           <span v-if="row.description">{{ row.description }}</span>
           <span v-else style="color: #999">-</span>
         </template>
       </el-table-column>
 
-      <el-table-column label="类型" width="120" align="center">
+      <el-table-column :label="t('friend.colType')" width="120" align="center">
         <template #default="{ row }">
           <span v-if="row.type_name">{{ row.type_name }}</span>
           <span v-else style="color: #999">-</span>
         </template>
       </el-table-column>
 
-      <el-table-column prop="sort" label="排序" width="100" align="center" />
+      <el-table-column prop="sort" :label="t('friend.sort')" width="100" align="center" />
 
-      <el-table-column label="最新文章" width="180" align="center">
+      <el-table-column :label="t('friend.colLatestArticle')" width="180" align="center">
         <template #default="{ row }">
           <span v-if="row.rss_latime" :class="getRSSTimeClass(row.rss_latime)">{{
             formatDateTime(row.rss_latime)
@@ -132,10 +136,14 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column :label="t('friend.colActions')" width="180" align="center" fixed="right">
         <template #default="{ row }">
-          <el-button type="primary" link size="small" @click="handleEdit(row)">编辑</el-button>
-          <el-button type="danger" link size="small" @click="handleDelete(row.id)">删除</el-button>
+          <el-button type="primary" link size="small" @click="handleEdit(row)">
+            {{ t('friend.edit') }}
+          </el-button>
+          <el-button type="danger" link size="small" @click="handleDelete(row.id)">
+            {{ t('friend.delete') }}
+          </el-button>
         </template>
       </el-table-column>
     </common-list>
@@ -165,6 +173,7 @@ import FriendFilter from './components/FriendFilter.vue';
 import type { Friend, FriendQuery, FriendType } from '@/types/friend';
 import { getFriends, deleteFriend, getFriendTypes } from '@/api/friend';
 import { formatDateTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 import FriendFormDialog from './components/FriendFormDialog.vue';
 import FriendTypeManager from './components/FriendTypeManager.vue';
 
@@ -209,7 +218,7 @@ const loadFriendTypes = async () => {
     const result = await getFriendTypes();
     friendTypes.value = result.list || [];
   } catch {
-    ElMessage.error('加载友链类型失败');
+    ElMessage.error(t('friend.loadTypeFailed'));
   }
 };
 
@@ -280,7 +289,7 @@ const fetchFriends = async () => {
     friendList.value = result.list;
     total.value = result.total;
   } catch {
-    ElMessage.error('获取友链列表失败');
+    ElMessage.error(t('friend.loadListFailed'));
   } finally {
     loading.value = false;
   }
@@ -311,11 +320,10 @@ const handleFriendSuccess = () => {
 
 const handleDelete = async (id: number) => {
   try {
-    await ElMessageBox.confirm('确定要删除这个友链吗？', '提示', {
+    await ElMessageBox.confirm(t('friend.deleteConfirm'), t('friend.confirmTitle'), {
       type: 'warning',
     });
     await deleteFriend(id);
-    ElMessage.success('删除成功');
     fetchFriends();
     // 同时刷新类型管理器的数据（更新友链数量）
     typeManagerRef.value?.refreshData();

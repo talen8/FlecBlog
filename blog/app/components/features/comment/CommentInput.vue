@@ -252,7 +252,7 @@ const handleFileSelect = (event: Event) => {
 };
 
 const insertImagePlaceholder = (file: File) => {
-  const validationError = validate(file, '评论贴图');
+  const validationError = validate(file, 'comment_image');
   if (validationError) {
     toast.warning(validationError);
     return;
@@ -324,7 +324,7 @@ const uploadPendingImages = async () => {
   if (pendingImages.value.size === 0) return;
 
   const uploads = Array.from(pendingImages.value.entries()).map(async ([blobUrl, file]) => {
-    const result = await upload(file, '评论贴图');
+    const result = await upload(file, 'comment_image');
     return { blobUrl, realUrl: result.file_url };
   });
 

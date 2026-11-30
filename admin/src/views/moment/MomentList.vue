@@ -11,13 +11,13 @@
     </transition>
 
     <common-list
-      title="动态管理"
+      :title="t('moment.pageTitle')"
       :data="momentList"
       :loading="loading"
       :total="total"
       v-model:page="queryParams.page"
       v-model:page-size="queryParams.page_size"
-      create-text="新增动态"
+      :create-text="t('moment.createText')"
       :filter-active="showFilter"
       :filter-count="activeFilterCount"
       @create="handleCreate"
@@ -31,7 +31,7 @@
         <template v-if="!showFilter">
           <el-input
             v-model="quickFilters.keyword"
-            placeholder="搜索关键词"
+            :placeholder="t('moment.keywordPlaceholder')"
             clearable
             class="quick-filter-900"
             style="width: 180px"
@@ -43,19 +43,19 @@
           </el-input>
           <el-select
             v-model="quickFilters.is_publish"
-            placeholder="发布状态"
+            :placeholder="t('moment.publishStatus')"
             clearable
             class="quick-filter-769"
             style="width: 110px"
             @change="handleQuickFilterChange"
           >
-            <el-option label="已发布" :value="true" />
-            <el-option label="草稿" :value="false" />
+            <el-option :label="t('moment.published')" :value="true" />
+            <el-option :label="t('moment.draft')" :value="false" />
           </el-select>
         </template>
       </template>
 
-      <el-table-column label="内容" min-width="400">
+      <el-table-column :label="t('moment.contentColumn')" min-width="400">
         <template #default="{ row }">
           <div class="moment-content">
             <!-- 文本内容 -->
@@ -103,7 +103,7 @@
               <!-- 音频 -->
               <el-tag v-if="row.content.audio" type="success" size="small">
                 <i class="ri-mic-line"></i>
-                音频
+                {{ t('moment.audio') }}
               </el-tag>
 
               <!-- 音乐 -->
@@ -128,15 +128,15 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="状态" width="100" align="center">
+      <el-table-column :label="t('moment.statusColumn')" width="100" align="center">
         <template #default="{ row }">
           <el-tag :type="row.is_publish ? 'success' : 'warning'" size="small">
-            {{ row.is_publish ? '已发布' : '草稿' }}
+            {{ row.is_publish ? t('moment.published') : t('moment.draft') }}
           </el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column label="发布时间" width="180" align="center">
+      <el-table-column :label="t('moment.publishTime')" width="180" align="center">
         <template #default="{ row }">
           <div v-if="row.publish_time">
             {{ formatDateTime(row.publish_time) }}
@@ -145,10 +145,14 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" width="180" align="center" fixed="right">
+      <el-table-column :label="t('moment.actionColumn')" width="180" align="center" fixed="right">
         <template #default="{ row }">
-          <el-button type="primary" link size="small" @click="handleEdit(row.id)">编辑</el-button>
-          <el-button type="danger" link size="small" @click="handleDelete(row.id)">删除</el-button>
+          <el-button type="primary" link size="small" @click="handleEdit(row.id)">
+            {{ t('moment.edit') }}
+          </el-button>
+          <el-button type="danger" link size="small" @click="handleDelete(row.id)">
+            {{ t('moment.delete') }}
+          </el-button>
         </template>
       </el-table-column>
     </common-list>
@@ -172,6 +176,7 @@ import MomentFormDialog from './components/MomentFormDialog.vue';
 import type { Moment, MomentListQuery } from '@/types/moment';
 import { getMoments, deleteMoment } from '@/api/moment';
 import { formatDateTime } from '@/utils/date';
+import { t } from '@/utils/i18n';
 
 const loading = ref(false);
 const momentList = ref<Moment[]>([]);
@@ -210,14 +215,14 @@ const editingMoment = ref<Moment | null>(null);
 // 音乐平台和类型映射
 const MUSIC_LABELS = {
   type: {
-    song: '单曲',
-    album: '专辑',
-    artist: '艺术家',
-    playlist: '歌单',
+    song: t('moment.musicTypeSong'),
+    album: t('moment.musicTypeAlbum'),
+    artist: t('moment.musicTypeArtist'),
+    playlist: t('moment.musicTypePlaylist'),
   },
   server: {
-    netease: '网易云',
-    tencent: 'QQ音乐',
+    netease: t('moment.musicServerNetease'),
+    tencent: t('moment.musicServerTencent'),
   },
 };
 
@@ -269,12 +274,12 @@ const handleQuickFilterChange = () => {
 
 // 获取视频平台名称
 const getVideoPlatformName = (platform?: string) => {
-  if (!platform) return '本地视频';
+  if (!platform) return t('moment.videoLocal');
   const platformMap: Record<string, string> = {
-    bilibili: '哔哩哔哩',
+    bilibili: t('moment.videoBilibili'),
     youtube: 'YouTube',
   };
-  return platformMap[platform.toLowerCase()] || '本地视频';
+  return platformMap[platform.toLowerCase()] || t('moment.videoLocal');
 };
 
 // 获取音乐标签
@@ -302,7 +307,7 @@ const fetchMoments = async () => {
   } catch {
     if (!errorMessageShown) {
       errorMessageShown = true;
-      ElMessage.error('获取动态列表失败');
+      ElMessage.error(t('moment.fetchFailed'));
       // 3秒后重置标记，允许再次提示
       setTimeout(() => {
         errorMessageShown = false;
@@ -332,11 +337,10 @@ const handleDialogSuccess = () => {
 
 const handleDelete = async (id: number) => {
   try {
-    await ElMessageBox.confirm('确定要删除这条动态吗？', '提示', {
+    await ElMessageBox.confirm(t('moment.deleteConfirm'), t('moment.tipTitle'), {
       type: 'warning',
     });
     await deleteMoment(id);
-    ElMessage.success('删除成功');
     fetchMoments();
   } catch (error) {
     if (error instanceof Error) ElMessage.error(error.message);

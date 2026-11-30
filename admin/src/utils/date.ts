@@ -4,12 +4,22 @@ import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { getTimezone } from './timezone';
+import { getLanguage, t } from './i18n';
 
 // 配置 dayjs
-dayjs.locale('zh-cn');
+dayjs.locale(getLanguage().dayjsLocale);
 dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(customParseFormat);
+
+/** 把后台语言映射为 dayjs 的 locale 标识 */
+const dayjsLocale = () => getLanguage().dayjsLocale;
+
+/** 按后台语言返回本地化日期格式串 */
+const dateFormats = () =>
+  getLanguage().code === 'en'
+    ? { full: 'MMMM D, YYYY', short: 'MMM D' }
+    : { full: 'YYYY年M月D日', short: 'M月D日' };
 
 // 展示格式
 const BACKEND_DATE_FORMAT = 'YYYY-MM-DD HH:mm:ss';
@@ -152,23 +162,25 @@ export function formatMomentTime(date: string | Date | null | undefined): string
     if (diffHours < 1) {
       const diffMinutes = now.diff(target, 'minute');
       if (diffMinutes < 1) {
-        return '刚刚';
+        return t('common.justNow');
       }
-      return `${diffMinutes}分钟前`;
+      return t('common.minutesAgo', { n: diffMinutes });
     }
-    return `${diffHours}小时前`;
+    return t('common.hoursAgo', { n: diffHours });
   }
 
   // 3天内显示天数
   if (diffDays < 3) {
-    return `${diffDays}天前`;
+    return t('common.daysAgo', { n: diffDays });
   }
+
+  const formats = dateFormats();
 
   // 今年的日期显示月日
   if (now.year() === target.year()) {
-    return target.format('M月D日');
+    return target.locale(dayjsLocale()).format(formats.short);
   }
 
   // 其他年份显示年月日
-  return target.format('YYYY年M月D日');
+  return target.locale(dayjsLocale()).format(formats.full);
 }
