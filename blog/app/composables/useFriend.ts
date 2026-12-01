@@ -10,10 +10,14 @@ import { getFriends, applyFriend, getFriendCircle } from './api/friend';
  * @returns data - 友链分组数组，refresh - 刷新方法
  */
 export function useFriends() {
-  return useAsyncData('friends', async () => {
-    const { groups } = await getFriends();
-    return groups ?? [];
-  });
+  return useAsyncData(
+    'friends',
+    async () => {
+      const { groups } = await getFriends();
+      return groups ?? [];
+    },
+    { dedupe: 'defer' }
+  );
 }
 
 /**

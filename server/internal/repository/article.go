@@ -119,24 +119,34 @@ func (r *ArticleRepository) GetBySlug(slug string) (*model.Article, error) {
 	return &article, nil
 }
 
-// GetPrevArticle 获取上一篇文章（发布时间更早的文章）
-func (r *ArticleRepository) GetPrevArticle(publishTime interface{}) (*model.Article, error) {
+// GetPrevArticle 获取上一篇文章（发布时间更早，时间并列时取更小的 ID），不存在时返回 nil
+func (r *ArticleRepository) GetPrevArticle(id uint, publishTime interface{}) (*model.Article, error) {
 	var article model.Article
-	if err := r.db.Where("is_publish = ? AND publish_time < ?", true, publishTime).
-		Order("publish_time DESC").
-		First(&article).Error; err != nil {
-		return nil, err
+	result := r.db.Where("is_publish = ? AND (publish_time, id) < (?, ?)", true, publishTime, id).
+		Order("publish_time DESC, id DESC").
+		Limit(1).
+		Find(&article)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return nil, nil
 	}
 	return &article, nil
 }
 
-// GetNextArticle 获取下一篇文章（发布时间更晚的文章）
-func (r *ArticleRepository) GetNextArticle(publishTime interface{}) (*model.Article, error) {
+// GetNextArticle 获取下一篇文章（发布时间更晚，时间并列时取更大的 ID），不存在时返回 nil
+func (r *ArticleRepository) GetNextArticle(id uint, publishTime interface{}) (*model.Article, error) {
 	var article model.Article
-	if err := r.db.Where("is_publish = ? AND publish_time > ?", true, publishTime).
-		Order("publish_time ASC").
-		First(&article).Error; err != nil {
-		return nil, err
+	result := r.db.Where("is_publish = ? AND (publish_time, id) > (?, ?)", true, publishTime, id).
+		Order("publish_time ASC, id ASC").
+		Limit(1).
+		Find(&article)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return nil, nil
 	}
 	return &article, nil
 }

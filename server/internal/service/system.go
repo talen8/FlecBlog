@@ -13,6 +13,7 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/pkg/email"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/panel"
 	"flec_blog/pkg/upload"
@@ -251,7 +252,7 @@ func (s *SystemService) CheckUpdate(ctx context.Context) *dto.CheckUpdateRespons
 	}
 
 	if len(versions) == 0 {
-		result.LastCheckError = "没有可用的版本信息"
+		result.LastCheckError = i18n.Text("system.noVersionInfo")
 		s.setVersionStatus(VersionStatus{LastCheckError: result.LastCheckError})
 		return result
 	}

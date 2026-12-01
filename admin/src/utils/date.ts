@@ -1,25 +1,13 @@
 import dayjs from 'dayjs';
-import 'dayjs/locale/zh-cn';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { getTimezone } from './timezone';
-import { getLanguage, t } from './i18n';
+import { t } from './i18n';
 
-// 配置 dayjs
-dayjs.locale(getLanguage().dayjsLocale);
 dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(customParseFormat);
-
-/** 把后台语言映射为 dayjs 的 locale 标识 */
-const dayjsLocale = () => getLanguage().dayjsLocale;
-
-/** 按后台语言返回本地化日期格式串 */
-const dateFormats = () =>
-  getLanguage().code === 'en'
-    ? { full: 'MMMM D, YYYY', short: 'MMM D' }
-    : { full: 'YYYY年M月D日', short: 'M月D日' };
 
 // 展示格式
 const BACKEND_DATE_FORMAT = 'YYYY-MM-DD HH:mm:ss';
@@ -146,7 +134,7 @@ export function generateDateSeries(
 /**
  * 格式化为动态友好时间
  * @param date 日期字符串或 Date 对象
- * @returns 友好时间字符串：n小时前（24小时内）、n天前（3天内）、几月几日（本年）、几年几月几日（非本年）
+ * @returns 友好时间字符串：n小时前（24小时内）、n天前（3天内）、MM-DD（本年）、YYYY-MM-DD（非本年）
  */
 export function formatMomentTime(date: string | Date | null | undefined): string {
   if (!date) return '-';
@@ -174,13 +162,11 @@ export function formatMomentTime(date: string | Date | null | undefined): string
     return t('common.daysAgo', { n: diffDays });
   }
 
-  const formats = dateFormats();
-
   // 今年的日期显示月日
   if (now.year() === target.year()) {
-    return target.locale(dayjsLocale()).format(formats.short);
+    return target.format('MM-DD');
   }
 
   // 其他年份显示年月日
-  return target.locale(dayjsLocale()).format(formats.full);
+  return target.format('YYYY-MM-DD');
 }

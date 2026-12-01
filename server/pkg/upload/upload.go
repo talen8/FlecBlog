@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"flec_blog/config"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/upload/storage"
 	"flec_blog/pkg/utils"
@@ -307,7 +308,7 @@ func (m *Manager) HandleUpload(req *Request, host string) (*Response, error) {
 
 	return &Response{
 		Success:  true,
-		Message:  "文件上传成功",
+		Message:  i18n.Text("upload.success"),
 		FileInfo: fileInfo,
 	}, nil
 }

@@ -3,8 +3,8 @@ import en from '@/locales/en.json';
 
 /** 后台支持的语言 */
 const LANGUAGES = [
-  { code: 'zh', language: 'zh-CN', dayjsLocale: 'zh-cn' },
-  { code: 'en', language: 'en', dayjsLocale: 'en' },
+  { code: 'zh', language: 'zh-CN' },
+  { code: 'en', language: 'en' },
 ] as const;
 
 type LanguageMeta = (typeof LANGUAGES)[number];

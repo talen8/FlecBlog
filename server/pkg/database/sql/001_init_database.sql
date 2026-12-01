@@ -496,27 +496,369 @@ WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'admin@example.com' AND dele
 
 -- 插入示例分类
 INSERT INTO categories (name, slug, description, count, sort)
-SELECT '技术分享', '技术分享', 'Go、数据库、架构等技术文章', 1, 1
-WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = '技术分享');
+SELECT '使用指南', '使用指南', 'FlecBlog 使用说明与写作语法', 2, 2
+WHERE NOT EXISTS (SELECT 1 FROM categories WHERE slug = '使用指南');
 
 -- 插入示例标签
 INSERT INTO tags (name, slug, description, count)
-SELECT 'Go语言', 'Go语言', 'Go语言相关技术', 1
-WHERE NOT EXISTS (SELECT 1 FROM tags WHERE slug = 'Go语言');
+SELECT 'FlecBlog', 'FlecBlog', 'FlecBlog 博客系统', 2
+WHERE NOT EXISTS (SELECT 1 FROM tags WHERE slug = 'FlecBlog');
 
 INSERT INTO tags (name, slug, description, count)
-SELECT 'PostgreSQL', 'PostgreSQL', 'PostgreSQL数据库', 1
-WHERE NOT EXISTS (SELECT 1 FROM tags WHERE slug = 'PostgreSQL');
+SELECT 'Markdown', 'Markdown', 'Markdown 写作与语法', 1
+WHERE NOT EXISTS (SELECT 1 FROM tags WHERE slug = 'Markdown');
 
 -- 插入示例文章
-INSERT INTO articles (title, slug, content, summary, cover, is_publish, is_top, view_count, category_id, publish_time, update_time, created_at, updated_at)
+INSERT INTO articles (title, slug, content, summary, cover, is_publish, is_top, is_essence, view_count, category_id, publish_time, update_time, created_at, updated_at)
 SELECT 
-  'FLEC 博客系统使用指南',
+  'FlecBlog Markdown 语法',
   'a7k9m2x5',
-  E'# FLEC 博客系统使用指南\n\n## 简介\n\n欢迎使用 FLEC 博客系统！这是一个基于 Go + Vue 3 开发的现代化博客平台。\n\n## 主要特性\n\n### 1. 技术栈\n- **后端**: Go + Gin + GORM + PostgreSQL\n- **前端**: Vue 3 + TypeScript + Vite\n- **缓存**: Redis（推荐）\n\n### 2. 核心功能\n- ✅ 文章管理（支持 Markdown）\n- ✅ 分类和标签\n- ✅ 多态评论系统\n- ✅ 文件上传\n- ✅ 友链管理\n- ✅ 动态发布\n- ✅ 访问统计\n- ✅ 全文搜索\n\n### 3. 性能优化\n- 全文搜索使用 PostgreSQL GIN 索引\n- 合理的索引设计\n- 支持 Redis 缓存\n\n## 快速开始\n\n### 默认管理员账号\n- 邮箱: `admin@example.com`\n- 密码: `123456`\n- **重要**: 请在首次登录后立即修改密码！\n\n### 使用建议\n1. 先完善个人资料\n2. 创建分类和标签\n3. 开始写作\n4. 配置 Redis 提升性能\n\n## 技术亮点\n\n本系统在数据库层面做了大量优化：\n- CHECK 约束保证数据完整性\n- 外键级联操作\n- 部分索引减少存储空间\n- 复合索引优化查询性能\n- 全文搜索 GIN 索引\n\n祝您使用愉快！',
-  '欢迎使用 FLEC 博客系统，这是一个现代化的博客平台，支持 Markdown、全文搜索、多态评论等功能。',
+  $md$# FlecBlog Markdown 语法
+
+## 一、基础 Markdown
+
+### 1.1 标题层级
+
+写法：`#` 至 `######` 分别对应 H1 至 H6。例如：
+
+#### 四级标题
+##### 五级标题
+###### 六级标题
+
+### 1.2 行内文本样式
+
+| 写法 | 渲染效果 | 说明 |
+| :--- | :--- | :--- |
+| `**粗体**` | **粗体** | markdown-it 内置 |
+| `*斜体*` | *斜体* | markdown-it 内置 |
+| `~~删除线~~` | ~~删除线~~ | markdown-it 内置 |
+| `++下划线++` | ++下划线++ | markdown-it-plugin-underline |
+| `==高亮==` | ==高亮== | markdown-it-mark |
+| `H~2~O` | H~2~O | markdown-it-sub 下标 |
+| `x^2^` | x^2^ | markdown-it-sup 上标 |
+| `[[Ctrl]]` | [[Ctrl]] | markdown-it-kbd 按键 |
+| `` `行内代码` `` | `行内代码` | markdown-it 内置 |
+
+### 1.3 列表
+
+写法：`- 项目`、`1. 项目`、`- [ ] 待办` / `- [x] 已完成`。
+
+- 无序列表项 A
+- 无序列表项 B
+  - 嵌套列表项
+
+1. 有序列表项 A
+2. 有序列表项 B
+
+- [ ] 待完成的任务
+- [x] 已完成的任务
+
+### 1.4 引用与分割线
+
+写法：`> 引用内容`，`---`。
+
+> 这是一段引用文字。
+> 第二行仍属于同一段引用。
+
+---
+
+### 1.5 链接与图片
+
+写法：`[文字](URL)`、直接粘贴裸 URL、`![替代文字](URL)`。
+
+- 外部链接：[FlecBlog 在线预览](https://blog.talen.top)（自动新窗口打开，带 `noopener noreferrer`）
+- 自动识别的裸链接：https://github.com/talen8/FlecBlog
+- 图片：
+
+![示例图片](https://picsum.photos/seed/syntax/960/540)
+
+### 1.6 表格
+
+写法：管道符分隔，第二行用 `:---`、`---:`、`:---:` 控制左对齐、右对齐、居中。
+
+| 左对齐 | 居中 | 右对齐 |
+| :--- | :---: | ---: |
+| A | B | C |
+| 1 | 2 | 3 |
+
+表格外层自动包裹滚动容器，窄屏可横向滑动。
+
+## 二、代码高亮
+
+写法：三个反引号加语言名，例如 ` ```typescript `。代码块自带语言标签、行号、折叠按钮与一键复制；`mermaid` 单独走图表渲染。
+
+### 2.1 JavaScript
+
+```javascript
+const render = markdown => md.render(markdown);
+console.log(render('# Hello'));
+```
+
+### 2.2 TypeScript
+
+```typescript
+export function countWords(markdown: string): number {
+  return markdown.length;
+}
+```
+
+### 2.3 Python
+
+```python
+def count_words(text: str) -> int:
+    return len(text.split())
+```
+
+### 2.4 Go
+
+```go
+func main() {
+	r := gin.Default()
+	r.GET("/ping", ping)
+	r.Run(":8080")
+}
+```
+
+### 2.5 Java
+
+```java
+public class Article {
+    private String title;
+}
+```
+
+### 2.6 SQL
+
+```sql
+SELECT id, title FROM articles WHERE published = true;
+```
+
+### 2.7 JSON
+
+```json
+{ "name": "FlecBlog", "mode": "ssr" }
+```
+
+### 2.8 YAML
+
+```yaml
+services:
+  blog:
+    image: talen8/flec-blog:latest
+```
+
+### 2.9 HTML / XML
+
+```html
+<h1 class="title">FlecBlog</h1>
+```
+
+### 2.10 CSS
+
+```css
+.custom-note-info { border-left-color: #2196f3; }
+```
+
+### 2.11 Bash / Shell
+
+```bash
+docker compose up -d
+```
+
+```shell
+npm install && npm run dev
+```
+
+### 2.12 Dockerfile
+
+```dockerfile
+FROM node:24-alpine
+EXPOSE 3000
+```
+
+### 2.13 Diff
+
+```diff
+- 旧配置
++ 新配置
+```
+
+### 2.14 Markdown / 纯文本
+
+```markdown
+# 代码块中的 Markdown 示例
+```
+
+```text
+未指定语言时仅做转义，不高亮。
+```
+
+## 三、图表与公式
+
+### 3.1 Mermaid 图表
+
+写法：` ```mermaid ` 包裹图表定义。
+
+```mermaid
+graph TD
+    A[写作] --> B[Markdown]
+    B --> C[渲染]
+    C --> D[阅读]
+```
+
+### 3.2 数学公式（KaTeX）
+
+写法：行内用 `$公式$`，块级用 `$$公式$$`。
+
+- 行内：$E = mc^2$，$\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$
+- 块级：
+
+$$
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+$$
+
+## 四、自定义块
+
+### 4.1 提示框 note
+
+写法：
+
+````markdown
+:::note info 提示标题
+提示内容
+:::endnote
+````
+
+类型共四种：`info`（蓝）、`warning`（黄）、`success`（绿）、`error`（红）；标题可省略。渲染效果：
+
+:::note info 提示标题
+蓝色提示框，用于一般说明信息。
+:::endnote
+
+:::note warning 警告标题
+黄色提示框，用于注意事项。
+:::endnote
+
+:::note success 成功标题
+绿色提示框，用于成功状态。
+:::endnote
+
+:::note error 错误标题
+红色提示框，用于错误或失败提示。
+:::endnote
+
+### 4.2 标签页 tabs
+
+写法：
+
+````markdown
+:::tabs 默认标签名
+:::tab 标签一
+内容一
+:::endtab
+:::tab 标签二
+内容二
+:::endtab
+:::endtabs
+````
+
+`:::tabs` 后的参数为默认激活的标签名。渲染效果：
+
+:::tabs 标签二
+:::tab 标签一
+这是第一个标签页的内容。
+:::endtab
+:::tab 标签二
+这是第二个标签页的内容，默认激活。
+:::endtab
+:::endtabs
+
+### 4.3 折叠面板 fold
+
+写法：
+
+````markdown
+:::fold 点击展开
+折叠内容
+:::endfold
+````
+
+第二个参数传 `open` 或 `true` 可默认展开。渲染效果：
+
+:::fold 点击展开
+这是一段被折叠收纳的内容。
+:::endfold
+
+:::fold 默认展开 open
+这段内容默认处于展开状态。
+:::endfold
+
+### 4.4 链接卡片 link
+
+写法：`:::link 标题 URL 描述信息 :::`（自闭合，描述可含空格）。渲染效果：
+
+:::link 示例链接 https://example.com 这是一个外部链接卡片的演示描述 :::
+
+### 4.5 照片墙 photo
+
+写法：每行写图片地址，多张图片用空格分隔，`:::n` 表示换行。
+
+````markdown
+:::photo
+图片1 图片2
+:::n
+图片3 图片4
+:::endphoto
+````
+
+渲染效果：
+
+:::photo
+https://picsum.photos/seed/p1/500/300 https://picsum.photos/seed/p2/500/300
+:::n
+https://picsum.photos/seed/p3/500/300 https://picsum.photos/seed/p4/500/300
+:::endphoto
+
+### 4.6 视频 video
+
+写法（均为自闭合）：
+
+- `:::video bilibili BV号 :::`
+- `:::video youtube 视频ID :::`
+- `:::video 视频URL :::`
+
+渲染效果：
+
+:::video bilibili BV176M3zPEZu :::
+:::video youtube KMhk1J_VBqQ :::
+:::video https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4 :::
+
+### 4.7 音频 audio
+
+写法：`:::audio 标题 音频URL :::`（自闭合，URL 需为 http/https）。渲染效果：
+
+:::audio 示例音频 https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3 :::
+
+### 4.8 在线音乐 music
+
+写法：`:::music 平台 音乐ID :::`（自闭合，通过 Meting API 拉取）。渲染效果：
+
+:::music netease 2711834126 :::
+
+### 4.9 附件 file
+
+写法：`:::file 文件URL 显示名称 :::`（自闭合；名称可含空格，省略时从 URL 推断；体积自动探测）。渲染效果：
+
+:::file https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf 示例附件文档 :::
+
+### 4.10 表情
+
+写法：`:表情key:`。会替换为站点配置的表情图片，未配置的 key 原样显示。例如 `:smile:`。
+$md$,
+  'FlecBlog Markdown 语法示例，演示标题、代码高亮、KaTeX 公式与自定义块等全部写法。',
   '',
   TRUE,
+  FALSE,
   TRUE,
   0,
   c.id,
@@ -525,20 +867,87 @@ SELECT
   CURRENT_TIMESTAMP,
   CURRENT_TIMESTAMP
 FROM categories c
-WHERE c.slug = '技术分享'
+WHERE c.slug = '使用指南'
 AND NOT EXISTS (SELECT 1 FROM articles WHERE slug = 'a7k9m2x5');
+
+-- 插入示例文章：使用指南
+INSERT INTO articles (title, slug, content, summary, cover, is_publish, is_top, is_essence, view_count, category_id, publish_time, update_time, created_at, updated_at)
+SELECT 
+  'FlecBlog 使用指南',
+  'b8n5p3q7',
+  $guide$# FlecBlog 使用指南
+
+FlecBlog 是一个有审美、有边界感的现代化全栈博客系统。它把博客前台、管理后台和后端服务拆分成三个清晰的部分，围绕内容创作做了一套完整的产品闭环。
+
+## 三端分工
+
+| 模块 | 定位 |
+| :--- | :--- |
+| `server` | 后端服务、认证、接口与定时任务 |
+| `admin` | 内容管理、仪表盘与编辑器 |
+| `blog` | 博客前台、SSR 与阅读体验 |
+
+## 初始密码
+
+默认管理员账号：
+
+- 邮箱：`admin@example.com`
+- 密码：`123456`
+
+:::note warning 首次登录
+请在首次登录后立即修改密码，避免默认凭据带来的安全风险。
+:::endnote
+
+## 相关链接
+
+:::link 使用文档 https://hub.flec.top 完整的使用说明与配置指南 :::
+:::link GitHub仓库 https://github.com/talen8/FlecBlog 源码、Issues 与更新记录 :::
+:::link 在线预览 https://blog.talen.top 博客前台的实际运行效果 :::
+
+## 联系作者
+
+- 邮箱：talen2004@163.com
+- GitHub：[talen8](https://github.com/talen8)
+- 问题反馈：[提交 Issue](https://github.com/talen8/FlecBlog/issues/new)
+
+## 加入社群
+
+有问题想交流，或者想和其他站长聊聊，欢迎加入 QQ 交流群：
+
+:::link 社群交流 https://qm.qq.com/q/Zzm9XN6lOi 加入 FlecBlog 社群，一起交流使用心得 :::
+$guide$,
+  'FlecBlog 使用指南：三端分工、初始密码，以及文档、GitHub、联系方式与社群入口。',
+  '',
+  TRUE,
+  TRUE,
+  FALSE,
+  0,
+  c.id,
+  CURRENT_TIMESTAMP,
+  CURRENT_TIMESTAMP,
+  CURRENT_TIMESTAMP,
+  CURRENT_TIMESTAMP
+FROM categories c
+WHERE c.slug = '使用指南'
+AND NOT EXISTS (SELECT 1 FROM articles WHERE slug = 'b8n5p3q7');
 
 -- 插入文章标签关联
 INSERT INTO article_tags (article_id, tag_id)
 SELECT a.id, t.id
 FROM articles a, tags t
-WHERE a.slug = 'a7k9m2x5' AND t.slug = 'Go语言'
+WHERE a.slug = 'a7k9m2x5' AND t.slug = 'Markdown'
 AND NOT EXISTS (SELECT 1 FROM article_tags WHERE article_id = a.id AND tag_id = t.id);
 
 INSERT INTO article_tags (article_id, tag_id)
 SELECT a.id, t.id
 FROM articles a, tags t
-WHERE a.slug = 'a7k9m2x5' AND t.slug = 'PostgreSQL'
+WHERE a.slug = 'a7k9m2x5' AND t.slug = 'FlecBlog'
+AND NOT EXISTS (SELECT 1 FROM article_tags WHERE article_id = a.id AND tag_id = t.id);
+
+INSERT INTO article_tags (article_id, tag_id)
+SELECT a.id, t.id
+FROM articles a, tags t
+WHERE a.slug = 'b8n5p3q7' AND t.slug = 'FlecBlog'
 AND NOT EXISTS (SELECT 1 FROM article_tags WHERE article_id = a.id AND tag_id = t.id);
 
 -- 插入示例评论

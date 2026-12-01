@@ -10,6 +10,7 @@ import (
 	"flec_blog/config"
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/i18n"
 
 	"github.com/gin-gonic/gin"
 )
@@ -45,7 +46,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 
 	articles, _, err := c.articleService.ListForWeb(ctx.Request.Context(), req)
 	if err != nil {
-		ctx.XML(500, gin.H{"error": "生成RSS失败"})
+		ctx.XML(500, gin.H{"error": i18n.Text("feed.rssFailed")})
 		return
 	}
 
@@ -131,7 +132,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 
 	xmlData, err := xml.MarshalIndent(rss, "", "  ")
 	if err != nil {
-		ctx.XML(500, gin.H{"error": "生成RSS失败"})
+		ctx.XML(500, gin.H{"error": i18n.Text("feed.rssFailed")})
 		return
 	}
 

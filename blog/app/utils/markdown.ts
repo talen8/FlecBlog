@@ -1110,6 +1110,33 @@ export interface TocItem {
 }
 
 /**
+ * 剔除围栏代码块，避免块内以 # 开头的注释被当作标题
+ * @param markdown - 原始 Markdown 文本
+ * @returns 剔除代码块后的文本
+ */
+function stripFencedCodeBlocks(markdown: string): string {
+  const lines = markdown.split(/\r?\n/);
+  const kept: string[] = [];
+  let fenceMarker = '';
+
+  for (const line of lines) {
+    const fence = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fence) {
+      const marker = fence[1]?.[0] ?? '';
+      if (!fenceMarker) {
+        fenceMarker = marker;
+      } else if (marker === fenceMarker) {
+        fenceMarker = '';
+      }
+      continue;
+    }
+    if (!fenceMarker) kept.push(line);
+  }
+
+  return kept.join('\n');
+}
+
+/**
  * 提取文章目录（自动过滤代码块和自定义块内的标题）
  * @param markdown - Markdown 文本
  * @returns 目录项数组
@@ -1118,10 +1145,7 @@ export function extractToc(markdown: string): TocItem[] {
   if (!markdown) return [];
 
   // 移除代码块
-  let cleanedMarkdown = markdown
-    .replace(/```[\s\S]*?```/g, '')
-    .replace(/~~~[\s\S]*?~~~\s*/g, '')
-    .replace(/^( {4}|\t).+$/gm, '');
+  let cleanedMarkdown = stripFencedCodeBlocks(markdown).replace(/^( {4}|\t).+$/gm, '');
 
   // 处理单行自定义块
   cleanedMarkdown = cleanedMarkdown.replace(/^:::link\s+.*?:::$/gm, '');
@@ -1137,7 +1161,7 @@ export function extractToc(markdown: string): TocItem[] {
 
   const headings: TocItem[] = [];
 
-  for (const line of cleanedMarkdown.split('\n')) {
+  for (const line of cleanedMarkdown.split(/\r?\n/)) {
     const match = line.match(/^(#{1,6})\s+(.+)$/);
     if (match?.[1] && match[2]) {
       headings.push({

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { UserInfo, UserRole } from '~~/types';
+import type { UserRole } from '~~/types';
 
 definePageMeta({});
 
@@ -15,7 +15,8 @@ const toast = useToast();
 const { upload } = useUpload();
 const { getAvatarUrl } = useAvatar();
 const {
-  getUserProfile,
+  userInfo,
+  fetchUserInfo,
   updateUserProfile,
   changePassword,
   setPassword,
@@ -23,7 +24,6 @@ const {
   unbindOAuth,
 } = useUser();
 
-const userInfo = ref<UserInfo | null>(null);
 const showEditDialog = ref(false);
 const showBadgeDialog = ref(false);
 const showPasswordDialog = ref(false);
@@ -68,14 +68,6 @@ const getRoleName = (role: UserRole): string => {
     user: $t('common.normalUser'),
   };
   return roleMap[role] || role;
-};
-
-const fetchProfile = async () => {
-  try {
-    userInfo.value = await getUserProfile();
-  } catch (error) {
-    toast.error((error as Error).message);
-  }
 };
 
 const handleLogout = () => {
@@ -265,7 +257,7 @@ const handleSetPasswordSubmit = async () => {
     await setPassword({ password, confirm_password });
     toast.success($t('profile.passwordSet'));
     showSetPasswordDialog.value = false;
-    await fetchProfile(); // 刷新用户信息
+    await fetchUserInfo(); // 刷新用户信息
   } catch (error: unknown) {
     toast.error((error as Error).message);
   } finally {
@@ -364,7 +356,7 @@ const handleUnbindSubmit = async () => {
       $t('profile.unbindProvider', { provider: getProviderName(unbindProvider.value) })
     );
     showUnbindDialog.value = false;
-    await fetchProfile();
+    await fetchUserInfo();
   } catch (error: unknown) {
     toast.error((error as Error).message);
   } finally {
@@ -408,7 +400,7 @@ onMounted(async () => {
 
   // 只在客户端获取需要认证的数据
   if (import.meta.client) {
-    await fetchProfile();
+    if (!userInfo.value) await fetchUserInfo();
 
     // 处理 OAuth 绑定回调消息
     const bindStatus = route.query.bind as string;

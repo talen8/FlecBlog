@@ -3,7 +3,27 @@ package i18n
 // texts 出站文案词条：key → {zh, en}
 var texts = map[string][2]string{
 	// 通用
-	"common.anonymous": {"匿名用户", "Anonymous"},
+	"common.anonymous":   {"匿名用户", "Anonymous"},
+	"common.unknown":     {"未知", "Unknown"},
+	"common.local":       {"本地", "Local"},
+	"common.deletedUser": {"已删除用户", "Deleted user"},
+
+	// 评论展示占位
+	"comment.deletedPlaceholder": {"该评论已被删除", "This comment has been deleted"},
+	"comment.hiddenPlaceholder":  {"该评论已被隐藏", "This comment has been hidden"},
+
+	// 文章导入
+	"article.untitled": {"未命名文章", "Untitled article"},
+
+	// 文件上传
+	"upload.success": {"文件上传成功", "File uploaded successfully"},
+
+	// 订阅源
+	"feed.rssFailed":  {"生成RSS订阅失败", "Failed to generate RSS feed"},
+	"feed.atomFailed": {"生成Atom订阅失败", "Failed to generate Atom feed"},
+
+	// 系统信息
+	"system.noVersionInfo": {"没有可用的版本信息", "No version information available"},
 
 	// 站内通知标题与内容
 	"notify.commentReply.title":     {"在《%s》收到了来自 @%s 的评论回复", "New reply on “%s” from @%s"},

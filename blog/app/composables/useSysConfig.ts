@@ -104,7 +104,7 @@ export async function fetchAllGroups() {
  * @returns oauthConfig - OAuth 配置
  */
 export function useSysConfig() {
-  const { data } = useAsyncData('sysconfig-fetch', fetchAllGroups);
+  const { data } = useAsyncData('sysconfig-fetch', fetchAllGroups, { dedupe: 'defer' });
 
   return {
     basicConfig: computed(() => data.value?.basic ?? defaultBasic),

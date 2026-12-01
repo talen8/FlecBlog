@@ -89,7 +89,7 @@ export default defineNuxtPlugin({
         pageStartTime = Date.now();
         lastPageUrl = to.path;
         currentArticleId = undefined;
-        send('pageview', {}, to.path);
+        if (!to.path.startsWith('/posts/')) send('pageview', {}, to.path);
       }, 100);
     });
 

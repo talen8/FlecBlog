@@ -18,6 +18,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/utils"
@@ -261,7 +262,7 @@ func (s *ArticleService) GetBySlug(ctx context.Context, slug string) (*dto.Artic
 	}
 
 	// 查询上一篇文章
-	if prevArticle, err := s.articleRepo.GetPrevArticle(article.PublishTime); err == nil {
+	if prevArticle, err := s.articleRepo.GetPrevArticle(article.ID, article.PublishTime); err == nil && prevArticle != nil {
 		response.Prev = &struct {
 			Title string `json:"title"`
 			URL   string `json:"url"`
@@ -272,7 +273,7 @@ func (s *ArticleService) GetBySlug(ctx context.Context, slug string) (*dto.Artic
 	}
 
 	// 查询下一篇文章
-	if nextArticle, err := s.articleRepo.GetNextArticle(article.PublishTime); err == nil {
+	if nextArticle, err := s.articleRepo.GetNextArticle(article.ID, article.PublishTime); err == nil && nextArticle != nil {
 		response.Next = &struct {
 			Title string `json:"title"`
 			URL   string `json:"url"`
@@ -1206,7 +1207,7 @@ func parseMarkdownArticle(filename, content string) (*ParsedArticle, error) {
 	}
 
 	if parsed.Title == "" {
-		parsed.Title = "未命名文章"
+		parsed.Title = i18n.Text("article.untitled")
 	}
 
 	parsed.Summary = generateSummary(content, 150)

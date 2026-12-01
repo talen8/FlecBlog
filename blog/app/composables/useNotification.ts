@@ -44,6 +44,15 @@ export function useNotifications() {
     }
   };
 
+  const fetchUnreadCount = async () => {
+    try {
+      const response = await getNotifications({ page: 1, page_size: 1 });
+      unreadCount.value = response.unread_count || 0;
+    } catch (error) {
+      console.error('获取未读通知数失败:', error);
+    }
+  };
+
   const markNotificationAsRead = async (id: number) => {
     try {
       await markAsRead(id);
@@ -81,6 +90,7 @@ export function useNotifications() {
     unreadCount,
     loading,
     fetchNotifications,
+    fetchUnreadCount,
     markNotificationAsRead,
     markAllNotificationsAsRead,
     resetPage: () => (currentPage.value = 1),

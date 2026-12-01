@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"flec_blog/pkg/i18n"
 )
 
 var (
@@ -44,11 +46,11 @@ type ipAPIResponse struct {
 func GetIPLocation(ip string) string {
 	ipAddr := net.ParseIP(ip)
 	if ipAddr == nil {
-		return "未知"
+		return i18n.Text("common.unknown")
 	}
 
 	if ipAddr.IsLoopback() || ipAddr.IsPrivate() {
-		return "本地"
+		return i18n.Text("common.local")
 	}
 
 	ipMu.RLock()
@@ -56,7 +58,7 @@ func GetIPLocation(ip string) string {
 	ipMu.RUnlock()
 	resp, err := httpClient.Get(target)
 	if err != nil {
-		return "未知"
+		return i18n.Text("common.unknown")
 	}
 	defer func() {
 		_ = resp.Body.Close()
@@ -64,11 +66,11 @@ func GetIPLocation(ip string) string {
 
 	var result ipAPIResponse
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return "未知"
+		return i18n.Text("common.unknown")
 	}
 
 	if result.Status != "success" {
-		return "未知"
+		return i18n.Text("common.unknown")
 	}
 
 	var parts []string
@@ -83,7 +85,7 @@ func GetIPLocation(ip string) string {
 	}
 
 	if len(parts) == 0 {
-		return "未知"
+		return i18n.Text("common.unknown")
 	}
 	return strings.Join(parts, " ")
 }

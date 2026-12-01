@@ -15,6 +15,7 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
 	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/utils"
 
@@ -414,9 +415,9 @@ func (s *CommentService) toCommentResponse(comment *model.Comment) *dto.CommentR
 	// 处理已删除评论
 	if comment.DeletedAt.Valid {
 		resp.IsDeleted = true
-		resp.Content = "该评论已被删除"
+		resp.Content = i18n.Text("comment.deletedPlaceholder")
 		resp.User.ID = comment.User.ID
-		resp.User.Nickname = "匿名用户"
+		resp.User.Nickname = i18n.Text("common.anonymous")
 		resp.User.Avatar = ""
 
 		if comment.ReplyUser != nil {
@@ -430,7 +431,7 @@ func (s *CommentService) toCommentResponse(comment *model.Comment) *dto.CommentR
 				Role      string `json:"role"`
 			}{
 				ID:        comment.ReplyUser.ID,
-				Nickname:  "匿名用户",
+				Nickname:  i18n.Text("common.anonymous"),
 				Avatar:    "",
 				Badge:     "",
 				EmailHash: "",
@@ -443,9 +444,9 @@ func (s *CommentService) toCommentResponse(comment *model.Comment) *dto.CommentR
 
 	// 处理隐藏评论
 	if comment.Status == 0 {
-		resp.Content = "该评论已被隐藏"
+		resp.Content = i18n.Text("comment.hiddenPlaceholder")
 		resp.User.ID = comment.User.ID
-		resp.User.Nickname = "匿名用户"
+		resp.User.Nickname = i18n.Text("common.anonymous")
 		resp.User.Avatar = ""
 		resp.User.EmailHash = ""
 		resp.User.Website = ""
@@ -461,7 +462,7 @@ func (s *CommentService) toCommentResponse(comment *model.Comment) *dto.CommentR
 				Role      string `json:"role"`
 			}{
 				ID:        comment.ReplyUser.ID,
-				Nickname:  "匿名用户",
+				Nickname:  i18n.Text("common.anonymous"),
 				Avatar:    "",
 				Badge:     "",
 				EmailHash: "",
@@ -481,7 +482,7 @@ func (s *CommentService) toCommentResponse(comment *model.Comment) *dto.CommentR
 	// 处理用户信息
 	resp.User.ID = comment.User.ID
 	if comment.User.DeletedAt.Valid {
-		resp.User.Nickname = "已删除用户"
+		resp.User.Nickname = i18n.Text("common.deletedUser")
 		resp.User.Avatar = ""
 		resp.User.Badge = ""
 		resp.User.EmailHash = ""
@@ -511,7 +512,7 @@ func (s *CommentService) toCommentResponse(comment *model.Comment) *dto.CommentR
 		}
 
 		if comment.ReplyUser.DeletedAt.Valid {
-			resp.ReplyUser.Nickname = "已删除用户"
+			resp.ReplyUser.Nickname = i18n.Text("common.deletedUser")
 			resp.ReplyUser.Avatar = ""
 			resp.ReplyUser.Badge = ""
 			resp.ReplyUser.EmailHash = ""

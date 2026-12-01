@@ -1,18 +1,4 @@
-import dayjs from 'dayjs/esm';
-import 'dayjs/esm/locale/zh-cn';
 import { siteNow, toSiteTime } from './timezone';
-
-// 配置 dayjs
-dayjs.locale('zh-cn');
-
-/** 把站点语言映射为 dayjs 的 locale 标识 */
-const dayjsLocale = () => (getLanguage().code === 'en' ? 'en' : 'zh-cn');
-
-/** 按站点语言返回本地化日期格式串 */
-const dateFormats = () =>
-  getLanguage().code === 'en'
-    ? { full: 'MMMM D, YYYY', short: 'MMM D' }
-    : { full: 'YYYY年M月D日', short: 'M月D日' };
 
 /**
  * 格式化日期为日期（不含时间）
@@ -39,13 +25,12 @@ export function getRunningDays(established: string | null | undefined): number |
 /**
  * 格式化为友好的显示格式
  * @param date 日期字符串或 Date 对象
- * @returns 友好的日期字符串，如 "2025年10月3日"
+ * @returns 统一的数值日期字符串，如 "2025-10-03"
  */
 export function formatFriendly(date: string | Date | null | undefined): string {
   if (!date) return '-';
 
-  const target = toSiteTime(date);
-  return target.locale(dayjsLocale()).format(dateFormats().full);
+  return toSiteTime(date).format('YYYY-MM-DD');
 }
 
 /**
@@ -66,7 +51,7 @@ export function formatDuration(seconds: number | null | undefined): string {
 /**
  * 格式化为动态友好时间
  * @param date 日期字符串或 Date 对象
- * @returns 友好时间字符串：n小时前（24小时内）、n天前（3天内）、几月几日（本年）、几年几月几日（非本年）
+ * @returns 友好时间字符串：n小时前（24小时内）、n天前（3天内）、MM-DD（本年）、YYYY-MM-DD（非本年）
  */
 export function formatMomentTime(date: string | Date | null | undefined): string {
   if (!date) return '-';
@@ -74,8 +59,6 @@ export function formatMomentTime(date: string | Date | null | undefined): string
   const now = siteNow();
   const target = toSiteTime(date);
   if (!target.isValid()) return '-';
-  const locale = dayjsLocale();
-  const formats = dateFormats();
   const diffHours = now.diff(target, 'hour');
   const diffDays = now.diff(target, 'day');
 
@@ -95,9 +78,9 @@ export function formatMomentTime(date: string | Date | null | undefined): string
 
   // 今年的日期显示月日
   if (now.year() === target.year()) {
-    return target.locale(locale).format(formats.short);
+    return target.format('MM-DD');
   }
 
   // 其他年份显示年月日
-  return target.locale(locale).format(formats.full);
+  return target.format('YYYY-MM-DD');
 }

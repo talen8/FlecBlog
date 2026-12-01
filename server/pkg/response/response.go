@@ -88,5 +88,5 @@ func requestIDOf(c *gin.Context) string {
 
 // ValidateFailed 参数验证失败
 func ValidateFailed(c *gin.Context, message string) {
-	Error(c, errcode.NewError(errcode.InvalidParams.GetCode(), message).WithHTTPStatus(http.StatusBadRequest))
+	Error(c, errcode.InvalidParams.WithMsg(message))
 }

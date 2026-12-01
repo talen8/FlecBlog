@@ -13,7 +13,7 @@ const { open: openLogin } = useLoginModal();
 const { userAvatar, userNickname, userEmail, fetchUserInfo, clearUserInfo } = useUser();
 
 // 通知相关
-const { unreadCount, clearNotifications, fetchNotifications } = useNotifications();
+const { unreadCount, clearNotifications, fetchUnreadCount } = useNotifications();
 const { toggleTheme } = useDarkMode();
 
 let pollingTimer: number | null = null;
@@ -36,7 +36,7 @@ watch(
       fetchUserInfo();
       // 30秒轮询一次未读通知数量
       pollingTimer = window.setInterval(() => {
-        fetchNotifications({ page: 1, page_size: 1 });
+        fetchUnreadCount();
       }, 30000);
     } else {
       clearUserInfo();

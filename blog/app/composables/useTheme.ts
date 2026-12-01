@@ -8,7 +8,7 @@ import { getThemeConfig } from './api/theme';
  * @returns getPage(path) - 按路径获取页面项
  */
 export function useTheme() {
-  const { data } = useAsyncData('theme-fetch', () => getThemeConfig());
+  const { data } = useAsyncData('theme-fetch', () => getThemeConfig(), { dedupe: 'defer' });
 
   const allMenus = computed(() => data.value?.menus ?? {});
 

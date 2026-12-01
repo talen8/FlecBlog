@@ -6,6 +6,14 @@ export default defineNuxtConfig({
     compatibilityVersion: 4,
   },
 
+  experimental: {
+    defaults: {
+      nuxtLink: {
+        prefetchOn: { interaction: true, visibility: false },
+      },
+    },
+  },
+
   // 启用 SSR
   ssr: true,
 
