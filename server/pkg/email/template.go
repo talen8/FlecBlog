@@ -36,11 +36,16 @@ func (tm *TemplateManager) LoadTemplate(name string) error {
 	tm.mu.Lock()
 	defer tm.mu.Unlock()
 
-	if err := tm.loadTemplate(i18n.LanguageZH, name); err != nil {
-		return err
-	}
-	if err := tm.loadTemplate(i18n.LanguageEN, name); err != nil {
-		slog.Info("邮件模板无 en 版本，回落 zh", slog.String("template", name))
+	for _, lang := range i18n.Languages() {
+		if err := tm.loadTemplate(lang, name); err != nil {
+			if lang == i18n.DefaultLanguage() {
+				return err
+			}
+			slog.Info("邮件模板无该语言版本，回落 zh",
+				slog.String("language", lang),
+				slog.String("template", name),
+			)
+		}
 	}
 
 	return nil
@@ -87,7 +92,7 @@ func (tm *TemplateManager) Render(name string, data interface{}) (string, error)
 	tm.mu.RLock()
 	tmpl := tm.templates[i18n.Language()+"/"+name]
 	if tmpl == nil {
-		tmpl = tm.templates[i18n.LanguageZH+"/"+name]
+		tmpl = tm.templates[i18n.DefaultLanguage()+"/"+name]
 	}
 	tm.mu.RUnlock()
 

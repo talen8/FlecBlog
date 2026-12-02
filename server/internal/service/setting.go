@@ -38,7 +38,7 @@ const (
 	KeyBasicIPApiURL      = "ip_api_url"      // IP 归属地查询 URL（%s 为 IP）
 	KeyBasicCoverMakerAPI = "cover_maker_api" // 封面制作图片源 API
 	KeyBasicWorkerProxy   = "worker_proxy"    // Cloudflare Worker 代理地址
-	KeyBasicSiteLanguage  = "site_language"   // 站点语言（zh / en）
+	KeyBasicSiteLanguage  = "site_language"   // 站点语言
 	KeyBasicSiteTimezone  = "site_timezone"   // 站点时区（IANA 名称）
 )
 

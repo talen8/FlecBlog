@@ -8,11 +8,13 @@
           </button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="zh" :disabled="currentLanguage.code === 'zh'">
-                {{ t('layout.languageZh') }}
-              </el-dropdown-item>
-              <el-dropdown-item command="en" :disabled="currentLanguage.code === 'en'">
-                {{ t('layout.languageEn') }}
+              <el-dropdown-item
+                v-for="meta in LANGUAGES"
+                :key="meta.code"
+                :command="meta.code"
+                :disabled="currentLanguage.code === meta.code"
+              >
+                {{ t(meta.labelKey) }}
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -59,7 +61,7 @@ import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { login } from '@/api/user';
 import { fetchUserInfo, setAccessToken, clearAuthState } from '@/utils/auth';
-import { getLanguage, setLanguage, t } from '@/utils/i18n';
+import { getLanguage, LANGUAGES, setLanguage, t } from '@/utils/i18n';
 import type { LoginParams } from '@/types/user';
 
 const router = useRouter();

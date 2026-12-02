@@ -18,11 +18,13 @@
         </button>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item command="zh" :disabled="currentLanguage.code === 'zh'">
-              {{ t('layout.languageZh') }}
-            </el-dropdown-item>
-            <el-dropdown-item command="en" :disabled="currentLanguage.code === 'en'">
-              {{ t('layout.languageEn') }}
+            <el-dropdown-item
+              v-for="meta in LANGUAGES"
+              :key="meta.code"
+              :command="meta.code"
+              :disabled="currentLanguage.code === meta.code"
+            >
+              {{ t(meta.labelKey) }}
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -59,7 +61,7 @@ import { User, SwitchButton, ArrowDown } from '@element-plus/icons-vue';
 import NotificationBell from '@/components/common/NotificationBell.vue';
 import { logout as logoutApi } from '@/api/user';
 import { clearAuthState, getUserInfo } from '@/utils/auth';
-import { getLanguage, setLanguage, t } from '@/utils/i18n';
+import { getLanguage, LANGUAGES, setLanguage, t } from '@/utils/i18n';
 
 const router = useRouter();
 const currentLanguage = getLanguage();

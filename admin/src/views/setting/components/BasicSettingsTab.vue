@@ -96,8 +96,12 @@
         }}</span>
       </template>
       <el-select v-model="form.site_language" :disabled="loading" style="width: 220px">
-        <el-option :label="t('setting.basic.langZh')" value="zh" />
-        <el-option :label="t('setting.basic.langEn')" value="en" />
+        <el-option
+          v-for="meta in SITE_LANGUAGES"
+          :key="meta.code"
+          :label="t(meta.labelKey)"
+          :value="meta.code"
+        />
       </el-select>
     </el-form-item>
 
@@ -353,6 +357,14 @@ import { ref } from 'vue';
 import ImageUploader from '@/components/common/ImageUploader.vue';
 import { t } from '@/utils/i18n';
 import type { BasicForm } from '@/types/setting';
+
+// 站点支持的语言
+const SITE_LANGUAGES = [
+  { code: 'zh', labelKey: 'setting.basic.langZh' },
+  { code: 'zh-TW', labelKey: 'setting.basic.langZHTW' },
+  { code: 'ja', labelKey: 'setting.basic.langJa' },
+  { code: 'en', labelKey: 'setting.basic.langEn' },
+] as const;
 
 const form = defineModel<BasicForm>('form', { required: true });
 

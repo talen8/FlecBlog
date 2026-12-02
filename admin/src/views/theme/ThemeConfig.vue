@@ -203,14 +203,16 @@ import ThemeMenu from './components/ThemeMenu.vue';
 import ThemePage from './components/ThemePage.vue';
 import { getThemeConfig, updateThemeConfig } from '@/api/theme';
 import { uploadFile } from '@/api/file';
-import zhSchema from '@/config/theme.json';
-import enSchema from '@/config/theme.en.json';
 import type { ThemeConfigResponse, SchemaField, SchemaGroup } from '@/types/theme';
 import { isSuperAdmin } from '@/utils/auth';
 import { getLanguage, t } from '@/utils/i18n';
 
-/** 按后台语言选择 schema，展示文案直接取自对应语言文件 */
-const themeSchema = getLanguage().code === 'en' ? enSchema : zhSchema;
+/** 按语言代码加载主题 schema，新增语言需加 theme.<code>.json */
+const themeSchemas = import.meta.glob<Record<string, unknown>>('@/config/theme.*.json', {
+  eager: true,
+  import: 'default',
+});
+const themeSchema = themeSchemas[`/src/config/theme.${getLanguage().code}.json`];
 
 const groupLabel = (group: SchemaGroup): string => group.label || t('theme.configItem');
 

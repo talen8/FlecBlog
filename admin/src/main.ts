@@ -1,7 +1,5 @@
 import { createApp } from 'vue';
 import ElementPlus from 'element-plus';
-import en from 'element-plus/es/locale/lang/en';
-import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import 'element-plus/dist/index.css';
 import App from './App.vue';
 import router from './router';
@@ -15,6 +13,6 @@ document.documentElement.lang = getLanguage().language;
 document.title = t('layout.logo');
 app.use(router);
 app.use(ElementPlus, {
-  locale: getLanguage().code === 'en' ? en : zhCn,
+  locale: getLanguage().elementLocale,
 });
 app.mount('#app');

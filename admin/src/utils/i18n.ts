@@ -1,10 +1,38 @@
 import zh from '@/locales/zh.json';
+import zhTW from '@/locales/zh-TW.json';
+import ja from '@/locales/ja.json';
 import en from '@/locales/en.json';
+import zhCn from 'element-plus/es/locale/lang/zh-cn';
+import zhTw from 'element-plus/es/locale/lang/zh-tw';
+import jaJP from 'element-plus/es/locale/lang/ja';
+import enLocale from 'element-plus/es/locale/lang/en';
 
 /** 后台支持的语言 */
-const LANGUAGES = [
-  { code: 'zh', language: 'zh-CN' },
-  { code: 'en', language: 'en' },
+export const LANGUAGES = [
+  {
+    code: 'zh',
+    language: 'zh-CN',
+    labelKey: 'layout.languageZh',
+    elementLocale: zhCn,
+  },
+  {
+    code: 'zh-TW',
+    language: 'zh-Hant-TW',
+    labelKey: 'layout.languageZHTW',
+    elementLocale: zhTw,
+  },
+  {
+    code: 'ja',
+    language: 'ja',
+    labelKey: 'layout.languageJa',
+    elementLocale: jaJP,
+  },
+  {
+    code: 'en',
+    language: 'en',
+    labelKey: 'layout.languageEn',
+    elementLocale: enLocale,
+  },
 ] as const;
 
 type LanguageMeta = (typeof LANGUAGES)[number];
@@ -17,7 +45,7 @@ const STORAGE_KEY = 'flec_admin_language';
 type MessageNode = string | { [key: string]: MessageNode };
 type Dictionary = Record<string, MessageNode>;
 
-const dictionaries: Record<LanguageMeta['code'], Dictionary> = { zh, en };
+const dictionaries: Record<LanguageMeta['code'], Dictionary> = { zh, 'zh-TW': zhTW, ja, en };
 
 /** 读取本地保存的后台语言，非法值回退中文 */
 export function getLanguage(): LanguageMeta {

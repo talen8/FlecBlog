@@ -53,12 +53,6 @@ const LICENSE_NAME_KEYS: Record<LicenseKey, string> = {
   cc0: 'license.cc0',
 };
 
-/** 协议条款页的 CC 语言代码 */
-const DEED_LOCALES: Record<'zh' | 'en', string> = {
-  zh: 'zh-hans',
-  en: 'en',
-};
-
 /**
  * 按主题配置取值获取协议完整信息，未配置或取值非法时回退为 CC BY-NC-SA 4.0
  * @param value - 主题配置 copyright_license 的原始值
@@ -68,6 +62,6 @@ export const getLicense = (value: unknown): CopyrightLicense => {
   const key: LicenseKey =
     typeof value === 'string' && value in LICENSE_LIBRARY ? (value as LicenseKey) : 'cc-by-nc-sa';
   const { path, ...info } = LICENSE_LIBRARY[key];
-  const deedLocale = DEED_LOCALES[getLanguage().code];
+  const { deedLocale } = getLanguage();
   return { ...info, url: `${path}/deed.${deedLocale}`, name: $t(LICENSE_NAME_KEYS[key]) };
 };
