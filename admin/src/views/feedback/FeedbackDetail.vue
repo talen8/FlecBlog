@@ -3,69 +3,76 @@
     <el-card v-loading="loading">
       <template #header>
         <div class="card-header">
-          <span class="title">反馈详情 #{{ feedback?.ticket_no }}</span>
-          <el-button @click="handleBack">返回列表</el-button>
+          <span class="title">{{ t('feedbackDetail.pageTitle') }} #{{ feedback?.ticket_no }}</span>
+          <el-button @click="handleBack">{{ t('feedbackDetail.backToList') }}</el-button>
         </div>
       </template>
 
       <div v-if="feedback" class="feedback-detail">
         <!-- 基本信息 -->
-        <el-descriptions title="基本信息" :column="2" border>
-          <el-descriptions-item label="工单号">
+        <el-descriptions :title="t('feedbackDetail.basicInfo')" :column="2" border>
+          <el-descriptions-item :label="t('feedbackDetail.ticketNo')">
             {{ feedback.ticket_no }}
           </el-descriptions-item>
 
-          <el-descriptions-item label="举报URL">
+          <el-descriptions-item :label="t('feedbackDetail.reportUrl')">
             <a :href="feedback.report_url" target="_blank" class="url-link">
               {{ feedback.report_url }}
             </a>
           </el-descriptions-item>
 
-          <el-descriptions-item label="举报类型">
+          <el-descriptions-item :label="t('feedbackDetail.reportType')">
             <el-tag :type="getReportTypeTagType(feedback.report_type)">
               {{ getReportTypeLabel(feedback.report_type) }}
             </el-tag>
           </el-descriptions-item>
 
-          <el-descriptions-item label="状态">
+          <el-descriptions-item :label="t('feedbackDetail.status')">
             <el-tag :type="getStatusTagType(feedback.status)">
               {{ getStatusLabel(feedback.status) }}
             </el-tag>
           </el-descriptions-item>
 
-          <el-descriptions-item label="联系邮箱">
-            {{ feedback.email || '未填写' }}
+          <el-descriptions-item :label="t('feedbackDetail.contactEmail')">
+            {{ feedback.email || t('feedbackDetail.notFilled') }}
           </el-descriptions-item>
 
-          <el-descriptions-item label="IP地址">
+          <el-descriptions-item :label="t('feedbackDetail.ipAddress')">
             {{ feedback.ip }}
           </el-descriptions-item>
 
-          <el-descriptions-item label="反馈时间">
+          <el-descriptions-item :label="t('feedbackDetail.feedbackTime')">
             {{ formatDate(feedback.feedback_time) }}
           </el-descriptions-item>
 
-          <el-descriptions-item label="回复时间">
-            {{ feedback.reply_time ? formatDate(feedback.reply_time) : '未回复' }}
+          <el-descriptions-item :label="t('feedbackDetail.replyTime')">
+            {{
+              feedback.reply_time ? formatDate(feedback.reply_time) : t('feedbackDetail.notReplied')
+            }}
           </el-descriptions-item>
         </el-descriptions>
 
         <!-- 反馈内容 - 根据类型显示不同的字段 -->
         <div class="content-section">
-          <h3 class="section-title">反馈详情</h3>
+          <h3 class="section-title">{{ t('feedbackDetail.contentTitle') }}</h3>
           <div class="content-box">
             <div v-if="feedback.form_content" class="form-content">
               <!-- 版权侵权内容投诉 -->
               <template v-if="feedback.report_type === 'copyright'">
                 <div v-if="feedback.form_content.description" class="form-field">
-                  <strong>侵权说明:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.infringementDescription')
+                    }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     {{ feedback.form_content.description }}
                   </div>
                 </div>
 
                 <div class="form-field">
-                  <strong>权利人证明文件:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.copyrightProofFiles') }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     <div
                       v-if="getCopyrightProofFiles(feedback.form_content).length"
@@ -82,12 +89,14 @@
                         </el-link>
                       </div>
                     </div>
-                    <span v-else class="empty-text">未上传</span>
+                    <span v-else class="empty-text">{{ t('feedbackDetail.notUploaded') }}</span>
                   </div>
                 </div>
 
                 <div class="form-field">
-                  <strong>侵权内容证明:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.infringementProof') }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     <div
                       v-if="getCopyrightInfringementFiles(feedback.form_content).length"
@@ -106,7 +115,7 @@
                         </el-link>
                       </div>
                     </div>
-                    <span v-else class="empty-text">未上传</span>
+                    <span v-else class="empty-text">{{ t('feedbackDetail.notUploaded') }}</span>
                   </div>
                 </div>
               </template>
@@ -114,21 +123,23 @@
               <!-- 不当内容举报投诉 -->
               <template v-else-if="feedback.report_type === 'inappropriate'">
                 <div v-if="feedback.form_content.reason" class="form-field">
-                  <strong>投诉原因:</strong>
+                  <strong>{{ t('feedbackDetail.complaintReason') }}{{ t('common.colon') }}</strong>
                   <div class="field-value">
                     {{ feedback.form_content.reason }}
                   </div>
                 </div>
 
                 <div v-if="feedback.form_content.description" class="form-field">
-                  <strong>投诉内容:</strong>
+                  <strong>{{ t('feedbackDetail.complaintContent') }}{{ t('common.colon') }}</strong>
                   <div class="field-value">
                     {{ feedback.form_content.description }}
                   </div>
                 </div>
 
                 <div class="form-field">
-                  <strong>证据截图:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.evidenceScreenshots') }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     <div
                       v-if="feedback.form_content.attachmentFiles?.length"
@@ -145,7 +156,7 @@
                         </el-link>
                       </div>
                     </div>
-                    <span v-else class="empty-text">未上传</span>
+                    <span v-else class="empty-text">{{ t('feedbackDetail.notUploaded') }}</span>
                   </div>
                 </div>
               </template>
@@ -153,21 +164,23 @@
               <!-- 文章摘要问题反馈 -->
               <template v-else-if="feedback.report_type === 'summary'">
                 <div v-if="feedback.form_content.reason" class="form-field">
-                  <strong>问题类型:</strong>
+                  <strong>{{ t('feedbackDetail.problemType') }}{{ t('common.colon') }}</strong>
                   <div class="field-value">
                     {{ feedback.form_content.reason }}
                   </div>
                 </div>
 
                 <div v-if="feedback.form_content.description" class="form-field">
-                  <strong>反馈内容:</strong>
+                  <strong>{{ t('feedbackDetail.feedbackContent') }}{{ t('common.colon') }}</strong>
                   <div class="field-value">
                     {{ feedback.form_content.description }}
                   </div>
                 </div>
 
                 <div class="form-field">
-                  <strong>相关截图:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.relatedScreenshots') }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     <div
                       v-if="feedback.form_content.attachmentFiles?.length"
@@ -184,7 +197,7 @@
                         </el-link>
                       </div>
                     </div>
-                    <span v-else class="empty-text">未上传</span>
+                    <span v-else class="empty-text">{{ t('feedbackDetail.notUploaded') }}</span>
                   </div>
                 </div>
               </template>
@@ -192,21 +205,25 @@
               <!-- 功能建议优化反馈 -->
               <template v-else-if="feedback.report_type === 'suggestion'">
                 <div v-if="feedback.form_content.description" class="form-field">
-                  <strong>功能描述:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.featureDescription') }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     {{ feedback.form_content.description }}
                   </div>
                 </div>
 
                 <div v-if="feedback.form_content.reason" class="form-field">
-                  <strong>使用场景:</strong>
+                  <strong>{{ t('feedbackDetail.useCase') }}{{ t('common.colon') }}</strong>
                   <div class="field-value">
                     {{ feedback.form_content.reason }}
                   </div>
                 </div>
 
                 <div class="form-field">
-                  <strong>相关附件:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.relatedAttachments') }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     <div
                       v-if="feedback.form_content.attachmentFiles?.length"
@@ -223,7 +240,7 @@
                         </el-link>
                       </div>
                     </div>
-                    <span v-else class="empty-text">未上传</span>
+                    <span v-else class="empty-text">{{ t('feedbackDetail.notUploaded') }}</span>
                   </div>
                 </div>
               </template>
@@ -231,21 +248,23 @@
               <!-- 未知类型的通用显示 -->
               <template v-else>
                 <div v-if="feedback.form_content.description" class="form-field">
-                  <strong>详细描述:</strong>
+                  <strong
+                    >{{ t('feedbackDetail.detailedDescription') }}{{ t('common.colon') }}</strong
+                  >
                   <div class="field-value">
                     {{ feedback.form_content.description }}
                   </div>
                 </div>
 
                 <div v-if="feedback.form_content.reason" class="form-field">
-                  <strong>原因/类型:</strong>
+                  <strong>{{ t('feedbackDetail.reasonOrType') }}{{ t('common.colon') }}</strong>
                   <div class="field-value">
                     {{ feedback.form_content.reason }}
                   </div>
                 </div>
 
                 <div v-if="feedback.form_content.attachmentFiles?.length" class="form-field">
-                  <strong>附件文件:</strong>
+                  <strong>{{ t('feedbackDetail.attachmentFiles') }}{{ t('common.colon') }}</strong>
                   <div class="field-value">
                     <div class="attachment-list">
                       <div
@@ -263,44 +282,48 @@
                 </div>
               </template>
             </div>
-            <div v-else class="empty-content">暂无详细内容</div>
+            <div v-else class="empty-content">{{ t('feedbackDetail.noContent') }}</div>
           </div>
         </div>
 
         <!-- 管理员回复 -->
         <div class="content-section">
-          <h3 class="section-title">管理员回复</h3>
+          <h3 class="section-title">{{ t('feedbackDetail.adminReply') }}</h3>
           <div class="content-box" v-if="feedback.admin_reply">
             <pre>{{ feedback.admin_reply }}</pre>
           </div>
-          <el-empty v-else description="暂无回复" :image-size="80" />
+          <el-empty v-else :description="t('feedbackDetail.noReply')" :image-size="80" />
         </div>
 
         <!-- 处理表单 -->
         <el-divider />
 
         <div class="process-section">
-          <h3 class="section-title">处理反馈</h3>
+          <h3 class="section-title">{{ t('feedbackDetail.processFeedback') }}</h3>
           <el-form :model="form" label-width="100px" @submit.prevent="handleSubmit">
-            <el-form-item label="状态">
+            <el-form-item :label="t('feedbackDetail.status')">
               <el-radio-group v-model="form.status">
-                <el-radio-button label="resolved">已解决</el-radio-button>
-                <el-radio-button label="closed">已关闭</el-radio-button>
+                <el-radio-button label="resolved">{{
+                  t('feedbackDetail.statusResolved')
+                }}</el-radio-button>
+                <el-radio-button label="closed">{{
+                  t('feedbackDetail.statusClosed')
+                }}</el-radio-button>
               </el-radio-group>
             </el-form-item>
 
-            <el-form-item label="管理员回复">
+            <el-form-item :label="t('feedbackDetail.adminReply')">
               <el-input
                 v-model="form.admin_reply"
                 type="textarea"
                 :rows="8"
-                placeholder="请输入回复内容..."
+                :placeholder="t('feedbackDetail.replyPlaceholder')"
               />
             </el-form-item>
 
             <el-form-item>
               <el-button type="primary" @click="handleSubmit" :loading="submitting">
-                保存
+                {{ t('feedbackDetail.save') }}
               </el-button>
             </el-form-item>
           </el-form>
@@ -309,7 +332,7 @@
         <!-- 技术信息 -->
         <el-divider />
         <div class="content-section">
-          <h3 class="section-title">技术信息</h3>
+          <h3 class="section-title">{{ t('feedbackDetail.techInfo') }}</h3>
           <div class="content-box tech-info">
             <div><strong>User Agent:</strong></div>
             <div>{{ feedback.user_agent }}</div>
@@ -327,6 +350,7 @@ import { ElMessage } from 'element-plus';
 import { getFeedbackDetail, updateFeedback } from '@/api/feedback';
 import type { Feedback, FeedbackStatus, ReportType } from '@/types/feedback';
 import { formatDate } from '@/utils/date';
+import { t } from '@/utils/i18n';
 
 const route = useRoute();
 const router = useRouter();
@@ -351,7 +375,7 @@ const fetchDetail = async () => {
     const res = await getFeedbackDetail(feedbackId.value);
     feedback.value = res;
   } catch (_error) {
-    ElMessage.error('获取反馈详情失败');
+    ElMessage.error(t('feedbackDetail.fetchFailed'));
     handleBack();
   } finally {
     loading.value = false;
@@ -365,14 +389,14 @@ const handleSubmit = async () => {
   submitting.value = true;
   try {
     await updateFeedback(feedbackId.value, form.value);
-    ElMessage.success('更新成功');
+    ElMessage.success(t('feedbackDetail.updateSuccess'));
     // 清空表单
     form.value.status = 'resolved';
     form.value.admin_reply = '';
     // 刷新详情
     await fetchDetail();
   } catch (_error) {
-    ElMessage.error('更新失败');
+    ElMessage.error(t('feedbackDetail.updateFailed'));
   } finally {
     submitting.value = false;
   }
@@ -384,10 +408,10 @@ const handleBack = () => {
 
 const getReportTypeLabel = (reportType: ReportType) => {
   const labels: Record<string, string> = {
-    copyright: '版权侵权内容投诉',
-    inappropriate: '不当内容举报投诉',
-    summary: '文章摘要问题反馈',
-    suggestion: '功能建议优化反馈',
+    copyright: t('feedbackDetail.reportTypeCopyright'),
+    inappropriate: t('feedbackDetail.reportTypeInappropriate'),
+    summary: t('feedbackDetail.reportTypeSummary'),
+    suggestion: t('feedbackDetail.reportTypeSuggestion'),
   };
   return labels[reportType] || reportType;
 };
@@ -407,9 +431,9 @@ const getReportTypeTagType = (reportType: ReportType): TagType => {
 
 const getStatusLabel = (status: FeedbackStatus) => {
   const labels: Record<FeedbackStatus, string> = {
-    pending: '待处理',
-    resolved: '已解决',
-    closed: '已关闭',
+    pending: t('feedbackDetail.statusPending'),
+    resolved: t('feedbackDetail.statusResolved'),
+    closed: t('feedbackDetail.statusClosed'),
   };
   return labels[status] || status;
 };
@@ -427,11 +451,11 @@ const getStatusTagType = (status: FeedbackStatus): TagType => {
  * 从URL中提取文件名
  */
 const getFileName = (url: string) => {
-  if (!url) return '未命名文件';
+  if (!url) return t('feedbackDetail.unnamedFile');
   try {
     const parts = url.split('/');
     const fileName = parts[parts.length - 1];
-    return fileName ? decodeURIComponent(fileName) : '未命名文件';
+    return fileName ? decodeURIComponent(fileName) : t('feedbackDetail.unnamedFile');
   } catch {
     return url;
   }

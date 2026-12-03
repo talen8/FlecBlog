@@ -24,15 +24,17 @@ watch(
 
 // 动态页面标题
 useHead({
-  title: () => (category.value ? `分类:${category.value.name}` : undefined),
+  title: () =>
+    category.value ? $t('seo.categoryTitlePrefix', { name: category.value.name }) : undefined,
 });
 
 useSeoMeta({
-  title: () => (category.value ? `分类 - ${category.value.name}` : '分类'),
+  title: () =>
+    category.value ? $t('seo.categoryTitle', { name: category.value.name }) : $t('nav.categories'),
   description: () =>
     category.value
-      ? `浏览 ${category.value.name} 分类下的 ${total.value} 篇文章，探索更多相关内容`
-      : '浏览分类下的文章',
+      ? $t('seo.categoryDescription', { name: category.value.name, n: total.value })
+      : $t('seo.categoryDescriptionFallback'),
 });
 
 // 处理分页变化
@@ -49,7 +51,7 @@ const handlePageChange = (p: number) => {
     <FeaturesArchiveArticleList
       v-if="category"
       :articles="articles"
-      :title="`分类 - ${category.name}`"
+      :title="$t('seo.categoryTitle', { name: category.name })"
       :total="total"
     />
 

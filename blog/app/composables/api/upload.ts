@@ -9,5 +9,5 @@ export const uploadFile = async (file: File, type: UploadType): Promise<UploadRe
   formData.append('type', type);
 
   const response = await post<ApiResponse<UploadResponse>>('/upload', formData);
-  return response.data;
+  return response.data as UploadResponse;
 };

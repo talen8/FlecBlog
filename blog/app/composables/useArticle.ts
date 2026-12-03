@@ -30,6 +30,7 @@ export function useCurrentArticle() {
 export function useArticle(slug: MaybeRefOrGetter<string>) {
   return useAsyncData(`article:${toValue(slug)}`, () => getArticleBySlug(toValue(slug)), {
     watch: [() => toValue(slug)],
+    dedupe: 'defer',
   });
 }
 

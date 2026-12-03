@@ -87,16 +87,16 @@ onMounted(() => {
   <div v-if="hasToc" class="card-widget">
     <div class="item-headline">
       <i class="ri-list-unordered" />
-      <span>目录</span>
+      <span>{{ $t('nav.toc') }}</span>
     </div>
 
-    <nav ref="tocListRef" class="toc-list" aria-label="文章目录">
+    <nav ref="tocListRef" class="toc-list" :aria-label="$t('nav.articleToc')">
       <button
         v-for="item in toc"
         :key="item.id"
         :data-toc-id="item.id"
         :class="['toc-item', `toc-level-${item.level}`, { active: activeId === item.id }]"
-        :aria-label="`跳转到 ${item.text}`"
+        :aria-label="$t('nav.jumpTo', { text: item.text })"
         :aria-current="activeId === item.id ? 'location' : undefined"
         @click="scrollToHeading(item.id)"
       >

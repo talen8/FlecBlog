@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { UserInfo, UserRole } from '~~/types';
+import type { UserRole } from '~~/types';
 
 definePageMeta({});
 
 const { title } = usePageSeo({
   path: '/profile',
-  title: '个人信息',
-  description: '管理和编辑您的个人资料、账户设置和登录方式',
+  title: $t('profile.title'),
+  description: $t('profile.description'),
 });
 
 const router = useRouter();
@@ -15,7 +15,8 @@ const toast = useToast();
 const { upload } = useUpload();
 const { getAvatarUrl } = useAvatar();
 const {
-  getUserProfile,
+  userInfo,
+  fetchUserInfo,
   updateUserProfile,
   changePassword,
   setPassword,
@@ -23,7 +24,6 @@ const {
   unbindOAuth,
 } = useUser();
 
-const userInfo = ref<UserInfo | null>(null);
 const showEditDialog = ref(false);
 const showBadgeDialog = ref(false);
 const showPasswordDialog = ref(false);
@@ -35,28 +35,27 @@ const unbindProvider = ref('');
 // ===== 通用验证函数 =====
 const validators = {
   nickname: (val: string) => {
-    if (!val.trim()) return '昵称不能为空';
-    if (val.length < 2 || val.length > 32) return '昵称长度需要在2-32个字符之间';
+    if (!val.trim()) return $t('profile.nicknameEmpty');
+    if (val.length < 2 || val.length > 32) return $t('profile.nicknameLength');
     return '';
   },
   email: (val: string) => {
-    if (!val.trim()) return '邮箱不能为空';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return '请输入正确的邮箱格式';
+    if (!val.trim()) return $t('profile.emailEmpty');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return $t('form.invalidEmail');
     return '';
   },
   website: (val: string) => {
-    if (val && !/^https?:\/\/.+/.test(val))
-      return '网站地址格式不正确，请以 http:// 或 https:// 开头';
+    if (val && !/^https?:\/\/.+/.test(val)) return $t('auth.invalidWebsitePrefix');
     return '';
   },
   badge: (val: string) => {
     const forbidden = ['站长', '博主', '管理员', 'admin', 'root', 'super_admin'];
-    if (forbidden.includes(val)) return '禁止使用该铭牌';
+    if (forbidden.includes(val)) return $t('profile.forbiddenName');
     return '';
   },
   password: (val: string, isNew = false) => {
-    if (!val) return isNew ? '请输入新密码' : '请输入密码';
-    if (val.length < 6 || val.length > 32) return '密码长度需要在6-32个字符之间';
+    if (!val) return isNew ? $t('form.enterNewPassword') : $t('form.enterPassword');
+    if (val.length < 6 || val.length > 32) return $t('profile.passwordLength');
     return '';
   },
 };
@@ -64,19 +63,11 @@ const validators = {
 // ===== 基础功能 =====
 const getRoleName = (role: UserRole): string => {
   const roleMap: Record<UserRole, string> = {
-    super_admin: '超级管理员',
-    admin: '管理员',
-    user: '普通用户',
+    super_admin: $t('common.superAdmin'),
+    admin: $t('common.admin'),
+    user: $t('common.normalUser'),
   };
   return roleMap[role] || role;
-};
-
-const fetchProfile = async () => {
-  try {
-    userInfo.value = await getUserProfile();
-  } catch (error) {
-    toast.error((error as Error).message);
-  }
 };
 
 const handleLogout = () => {
@@ -113,7 +104,7 @@ const handleAvatarUpload = async () => {
     try {
       uploading.value = true;
       editErrors.value = {};
-      const result = await upload(file, '用户头像');
+      const result = await upload(file, 'user_avatar');
       editForm.value.avatar = result.file_url;
     } catch (error: unknown) {
       editErrors.value.avatar = (error as Error).message;
@@ -145,7 +136,7 @@ const handleEditSubmit = async () => {
       website: website.trim() || undefined,
       avatar: editForm.value.avatar || undefined,
     });
-    toast.success('保存成功');
+    toast.success($t('common.saved'));
     setTimeout(() => {
       userInfo.value = data;
       showEditDialog.value = false;
@@ -180,7 +171,7 @@ const handleBadgeSubmit = async () => {
       email: userInfo.value!.email,
       badge: badge.value.trim() || undefined,
     });
-    toast.success('铭牌设置成功');
+    toast.success($t('profile.badgeSet'));
     setTimeout(() => {
       userInfo.value = data;
       showBadgeDialog.value = false;
@@ -206,32 +197,33 @@ const handlePasswordSubmit = async () => {
   passwordErrors.value = {};
   const { old_password, new_password, confirm_password } = passwordForm.value;
 
-  if (!old_password) return (passwordErrors.value.old_password = '请输入旧密码');
+  if (!old_password) return (passwordErrors.value.old_password = $t('form.enterOldPassword'));
 
   const pwdError = validators.password(new_password, true);
   if (pwdError) return (passwordErrors.value.new_password = pwdError);
 
-  if (!confirm_password) return (passwordErrors.value.confirm_password = '请确认新密码');
+  if (!confirm_password)
+    return (passwordErrors.value.confirm_password = $t('profile.confirmNewPassword'));
   if (new_password !== confirm_password)
-    return (passwordErrors.value.confirm_password = '两次输入的密码不一致');
+    return (passwordErrors.value.confirm_password = $t('profile.passwordMismatch'));
   if (old_password === new_password)
-    return (passwordErrors.value.new_password = '新密码不能与旧密码相同');
+    return (passwordErrors.value.new_password = $t('profile.newPasswordSame'));
 
   passwordLoading.value = true;
   try {
     await changePassword({ old_password, new_password });
-    toast.success('密码修改成功，请重新登录');
+    toast.success($t('profile.passwordChanged'));
     showPasswordDialog.value = false;
     setTimeout(() => {
       logoutUser();
       router.push('/');
     }, 1500);
   } catch (error: unknown) {
-    const errorMsg = (error as Error).message;
-    if (errorMsg.includes('原密码')) {
-      passwordErrors.value.old_password = '原密码错误';
+    const errorKey = (error as { data?: { message_key?: string } }).data?.message_key;
+    if (errorKey === 'error.oldPasswordIncorrect') {
+      passwordErrors.value.old_password = $t('profile.wrongOldPassword');
     } else {
-      toast.error(errorMsg);
+      toast.error((error as Error).message);
     }
   } finally {
     passwordLoading.value = false;
@@ -255,16 +247,17 @@ const handleSetPasswordSubmit = async () => {
   const pwdError = validators.password(password, true);
   if (pwdError) return (setPasswordErrors.value.password = pwdError);
 
-  if (!confirm_password) return (setPasswordErrors.value.confirm_password = '请确认密码');
+  if (!confirm_password)
+    return (setPasswordErrors.value.confirm_password = $t('profile.confirmPassword'));
   if (password !== confirm_password)
-    return (setPasswordErrors.value.confirm_password = '两次输入的密码不一致');
+    return (setPasswordErrors.value.confirm_password = $t('profile.passwordMismatch'));
 
   setPasswordLoading.value = true;
   try {
     await setPassword({ password, confirm_password });
-    toast.success('密码设置成功');
+    toast.success($t('profile.passwordSet'));
     showSetPasswordDialog.value = false;
-    await fetchProfile(); // 刷新用户信息
+    await fetchUserInfo(); // 刷新用户信息
   } catch (error: unknown) {
     toast.error((error as Error).message);
   } finally {
@@ -305,7 +298,7 @@ const handleLoginMethodClick = (provider: string, enabled: boolean) => {
     // 已绑定，检查是否可以解绑
     const loginCount = getLoginMethodCount();
     if (loginCount <= 1) {
-      toast.warning('至少保留一种登录方式，无法解绑');
+      toast.warning($t('auth.atLeastOneMethod'));
       return;
     }
     // 显示解绑对话框
@@ -359,9 +352,11 @@ const handleUnbindSubmit = async () => {
   unbindLoading.value = true;
   try {
     await unbindOAuth(unbindProvider.value);
-    toast.success(`已解绑 ${getProviderName(unbindProvider.value)}`);
+    toast.success(
+      $t('profile.unbindProvider', { provider: getProviderName(unbindProvider.value) })
+    );
     showUnbindDialog.value = false;
-    await fetchProfile();
+    await fetchUserInfo();
   } catch (error: unknown) {
     toast.error((error as Error).message);
   } finally {
@@ -372,24 +367,25 @@ const handleUnbindSubmit = async () => {
 const handleDeactivateSubmit = async () => {
   deactivateErrors.value = {};
   if (!deactivateConfirmed.value)
-    return (deactivateErrors.value.confirmed = '请确认您已了解注销账户的后果');
-  if (!deactivatePassword.value) return (deactivateErrors.value.password = '请输入密码以确认身份');
+    return (deactivateErrors.value.confirmed = $t('profile.deactivateConfirm'));
+  if (!deactivatePassword.value)
+    return (deactivateErrors.value.password = $t('profile.confirmIdentity'));
 
   deactivateLoading.value = true;
   try {
     await deactivateAccount({ password: deactivatePassword.value });
-    toast.success('账户注销成功');
+    toast.success($t('profile.deactivated'));
     showDeactivateDialog.value = false;
     setTimeout(() => {
       logoutUser();
       router.push('/');
     }, 1500);
   } catch (error: unknown) {
-    const errorMsg = (error as Error).message;
-    if (errorMsg.includes('密码') || errorMsg.includes('password')) {
-      deactivateErrors.value.password = '密码错误，请重新输入';
+    const errorKey = (error as { data?: { message_key?: string } }).data?.message_key;
+    if (errorKey === 'error.passwordIncorrect') {
+      deactivateErrors.value.password = $t('profile.wrongPassword');
     } else {
-      toast.error(errorMsg);
+      toast.error((error as Error).message);
     }
   } finally {
     deactivateLoading.value = false;
@@ -404,19 +400,19 @@ onMounted(async () => {
 
   // 只在客户端获取需要认证的数据
   if (import.meta.client) {
-    await fetchProfile();
+    if (!userInfo.value) await fetchUserInfo();
 
     // 处理 OAuth 绑定回调消息
     const bindStatus = route.query.bind as string;
     const provider = route.query.provider as string;
 
     if (bindStatus === 'success' && provider) {
-      toast.success(`已成功绑定 ${getProviderName(provider)}`);
+      toast.success($t('profile.bindProvider', { provider: getProviderName(provider) }));
       // 清除 URL 参数
       router.replace({ path: '/profile' });
     } else if (bindStatus === 'error') {
       const message = route.query.message as string;
-      toast.error(message || '绑定失败');
+      toast.error(message || $t('profile.bindFailed'));
       router.replace({ path: '/profile' });
     }
   }
@@ -431,36 +427,36 @@ onMounted(async () => {
       <!-- 基础信息 -->
       <div class="info-card">
         <div class="card-header">
-          <h3 class="card-title">基础信息</h3>
+          <h3 class="card-title">{{ $t('profile.basicInfo') }}</h3>
           <button class="btn-primary" @click="showEditDialog = true">
-            <i class="ri-edit-line" /> 编辑资料
+            <i class="ri-edit-line" /> {{ $t('profile.editProfile') }}
           </button>
         </div>
         <div class="info-list">
           <div class="info-item">
-            <span class="label">头像</span>
+            <span class="label">{{ $t('common.avatar') }}</span>
             <span class="value">
               <NuxtImg
                 :src="getAvatarUrl(userInfo)"
-                alt="头像"
+                :alt="$t('common.avatar')"
                 class="avatar-preview"
                 loading="lazy"
               />
             </span>
           </div>
           <div class="info-item">
-            <span class="label">昵称</span>
-            <span class="value">{{ userInfo.nickname || '未设置' }}</span>
+            <span class="label">{{ $t('auth.nickname') }}</span>
+            <span class="value">{{ userInfo.nickname || $t('common.unset') }}</span>
           </div>
           <div class="info-item">
-            <span class="label">邮箱</span>
+            <span class="label">{{ $t('auth.email') }}</span>
             <span class="value">{{ userInfo.email }}</span>
           </div>
           <div class="info-item">
-            <span class="label">个人网站</span>
+            <span class="label">{{ $t('profile.personalSite') }}</span>
             <span class="value">
               <span v-if="userInfo.website">{{ userInfo.website }}</span>
-              <span v-else class="empty">未设置</span>
+              <span v-else class="empty">{{ $t('common.unset') }}</span>
             </span>
           </div>
         </div>
@@ -468,20 +464,24 @@ onMounted(async () => {
 
       <!-- 账户信息 -->
       <div class="info-card">
-        <h3 class="card-title">账户信息</h3>
+        <h3 class="card-title">{{ $t('profile.accountInfo') }}</h3>
         <div class="info-list">
           <div class="info-item">
-            <span class="label">铭牌标识</span>
+            <span class="label">{{ $t('profile.badgeLabel') }}</span>
             <span class="value">
               <span v-if="userInfo.badge" class="badge-text">{{ userInfo.badge }}</span>
-              <span v-else class="empty">未设置</span>
-              <button class="btn-icon" title="设置铭牌" @click="showBadgeDialog = true">
+              <span v-else class="empty">{{ $t('common.unset') }}</span>
+              <button
+                class="btn-icon"
+                :title="$t('profile.setBadge')"
+                @click="showBadgeDialog = true"
+              >
                 <i class="ri-settings-4-line" />
               </button>
             </span>
           </div>
           <div class="info-item">
-            <span class="label">登录方式</span>
+            <span class="label">{{ $t('auth.loginMethods') }}</span>
             <span class="value">
               <div class="login-methods">
                 <!-- 密码登录方式 -->
@@ -492,7 +492,11 @@ onMounted(async () => {
                     disabled: !userInfo?.has_password,
                     clickable: !userInfo?.has_password,
                   }"
-                  :title="userInfo?.has_password ? '密码登录' : '设置密码'"
+                  :title="
+                    userInfo?.has_password
+                      ? $t('profile.passwordLogin')
+                      : $t('profile.setPasswordAction')
+                  "
                   @click="handleLoginMethodClick('password', userInfo?.has_password ?? false)"
                 >
                   <i class="ri-lock-password-line" />
@@ -509,10 +513,10 @@ onMounted(async () => {
                   }"
                   :title="
                     oauthBindLoading === 'github'
-                      ? '绑定中...'
+                      ? $t('common.binding')
                       : userInfo?.linked_oauths?.includes('github')
                         ? 'GitHub'
-                        : '绑定GitHub'
+                        : $t('profile.bindGitHub')
                   "
                   @click="
                     oauthBindLoading
@@ -538,10 +542,10 @@ onMounted(async () => {
                   }"
                   :title="
                     oauthBindLoading === 'google'
-                      ? '绑定中...'
+                      ? $t('common.binding')
                       : userInfo?.linked_oauths?.includes('google')
                         ? 'Google'
-                        : '绑定Google'
+                        : $t('profile.bindGoogle')
                   "
                   @click="
                     oauthBindLoading
@@ -567,10 +571,10 @@ onMounted(async () => {
                   }"
                   :title="
                     oauthBindLoading === 'qq'
-                      ? '绑定中...'
+                      ? $t('common.binding')
                       : userInfo?.linked_oauths?.includes('qq')
                         ? 'QQ'
-                        : '绑定QQ'
+                        : $t('profile.bindQQ')
                   "
                   @click="
                     oauthBindLoading
@@ -596,10 +600,10 @@ onMounted(async () => {
                   }"
                   :title="
                     oauthBindLoading === 'microsoft'
-                      ? '绑定中...'
+                      ? $t('common.binding')
                       : userInfo?.linked_oauths?.includes('microsoft')
                         ? 'Microsoft'
-                        : '绑定Microsoft'
+                        : $t('profile.bindMicrosoft')
                   "
                   @click="
                     oauthBindLoading
@@ -625,10 +629,10 @@ onMounted(async () => {
                   }"
                   :title="
                     oauthBindLoading === 'oidc'
-                      ? '绑定中...'
+                      ? $t('common.binding')
                       : userInfo?.linked_oauths?.includes('oidc')
                         ? 'OIDC'
-                        : '绑定OIDC'
+                        : $t('profile.bindOIDC')
                   "
                   @click="
                     oauthBindLoading
@@ -646,15 +650,15 @@ onMounted(async () => {
             </span>
           </div>
           <div class="info-item">
-            <span class="label">角色权限</span>
+            <span class="label">{{ $t('profile.rolePermissions') }}</span>
             <span class="value">{{ getRoleName(userInfo.role) }}</span>
           </div>
           <div class="info-item">
-            <span class="label">注册时间</span>
+            <span class="label">{{ $t('profile.registeredAt') }}</span>
             <span class="value">{{ formatFriendly(userInfo.created_at) }}</span>
           </div>
           <div class="info-item">
-            <span class="label">最后登录</span>
+            <span class="label">{{ $t('profile.lastLogin') }}</span>
             <span class="value">{{ formatFriendly(userInfo.last_login) }}</span>
           </div>
         </div>
@@ -662,16 +666,16 @@ onMounted(async () => {
 
       <!-- 账户管理 -->
       <div class="info-card danger-zone">
-        <h3 class="card-title">账户管理</h3>
+        <h3 class="card-title">{{ $t('profile.accountManagement') }}</h3>
         <div class="info-list">
           <div class="info-item">
             <div class="action-item">
               <div class="action-info">
-                <span class="action-title">退出登录</span>
-                <span class="action-desc">退出当前账户，需要重新登录</span>
+                <span class="action-title">{{ $t('auth.logout') }}</span>
+                <span class="action-desc">{{ $t('profile.logoutDesc') }}</span>
               </div>
               <button class="btn-secondary" @click="handleLogout">
-                <i class="ri-logout-box-line" /> 退出
+                <i class="ri-logout-box-line" /> {{ $t('profile.logout') }}
               </button>
             </div>
           </div>
@@ -679,10 +683,14 @@ onMounted(async () => {
             <div class="action-item">
               <div class="action-info">
                 <span class="action-title">{{
-                  userInfo?.has_password ? '修改密码' : '设置密码'
+                  userInfo?.has_password
+                    ? $t('profile.changePassword')
+                    : $t('profile.setPasswordAction')
                 }}</span>
                 <span class="action-desc">{{
-                  userInfo?.has_password ? '修改账户登录密码' : '设置账户登录密码'
+                  userInfo?.has_password
+                    ? $t('profile.changeAccountPassword')
+                    : $t('profile.setAccountPassword')
                 }}</span>
               </div>
               <button
@@ -690,21 +698,21 @@ onMounted(async () => {
                 class="btn-secondary"
                 @click="showPasswordDialog = true"
               >
-                <i class="ri-lock-password-line" /> 修改密码
+                <i class="ri-lock-password-line" /> {{ $t('profile.changePassword') }}
               </button>
               <button v-else class="btn-secondary" @click="showSetPasswordDialog = true">
-                <i class="ri-lock-password-line" /> 设置密码
+                <i class="ri-lock-password-line" /> {{ $t('profile.setPasswordAction') }}
               </button>
             </div>
           </div>
           <div class="info-item">
             <div class="action-item">
               <div class="action-info">
-                <span class="action-title">注销账户</span>
-                <span class="action-desc">永久删除账户及所有数据，此操作不可恢复</span>
+                <span class="action-title">{{ $t('profile.deactivateAccount') }}</span>
+                <span class="action-desc">{{ $t('profile.deactivateDesc') }}</span>
               </div>
               <button class="btn-danger" @click="showDeactivateDialog = true">
-                <i class="ri-delete-bin-line" /> 注销账户
+                <i class="ri-delete-bin-line" /> {{ $t('profile.deactivateAccount') }}
               </button>
             </div>
           </div>
@@ -715,10 +723,10 @@ onMounted(async () => {
     <!-- 编辑资料对话框 -->
     <UiBaseDialog
       v-model="showEditDialog"
-      title="编辑个人信息"
+      :title="$t('profile.editPersonalInfo')"
       style="--dialog-width: 500px"
       :loading="editLoading"
-      confirm-text="保存"
+      :confirm-text="$t('common.save')"
       @confirm="handleEditSubmit"
     >
       <form
@@ -726,54 +734,54 @@ onMounted(async () => {
         @submit.prevent="handleEditSubmit"
       >
         <div class="form-group">
-          <label>头像</label>
+          <label>{{ $t('common.avatar') }}</label>
           <div class="avatar-section">
             <NuxtImg
               :src="editForm.avatar || (userInfo ? getAvatarUrl(userInfo) : '')"
-              alt="头像"
+              :alt="$t('common.avatar')"
               loading="lazy"
             />
             <button type="button" :disabled="uploading || editLoading" @click="handleAvatarUpload">
-              {{ uploading ? '上传中...' : '更换头像' }}
+              {{ uploading ? $t('common.uploading') : $t('profile.changeAvatar') }}
             </button>
           </div>
           <p v-if="editErrors.avatar" class="error-message">{{ editErrors.avatar }}</p>
         </div>
 
         <div class="form-group">
-          <label class="form-label">昵称</label>
+          <label class="form-label">{{ $t('auth.nickname') }}</label>
           <input
             v-model="editForm.nickname"
             type="text"
             class="form-input"
             :class="{ error: editErrors.nickname }"
-            placeholder="请输入昵称（2-32个字符）"
+            :placeholder="$t('profile.nicknamePlaceholder')"
             :disabled="editLoading"
           />
           <p v-if="editErrors.nickname" class="error-message">{{ editErrors.nickname }}</p>
         </div>
 
         <div class="form-group">
-          <label class="form-label">邮箱</label>
+          <label class="form-label">{{ $t('auth.email') }}</label>
           <input
             v-model="editForm.email"
             type="email"
             class="form-input"
             :class="{ error: editErrors.email }"
-            placeholder="请输入邮箱"
+            :placeholder="$t('form.enterEmail')"
             :disabled="editLoading"
           />
           <p v-if="editErrors.email" class="error-message">{{ editErrors.email }}</p>
         </div>
 
         <div class="form-group">
-          <label class="form-label">网站</label>
+          <label class="form-label">{{ $t('profile.websiteLabel') }}</label>
           <input
             v-model="editForm.website"
             type="url"
             class="form-input"
             :class="{ error: editErrors.website }"
-            placeholder="https://example.com（选填）"
+            :placeholder="$t('profile.websitePlaceholder')"
             :disabled="editLoading"
           />
           <p v-if="editErrors.website" class="error-message">{{ editErrors.website }}</p>
@@ -784,9 +792,9 @@ onMounted(async () => {
     <!-- 铭牌设置对话框 -->
     <UiBaseDialog
       v-model="showBadgeDialog"
-      title="设置铭牌标识"
+      :title="$t('profile.badgeTitle')"
       :loading="badgeLoading"
-      confirm-text="保存"
+      :confirm-text="$t('common.save')"
       style="--dialog-width: 400px"
       @confirm="handleBadgeSubmit"
     >
@@ -800,7 +808,7 @@ onMounted(async () => {
             type="text"
             class="form-input"
             :class="{ error: badgeError }"
-            placeholder="请输入铭牌内容"
+            :placeholder="$t('profile.badgePlaceholder')"
             :disabled="badgeLoading"
           />
           <p v-if="badgeError" class="error-message">{{ badgeError }}</p>
@@ -811,9 +819,9 @@ onMounted(async () => {
     <!-- 修改密码对话框 -->
     <UiBaseDialog
       v-model="showPasswordDialog"
-      title="修改密码"
+      :title="$t('profile.changePassword')"
       :loading="passwordLoading"
-      confirm-text="确认修改"
+      :confirm-text="$t('profile.confirmEdit')"
       @confirm="handlePasswordSubmit"
     >
       <form
@@ -821,13 +829,13 @@ onMounted(async () => {
         @submit.prevent="handlePasswordSubmit"
       >
         <div class="form-group">
-          <label class="form-label">旧密码</label>
+          <label class="form-label">{{ $t('auth.oldPassword') }}</label>
           <input
             v-model="passwordForm.old_password"
             type="password"
             class="form-input"
             :class="{ error: passwordErrors.old_password }"
-            placeholder="请输入旧密码"
+            :placeholder="$t('form.enterOldPassword')"
             :disabled="passwordLoading"
             autocomplete="current-password"
           />
@@ -837,13 +845,13 @@ onMounted(async () => {
         </div>
 
         <div class="form-group">
-          <label class="form-label">新密码</label>
+          <label class="form-label">{{ $t('auth.newPassword') }}</label>
           <input
             v-model="passwordForm.new_password"
             type="password"
             class="form-input"
             :class="{ error: passwordErrors.new_password }"
-            placeholder="请输入新密码（6-32个字符）"
+            :placeholder="$t('profile.newPasswordPlaceholder')"
             :disabled="passwordLoading"
             autocomplete="new-password"
           />
@@ -853,13 +861,13 @@ onMounted(async () => {
         </div>
 
         <div class="form-group">
-          <label class="form-label">确认新密码</label>
+          <label class="form-label">{{ $t('profile.confirmNewPasswordLabel') }}</label>
           <input
             v-model="passwordForm.confirm_password"
             type="password"
             class="form-input"
             :class="{ error: passwordErrors.confirm_password }"
-            placeholder="请再次输入新密码"
+            :placeholder="$t('profile.confirmPasswordPlaceholder')"
             :disabled="passwordLoading"
             autocomplete="new-password"
           />
@@ -870,7 +878,7 @@ onMounted(async () => {
 
         <div class="tip">
           <i class="ri-information-line" />
-          <span>密码修改成功后，系统将自动退出登录，请使用新密码重新登录</span>
+          <span>{{ $t('profile.logoutNotice') }}</span>
         </div>
       </form>
     </UiBaseDialog>
@@ -878,16 +886,16 @@ onMounted(async () => {
     <!-- 注销账户对话框 -->
     <UiBaseDialog
       v-model="showDeactivateDialog"
-      title="注销账户"
+      :title="$t('profile.deactivateAccount')"
       style="--dialog-width: 520px"
       :loading="deactivateLoading"
-      confirm-text="确认注销"
+      :confirm-text="$t('profile.confirmDeleteAccount')"
       @confirm="handleDeactivateSubmit"
     >
       <div style="display: flex; flex-direction: column; gap: 24px">
         <div class="warning">
-          <p class="warning-title">⚠️ 请谨慎操作，此操作不可恢复！</p>
-          <p>注销账户后，您将无法再登录此账户，您的个人信息将被永久删除。</p>
+          <p class="warning-title">{{ $t('profile.warningTitle') }}</p>
+          <p>{{ $t('profile.deactivateNotice') }}</p>
         </div>
 
         <form
@@ -897,7 +905,7 @@ onMounted(async () => {
           <div class="form-group">
             <label class="checkbox-label">
               <input v-model="deactivateConfirmed" type="checkbox" :disabled="deactivateLoading" />
-              <span>我已充分了解注销账户的后果，并确认要注销我的账户</span>
+              <span>{{ $t('profile.deactivateAgree') }}</span>
             </label>
             <p v-if="deactivateErrors.confirmed" class="error-message">
               {{ deactivateErrors.confirmed }}
@@ -905,13 +913,13 @@ onMounted(async () => {
           </div>
 
           <div class="form-group">
-            <label class="form-label">输入密码以确认</label>
+            <label class="form-label">{{ $t('profile.confirmInputPassword') }}</label>
             <input
               v-model="deactivatePassword"
               type="password"
               class="form-input"
               :class="{ error: deactivateErrors.password }"
-              placeholder="请输入您的账户密码"
+              :placeholder="$t('profile.accountPasswordPlaceholder')"
               :disabled="deactivateLoading"
               autocomplete="current-password"
             />
@@ -926,24 +934,24 @@ onMounted(async () => {
     <!-- 解绑 OAuth 对话框 -->
     <UiBaseDialog
       v-model="showUnbindDialog"
-      :title="`解绑 ${getProviderName(unbindProvider)}`"
+      :title="$t('profile.unbindProvider', { provider: getProviderName(unbindProvider) })"
       style="--dialog-width: 400px"
       :loading="unbindLoading"
-      confirm-text="确认解绑"
+      :confirm-text="$t('auth.confirmUnbind')"
       @confirm="handleUnbindSubmit"
     >
       <div style="display: flex; flex-direction: column; gap: 16px">
-        <p>确定要解绑 {{ getProviderName(unbindProvider) }} 登录方式吗？</p>
-        <p class="dialog-hint">解绑后，您将无法使用该方式登录。需至少保留一种登录方式。</p>
+        <p>{{ $t('profile.unbindConfirm', { provider: getProviderName(unbindProvider) }) }}</p>
+        <p class="dialog-hint">{{ $t('profile.unbindHint') }}</p>
       </div>
     </UiBaseDialog>
 
     <!-- 设置密码对话框（OAuth 用户首次设置密码）-->
     <UiBaseDialog
       v-model="showSetPasswordDialog"
-      title="设置密码"
+      :title="$t('profile.setPasswordAction')"
       :loading="setPasswordLoading"
-      confirm-text="确认设置"
+      :confirm-text="$t('profile.confirmSetup')"
       @confirm="handleSetPasswordSubmit"
     >
       <form
@@ -952,17 +960,17 @@ onMounted(async () => {
       >
         <div class="tip">
           <i class="ri-information-line" />
-          <span>设置密码后可使用邮箱+密码登录</span>
+          <span>{{ $t('profile.setPasswordHint') }}</span>
         </div>
 
         <div class="form-group">
-          <label class="form-label">设置密码</label>
+          <label class="form-label">{{ $t('profile.setPasswordAction') }}</label>
           <input
             v-model="setPasswordForm.password"
             type="password"
             class="form-input"
             :class="{ error: setPasswordErrors.password }"
-            placeholder="请输入密码（6-32个字符）"
+            :placeholder="$t('form.enterPasswordRange')"
             :disabled="setPasswordLoading"
             autocomplete="new-password"
           />
@@ -972,13 +980,13 @@ onMounted(async () => {
         </div>
 
         <div class="form-group">
-          <label class="form-label">确认密码</label>
+          <label class="form-label">{{ $t('auth.confirmPassword') }}</label>
           <input
             v-model="setPasswordForm.confirm_password"
             type="password"
             class="form-input"
             :class="{ error: setPasswordErrors.confirm_password }"
-            placeholder="请再次输入密码"
+            :placeholder="$t('form.reEnterPassword')"
             :disabled="setPasswordLoading"
             autocomplete="new-password"
           />

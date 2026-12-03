@@ -18,8 +18,8 @@ const emailError = ref('');
 
 // 邮箱验证
 const validateEmail = (val: string) => {
-  if (!val.trim()) return '请输入邮箱';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return '请输入正确的邮箱格式';
+  if (!val.trim()) return $t('form.enterEmail');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return $t('form.invalidEmail');
   return '';
 };
 
@@ -33,7 +33,7 @@ const handleSubmit = async () => {
     await updateUserProfile({
       email: email.value.trim(),
     });
-    toast.success('邮箱绑定成功');
+    toast.success($t('auth.emailBound'));
     emit('success');
     emit('update:modelValue', false);
   } catch (error: unknown) {
@@ -72,15 +72,15 @@ watch(
 
           <div class="modal-header">
             <i class="ri-mail-send-line header-icon" />
-            <h3>绑定邮箱</h3>
+            <h3>{{ $t('auth.bindEmail') }}</h3>
           </div>
 
           <div class="modal-body">
-            <p class="description">绑定真实邮箱后，您可以：</p>
+            <p class="description">{{ $t('auth.bindEmailIntro') }}</p>
             <ul class="benefits">
-              <li><i class="ri-notification-3-line" />及时接收评论回复通知</li>
-              <li><i class="ri-lock-password-line" />使用邮箱+密码登录</li>
-              <li><i class="ri-key-2-line" />找回密码时使用</li>
+              <li><i class="ri-notification-3-line" />{{ $t('auth.bindEmailBenefit1') }}</li>
+              <li><i class="ri-lock-password-line" />{{ $t('auth.bindEmailBenefit2') }}</li>
+              <li><i class="ri-key-2-line" />{{ $t('auth.bindEmailBenefit3') }}</li>
             </ul>
 
             <form class="bind-form" @submit.prevent="handleSubmit">
@@ -90,7 +90,7 @@ watch(
                   type="email"
                   class="form-input"
                   :class="{ error: emailError }"
-                  placeholder="请输入您的邮箱"
+                  :placeholder="$t('form.enterYourEmail')"
                   :disabled="loading"
                 />
                 <p v-if="emailError" class="error-message">{{ emailError }}</p>
@@ -103,10 +103,10 @@ watch(
                   :disabled="loading"
                   @click="handleRemindLater"
                 >
-                  稍后再说
+                  {{ $t('common.later') }}
                 </button>
                 <button type="submit" class="btn-primary" :disabled="loading">
-                  {{ loading ? '绑定中...' : '确认绑定' }}
+                  {{ loading ? $t('common.binding') : $t('auth.confirmBind') }}
                 </button>
               </div>
             </form>

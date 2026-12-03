@@ -32,11 +32,13 @@ func NewFeedbackHandler(service *service.FeedbackService) *FeedbackHandler {
 //	@Produce	json
 //	@Param		feedback	body		dto.SubmitFeedbackRequest	true	"反馈信息"
 //	@Success	200			{object}	response.Response{data=dto.FeedbackResponse}
+//	@Failure	400			{object}	response.Response
+//	@Failure	500			{object}	response.Response
 //	@Router		/api/v1/feedback [post]
 func (h *FeedbackHandler) Submit(c *gin.Context) {
 	var req dto.SubmitFeedbackRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
@@ -46,7 +48,7 @@ func (h *FeedbackHandler) Submit(c *gin.Context) {
 
 	feedback, err := h.service.Submit(c.Request.Context(), &req, ip, userAgent)
 	if err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 
@@ -62,17 +64,19 @@ func (h *FeedbackHandler) Submit(c *gin.Context) {
 //	@Produce	json
 //	@Param		ticket_no	path		string	true	"工单号"
 //	@Success	200			{object}	response.Response{data=dto.FeedbackResponse}
+//	@Failure	400			{object}	response.Response
+//	@Failure	404			{object}	response.Response
 //	@Router		/api/v1/feedback/ticket/{ticket_no} [get]
 func (h *FeedbackHandler) GetByTicketNo(c *gin.Context) {
 	ticketNo := c.Param("ticket_no")
 	if ticketNo == "" {
-		response.Error(c, errcode.InvalidParams.WithDetails("工单号不能为空"))
+		response.Error(c, errcode.InvalidTicketNo)
 		return
 	}
 
 	feedback, err := h.service.GetByTicketNo(c.Request.Context(), ticketNo)
 	if err != nil {
-		response.Error(c, errcode.NotFound.WithDetails("未找到该工单"))
+		response.Error(c, errcode.NotFound)
 		return
 	}
 
@@ -96,17 +100,21 @@ func (h *FeedbackHandler) GetByTicketNo(c *gin.Context) {
 //	@Param		start_time	query		string	false	"反馈开始时间（格式：2006-01-02）"
 //	@Param		end_time	query		string	false	"反馈结束时间（格式：2006-01-02）"
 //	@Success	200			{object}	response.Response{data=response.PageResult{list=[]dto.FeedbackResponse}}
+//	@Failure	400			{object}	response.Response
+//	@Failure	401			{object}	response.Response
+//	@Failure	403			{object}	response.Response
+//	@Failure	500			{object}	response.Response
 //	@Router		/api/v1/admin/feedback [get]
 func (h *FeedbackHandler) List(c *gin.Context) {
 	var req dto.FeedbackQueryRequest
 	if err := c.ShouldBindQuery(&req); err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
 	feedbacks, total, err := h.service.List(c.Request.Context(), &req)
 	if err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 
@@ -127,17 +135,21 @@ func (h *FeedbackHandler) List(c *gin.Context) {
 //	@Security	BearerAuth
 //	@Param		id	path		int	true	"反馈ID"
 //	@Success	200	{object}	response.Response{data=dto.FeedbackResponse}
+//	@Failure	400	{object}	response.Response
+//	@Failure	401	{object}	response.Response
+//	@Failure	403	{object}	response.Response
+//	@Failure	500	{object}	response.Response
 //	@Router		/api/v1/admin/feedback/{id} [get]
 func (h *FeedbackHandler) Get(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails("无效的反馈ID"))
+		response.Error(c, errcode.InvalidID)
 		return
 	}
 
 	feedback, err := h.service.Get(c.Request.Context(), uint(id))
 	if err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 
@@ -154,22 +166,26 @@ func (h *FeedbackHandler) Get(c *gin.Context) {
 //	@Param		id			path		int							true	"反馈ID"
 //	@Param		feedback	body		dto.UpdateFeedbackRequest	true	"更新信息"
 //	@Success	200			{object}	response.Response
+//	@Failure	400			{object}	response.Response
+//	@Failure	401			{object}	response.Response
+//	@Failure	403			{object}	response.Response
+//	@Failure	500			{object}	response.Response
 //	@Router		/api/v1/admin/feedback/{id} [put]
 func (h *FeedbackHandler) Update(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails("无效的反馈ID"))
+		response.Error(c, errcode.InvalidID)
 		return
 	}
 
 	var req dto.UpdateFeedbackRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails(err.Error()))
+		response.Error(c, errcode.InvalidParams)
 		return
 	}
 
 	if err := h.service.Update(c.Request.Context(), uint(id), &req); err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 
@@ -185,16 +201,20 @@ func (h *FeedbackHandler) Update(c *gin.Context) {
 //	@Security	BearerAuth
 //	@Param		id	path		int	true	"反馈ID"
 //	@Success	200	{object}	response.Response
+//	@Failure	400	{object}	response.Response
+//	@Failure	401	{object}	response.Response
+//	@Failure	403	{object}	response.Response
+//	@Failure	500	{object}	response.Response
 //	@Router		/api/v1/admin/feedback/{id} [delete]
 func (h *FeedbackHandler) Delete(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
-		response.Error(c, errcode.InvalidParams.WithDetails("无效的反馈ID"))
+		response.Error(c, errcode.InvalidID)
 		return
 	}
 
 	if err := h.service.Delete(c.Request.Context(), uint(id)); err != nil {
-		response.Error(c, errcode.ServerError.WithDetails(err.Error()))
+		response.Error(c, errcode.ServerError)
 		return
 	}
 

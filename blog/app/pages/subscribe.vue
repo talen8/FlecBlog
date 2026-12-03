@@ -5,8 +5,8 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/subscribe',
-  title: '订阅本站',
-  description: '通过公众号、邮件或RSS订阅本站，第一时间获取最新文章更新',
+  title: $t('nav.subscribeSite'),
+  description: $t('subscribe.description'),
 });
 
 const route = useRoute();
@@ -51,9 +51,9 @@ onMounted(() => {
 const handleCopy = async (text: string, key: string) => {
   try {
     await copyToClipboard(text);
-    copyLabel.value[key] = '已复制';
+    copyLabel.value[key] = $t('common.copied');
   } catch {
-    copyLabel.value[key] = '复制失败';
+    copyLabel.value[key] = $t('common.copyFailed');
   }
 
   clearTimeout(copyTimer);
@@ -85,7 +85,7 @@ const handleUnsubscribe = async (token: string) => {
   try {
     await unsubscribe(token);
     unsubscribeSuccess.value = true;
-    unsubscribeMessage.value = '退订成功！';
+    unsubscribeMessage.value = $t('subscribe.unsubscribed');
   } catch (error: unknown) {
     unsubscribeSuccess.value = false;
     unsubscribeMessage.value = (error as Error).message;
@@ -103,7 +103,7 @@ const closeUnsubscribeDialog = () => {
 <template>
   <div id="subscribe-page">
     <h1 class="page-title">{{ title }}</h1>
-    <div class="page-subtitle">选择您喜欢的订阅方式，随时获取最新更新</div>
+    <div class="page-subtitle">{{ $t('subscribe.subtitle') }}</div>
 
     <!-- 订阅方式卡片 -->
     <div class="subscribe-list">
@@ -111,13 +111,15 @@ const closeUnsubscribeDialog = () => {
       <button
         type="button"
         class="subscribe-item subscribe-wechat"
-        title="公众号"
+        :title="$t('subscribe.wechatTitle')"
         @click="showWechatDialog = true"
       >
-        <div class="subscribe-description">推送精选文章<br />推送全文</div>
+        <div class="subscribe-description">
+          {{ $t('subscribe.featuredOrFull') }}<br />{{ $t('subscribe.fullText') }}
+        </div>
         <div class="subscribe-info-group">
-          <div class="subscribe-title">公众号订阅</div>
-          <div class="subscribe-info">推荐的订阅方式</div>
+          <div class="subscribe-title">{{ $t('subscribe.wechatSub') }}</div>
+          <div class="subscribe-info">{{ $t('subscribe.recommended') }}</div>
           <i class="ri-wechat-fill subscribe-icon" />
         </div>
       </button>
@@ -126,7 +128,7 @@ const closeUnsubscribeDialog = () => {
       <button
         type="button"
         class="subscribe-item subscribe-mail"
-        title="邮件订阅"
+        :title="$t('subscribe.emailSub')"
         @click="
           showSubscribeDialog = true;
           email = '';
@@ -134,10 +136,12 @@ const closeUnsubscribeDialog = () => {
           subscribeError = '';
         "
       >
-        <div class="subscribe-description">推送全部文章<br />推送简介</div>
+        <div class="subscribe-description">
+          {{ $t('subscribe.allOrBrief') }}<br />{{ $t('subscribe.articleBrief') }}
+        </div>
         <div class="subscribe-info-group">
-          <div class="subscribe-title">邮件订阅</div>
-          <div class="subscribe-info">推荐的订阅方式</div>
+          <div class="subscribe-title">{{ $t('subscribe.emailSub') }}</div>
+          <div class="subscribe-info">{{ $t('subscribe.recommended') }}</div>
           <i class="ri-mail-fill subscribe-icon" />
         </div>
       </button>
@@ -149,10 +153,12 @@ const closeUnsubscribeDialog = () => {
         title="RSS"
         @click="showRSSDialog = true"
       >
-        <div class="subscribe-description">推送全部文章<br />推送简介</div>
+        <div class="subscribe-description">
+          {{ $t('subscribe.allOrBrief') }}<br />{{ $t('subscribe.articleBrief') }}
+        </div>
         <div class="subscribe-info-group">
           <div class="subscribe-title">RSS</div>
-          <div class="subscribe-info">备用订阅方式</div>
+          <div class="subscribe-info">{{ $t('subscribe.backupWay') }}</div>
           <i class="ri-rss-fill subscribe-icon" />
         </div>
       </button>
@@ -161,19 +167,19 @@ const closeUnsubscribeDialog = () => {
     <!-- 公众号二维码弹窗 -->
     <UiBaseDialog
       v-model="showWechatDialog"
-      :title="themeConfig.wechat_qrcode ? '关注公众号' : '公众号订阅'"
+      :title="themeConfig.wechat_qrcode ? $t('subscribe.followWechat') : $t('subscribe.wechatSub')"
       confirm-text=""
     >
       <div class="wechat-dialog-content">
         <template v-if="themeConfig.wechat_qrcode">
           <p class="wechat-desc">
-            扫描二维码关注公众号<br />
-            获取最新文章推送
+            {{ $t('subscribe.scanWechatText') }}<br />
+            {{ $t('subscribe.pushNotifications') }}
           </p>
           <div class="qrcode-wrapper">
             <NuxtImg
               :src="themeConfig.wechat_qrcode"
-              :alt="themeConfig.wechat_name || '公众号二维码'"
+              :alt="themeConfig.wechat_name || $t('subscribe.wechatQrAlt')"
               class="qrcode-image"
               loading="lazy"
             />
@@ -184,19 +190,19 @@ const closeUnsubscribeDialog = () => {
         </template>
         <template v-else>
           <p class="wechat-desc">
-            公众号订阅功能暂未配置<br />
-            建议您使用邮件订阅或 RSS 订阅获取最新文章
+            {{ $t('subscribe.wechatNotConfiguredText') }}
+            {{ $t('subscribe.emailAdvice') }}
           </p>
         </template>
       </div>
     </UiBaseDialog>
 
     <!-- RSS订阅弹窗 -->
-    <UiBaseDialog v-model="showRSSDialog" title="RSS 订阅" confirm-text="">
+    <UiBaseDialog v-model="showRSSDialog" :title="$t('subscribe.rssTitle')" confirm-text="">
       <div class="rss-dialog-content">
         <p class="rss-desc">
-          复制下方地址到您的 RSS 阅读器<br />
-          或使用以下客户端快速订阅
+          {{ $t('subscribe.copyRssText') }}<br />
+          {{ $t('subscribe.rssClientHint') }}
         </p>
 
         <!-- RSS地址复制区域 -->
@@ -205,7 +211,7 @@ const closeUnsubscribeDialog = () => {
           <div class="url-copy-box">
             <code class="url-text">{{ rss2Url }}</code>
             <button class="copy-btn" @click="handleCopy(rss2Url, 'rss2')">
-              {{ copyLabel.rss2 || '复制' }}
+              {{ copyLabel.rss2 || $t('common.copy') }}
             </button>
           </div>
         </div>
@@ -214,7 +220,7 @@ const closeUnsubscribeDialog = () => {
           <div class="url-copy-box">
             <code class="url-text">{{ atomUrl }}</code>
             <button class="copy-btn" @click="handleCopy(atomUrl, 'atom')">
-              {{ copyLabel.atom || '复制' }}
+              {{ copyLabel.atom || $t('common.copy') }}
             </button>
           </div>
         </div>
@@ -229,7 +235,7 @@ const closeUnsubscribeDialog = () => {
               target="_blank"
               class="copy-btn"
             >
-              订阅
+              {{ $t('nav.subscribeSite') }}
             </a>
           </div>
         </div>
@@ -239,29 +245,29 @@ const closeUnsubscribeDialog = () => {
     <!-- 订阅弹窗 -->
     <UiBaseDialog
       v-model="showSubscribeDialog"
-      title="邮件订阅"
-      :confirm-text="subscribeDone ? '确定' : '确认订阅'"
+      :title="$t('subscribe.emailSub')"
+      :confirm-text="subscribeDone ? $t('common.confirm') : $t('subscribe.confirmSubscribe')"
       :loading="subscribeLoading"
       @confirm="handleSubscribe"
     >
       <div class="dialog-content">
         <p class="dialog-desc">
-          订阅后将收到本站最新文章推送<br />
-          可随时通过邮件中的退订链接取消订阅
+          {{ $t('subscribe.afterSubscribeText') }}
+          {{ $t('subscribe.unsubscribeHint') }}
         </p>
 
         <div class="input-group">
-          <label for="email">邮箱地址</label>
+          <label for="email">{{ $t('subscribe.emailAddressText') }}</label>
           <input
             id="email"
             v-model="email"
             type="email"
-            placeholder="请输入您的邮箱地址"
+            :placeholder="$t('form.enterYourEmail')"
             :disabled="subscribeLoading"
             @keyup.enter="handleSubscribe"
           />
           <p v-if="subscribeError" class="error-message">{{ subscribeError }}</p>
-          <p v-else-if="subscribeDone" class="success-message">订阅成功！</p>
+          <p v-else-if="subscribeDone" class="success-message">{{ $t('subscribe.successText') }}</p>
         </div>
       </div>
     </UiBaseDialog>
@@ -269,8 +275,8 @@ const closeUnsubscribeDialog = () => {
     <!-- 退订弹窗 -->
     <UiBaseDialog
       v-model="showUnsubscribeDialog"
-      title="退订确认"
-      confirm-text="确定"
+      :title="$t('subscribe.unsubscribeTitle')"
+      :confirm-text="$t('common.confirm')"
       :close-on-click-outside="!unsubscribeLoading"
       @confirm="closeUnsubscribeDialog"
     >

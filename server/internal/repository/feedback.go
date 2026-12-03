@@ -58,12 +58,7 @@ func (r *FeedbackRepository) List(
 	}
 
 	// 反馈时间范围筛选
-	if startTime != "" {
-		query = query.Where("feedback_time >= ?", startTime)
-	}
-	if endTime != "" {
-		query = query.Where("feedback_time <= ?", endTime+" 23:59:59")
-	}
+	query = query.Scopes(dateRange("feedback_time", startTime, endTime))
 
 	// 获取总数
 	if err := query.Count(&total).Error; err != nil {

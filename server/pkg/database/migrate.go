@@ -66,7 +66,7 @@ func createMigrationTable(db *sql.DB) error {
 	_, err := db.Exec(`
 		CREATE TABLE IF NOT EXISTS schema_migrations (
 			version VARCHAR(50) PRIMARY KEY,
-			applied_at TIMESTAMP DEFAULT NOW()
+			applied_at TIMESTAMPTZ DEFAULT NOW()
 		)
 	`)
 	return err

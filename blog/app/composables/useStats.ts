@@ -35,7 +35,7 @@ export function useArchives() {
  * @returns siteStats - 站点统计数据（含默认值兜底）
  */
 export function useStats() {
-  const { data } = useAsyncData('stats-fetch', () => getSiteStats());
+  const { data } = useAsyncData('stats-fetch', () => getSiteStats(), { dedupe: 'defer' });
 
   return {
     siteStats: computed(() => data.value ?? defaultSiteStats),

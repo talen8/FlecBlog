@@ -6,9 +6,13 @@ const props = defineProps<{
 }>();
 
 useSeoMeta({
-  title: props.error.status === 404 ? '页面未找到' : `错误 ${props.error.status}`,
-  description:
-    props.error.status === 404 ? '抱歉，您访问的页面不存在或已被删除' : props.error.message,
+  title:
+    props.error.status === 404
+      ? $t('error.notFound')
+      : props.error.status === 500
+        ? $t('error.serverError')
+        : $t('error.title', { code: props.error.status ?? '' }),
+  description: props.error.status === 404 ? $t('error.notFoundDescription') : props.error.message,
 });
 
 const handleError = () => {
@@ -24,23 +28,23 @@ const errorInfo = computed(() => {
   if (props.error.status === 404) {
     return {
       code: '404',
-      title: '页面未找到',
-      description: '抱歉，您访问的页面不存在或已被删除。',
+      title: $t('error.notFound'),
+      description: $t('error.notFoundDescription'),
     };
   }
 
   if (props.error.status === 500) {
     return {
       code: '500',
-      title: '服务器错误',
-      description: '抱歉，服务器出现了错误，请稍后再试。',
+      title: $t('error.serverError'),
+      description: $t('error.serverErrorDescription'),
     };
   }
 
   return {
     code: String(props.error.status),
-    title: '发生错误',
-    description: props.error.message || '抱歉，发生了未知错误。',
+    title: $t('error.genericError'),
+    description: props.error.message || $t('error.unknownErrorDescription'),
   };
 });
 </script>
@@ -54,11 +58,11 @@ const errorInfo = computed(() => {
       <div class="error-actions">
         <button class="btn btn-secondary" @click="goBack">
           <i class="ri-arrow-left-line" />
-          返回上一页
+          {{ $t('nav.goBack') }}
         </button>
         <button class="btn btn-primary" @click="handleError">
           <i class="ri-home-line" />
-          返回首页
+          {{ $t('nav.backToHome') }}
         </button>
       </div>
     </div>

@@ -2,9 +2,26 @@
   <div class="admin-login">
     <div class="login-container">
       <div class="login-card">
+        <el-dropdown class="language-switch" trigger="click" @command="setLanguage">
+          <button type="button" :title="t('layout.switchLanguage')">
+            <i class="ri-translate-2"></i>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-for="meta in LANGUAGES"
+                :key="meta.code"
+                :command="meta.code"
+                :disabled="currentLanguage.code === meta.code"
+              >
+                {{ t(meta.labelKey) }}
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <div class="login-header">
-          <h1>后台管理系统</h1>
-          <p>Admin Management System</p>
+          <h1>{{ t('login.title') }}</h1>
+          <p>{{ t('login.subtitle') }}</p>
         </div>
         <div class="login-form">
           <div class="form-item">
@@ -12,7 +29,7 @@
             <input
               type="text"
               v-model="formState.email"
-              placeholder="请输入邮箱"
+              :placeholder="t('login.emailPlaceholder')"
               @keyup.enter="handleLogin"
             />
           </div>
@@ -21,15 +38,15 @@
             <input
               type="password"
               v-model="formState.password"
-              placeholder="请输入密码"
+              :placeholder="t('login.passwordPlaceholder')"
               @keyup.enter="handleLogin"
             />
           </div>
           <button class="submit-btn" :disabled="loading" @click="handleLogin">
-            <span v-if="!loading">登 录</span>
+            <span v-if="!loading">{{ t('login.submit') }}</span>
             <span v-else class="loading-text">
               <i class="ri-loader-4-line"></i>
-              登录中...
+              {{ t('login.submitting') }}
             </span>
           </button>
         </div>
@@ -44,9 +61,11 @@ import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { login } from '@/api/user';
 import { fetchUserInfo, setAccessToken, clearAuthState } from '@/utils/auth';
+import { getLanguage, LANGUAGES, setLanguage, t } from '@/utils/i18n';
 import type { LoginParams } from '@/types/user';
 
 const router = useRouter();
+const currentLanguage = getLanguage();
 const loading = ref(false);
 const formState = reactive<LoginParams>({
   email: '',
@@ -55,7 +74,7 @@ const formState = reactive<LoginParams>({
 
 const handleLogin = async () => {
   if (!formState.email || !formState.password) {
-    ElMessage.warning('请输入邮箱和密码');
+    ElMessage.warning(t('login.required'));
     return;
   }
 
@@ -64,11 +83,11 @@ const handleLogin = async () => {
     const { access_token } = await login(formState);
     setAccessToken(access_token);
     await fetchUserInfo();
-    ElMessage.success('登录成功');
+    ElMessage.success(t('login.success'));
     router.push('/');
   } catch (error) {
     clearAuthState();
-    ElMessage.error(error instanceof Error ? error.message : '登录失败');
+    ElMessage.error(error instanceof Error ? error.message : t('login.failed'));
   } finally {
     loading.value = false;
   }
@@ -119,11 +138,40 @@ const handleLogin = async () => {
 }
 
 .login-card {
+  position: relative;
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   padding: 48px 40px;
   border: 1px solid #e2e8f0;
+}
+
+.language-switch {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+
+    &:hover {
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+  }
 }
 
 .login-header {

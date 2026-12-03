@@ -8,6 +8,7 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 	"flec_blog/pkg/upload"
 
@@ -41,6 +42,7 @@ func NewArticleController(articleService *service.ArticleService) *ArticleContro
 //	@Param			tag			query		string	false	"标签 slug"
 //	@Success		200			{object}	response.Response{data=response.PageResult}
 //	@Failure		400			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/articles [get]
 func (c *ArticleController) ListForWeb(ctx *gin.Context) {
 	var req dto.ListArticlesForWebRequest
@@ -51,7 +53,7 @@ func (c *ArticleController) ListForWeb(ctx *gin.Context) {
 
 	articles, total, err := c.articleService.ListForWeb(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -70,6 +72,7 @@ func (c *ArticleController) ListForWeb(ctx *gin.Context) {
 //	@Param			page_size	query		int		false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response{data=response.PageResult}
 //	@Failure		400			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/articles/search [get]
 func (c *ArticleController) Search(ctx *gin.Context) {
 	var req dto.SearchArticlesRequest
@@ -80,7 +83,7 @@ func (c *ArticleController) Search(ctx *gin.Context) {
 
 	articles, total, err := c.articleService.Search(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -99,7 +102,7 @@ func (c *ArticleController) Search(ctx *gin.Context) {
 func (c *ArticleController) GetRandom(ctx *gin.Context) {
 	slug, err := c.articleService.GetRandomSlug(ctx.Request.Context())
 	if err != nil {
-		response.NotFound(ctx, "暂无可用文章")
+		response.Error(ctx, errcode.NoAvailableArticle)
 		return
 	}
 	response.Success(ctx, slug)
@@ -114,18 +117,19 @@ func (c *ArticleController) GetRandom(ctx *gin.Context) {
 //	@Produce		json
 //	@Param			slug	path		string	true	"文章 slug"
 //	@Success		200		{object}	response.Response{data=dto.ArticleDetailResponse}
+//	@Failure		400		{object}	response.Response
 //	@Failure		404		{object}	response.Response
 //	@Router			/articles/{slug} [get]
 func (c *ArticleController) GetBySlug(ctx *gin.Context) {
 	slug := ctx.Param("slug")
 	if slug == "" {
-		response.ValidateFailed(ctx, "slug不能为空")
+		response.Error(ctx, errcode.SlugRequired)
 		return
 	}
 
 	article, err := c.articleService.GetBySlug(ctx.Request.Context(), slug)
 	if err != nil {
-		response.NotFound(ctx, err.Error())
+		response.Error(ctx, errcode.NotFound)
 		return
 	}
 
@@ -154,8 +158,10 @@ func (c *ArticleController) GetBySlug(ctx *gin.Context) {
 //	@Param			start_time		query		string	false	"发布开始时间（格式：2006-01-02）"
 //	@Param			end_time		query		string	false	"发布结束时间（格式：2006-01-02）"
 //	@Success		200				{object}	response.Response{data=response.PageResult}
+//	@Failure		400				{object}	response.Response
 //	@Failure		401				{object}	response.Response
 //	@Failure		403				{object}	response.Response
+//	@Failure		500				{object}	response.Response
 //	@Router			/admin/articles [get]
 func (c *ArticleController) List(ctx *gin.Context) {
 	var req dto.ListArticlesRequest
@@ -166,7 +172,7 @@ func (c *ArticleController) List(ctx *gin.Context) {
 
 	articles, total, err := c.articleService.List(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -197,7 +203,7 @@ func (c *ArticleController) Get(ctx *gin.Context) {
 
 	article, err := c.articleService.Get(ctx.Request.Context(), uint(id))
 	if err != nil {
-		response.NotFound(ctx, err.Error())
+		response.Error(ctx, errcode.NotFound)
 		return
 	}
 
@@ -217,6 +223,7 @@ func (c *ArticleController) Get(ctx *gin.Context) {
 //	@Failure		400		{object}	response.Response
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/articles [post]
 func (c *ArticleController) Create(ctx *gin.Context) {
 	var req dto.CreateArticleRequest
@@ -227,7 +234,7 @@ func (c *ArticleController) Create(ctx *gin.Context) {
 
 	article, err := c.articleService.Create(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -249,6 +256,7 @@ func (c *ArticleController) Create(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/articles/{id} [put]
 func (c *ArticleController) Update(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
@@ -265,7 +273,7 @@ func (c *ArticleController) Update(ctx *gin.Context) {
 
 	updatedArticle, err := c.articleService.Update(ctx.Request.Context(), uint(id), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -286,6 +294,7 @@ func (c *ArticleController) Update(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/articles/{id} [delete]
 func (c *ArticleController) Delete(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
@@ -295,7 +304,7 @@ func (c *ArticleController) Delete(ctx *gin.Context) {
 	}
 
 	if err := c.articleService.Delete(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -319,28 +328,29 @@ func (c *ArticleController) Delete(ctx *gin.Context) {
 //	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/articles/import [post]
 func (c *ArticleController) ImportArticles(ctx *gin.Context) {
 	form, err := ctx.MultipartForm()
 	if err != nil {
-		response.ValidateFailed(ctx, "文件上传失败")
+		response.Error(ctx, errcode.FileUploadError)
 		return
 	}
 
 	files := form.File["files"]
 	if len(files) == 0 {
-		response.ValidateFailed(ctx, "请选择要导入的文件")
+		response.Error(ctx, errcode.ImportFileRequired)
 		return
 	}
 
 	if len(files) > 100 {
-		response.ValidateFailed(ctx, "单次最多导入100个文件")
+		response.Error(ctx, errcode.ImportFileLimit)
 		return
 	}
 
 	sourceType := ctx.PostForm("source_type")
 	if sourceType != "hexo" && sourceType != "markdown" {
-		response.ValidateFailed(ctx, "不支持的来源类型，仅支持 hexo 和 markdown")
+		response.Error(ctx, errcode.ImportSourceUnsupported)
 		return
 	}
 
@@ -361,7 +371,7 @@ func (c *ArticleController) ImportArticles(ctx *gin.Context) {
 
 		fileBytes, err := readUploadFile(fileHeader, maxFileSize)
 		if err != nil {
-			response.Failed(ctx, err.Error())
+			response.Error(ctx, err)
 			return
 		}
 		fileContents[fileHeader.Filename] = string(fileBytes)
@@ -371,7 +381,7 @@ func (c *ArticleController) ImportArticles(ctx *gin.Context) {
 	result, err = c.articleService.ImportArticles(ctx.Request.Context(), fileContents, sourceType, uploadImages, host)
 
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -412,18 +422,20 @@ func isMarkdownFile(filename string) bool {
 //	@Success		200	{file}		byte
 //	@Failure		400	{object}	response.Response
 //	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/articles/{id}/download/zip [get]
 func (c *ArticleController) DownloadZip(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
 	if err != nil {
-		response.ValidateFailed(ctx, "无效的文章 ID")
+		response.Error(ctx, errcode.InvalidArticleID)
 		return
 	}
 
 	data, filename, err := c.articleService.DownloadZip(ctx.Request.Context(), uint(id))
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

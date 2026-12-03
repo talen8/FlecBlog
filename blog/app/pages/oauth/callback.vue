@@ -17,7 +17,7 @@ onMounted(async () => {
       await loginWithToken(token);
     } catch (error) {
       console.error('登录失败:', error);
-      toast.error('登录失败');
+      toast.error($t('oauth.loginFailed'));
       router.push('/');
       return;
     }
@@ -30,7 +30,7 @@ onMounted(async () => {
     }
   } else {
     // 失败处理：跳转首页
-    toast.error('登录失败');
+    toast.error($t('oauth.loginFailed'));
     router.push('/');
   }
 });
@@ -40,7 +40,7 @@ onMounted(async () => {
   <div class="callback-page">
     <div class="loading-content">
       <i class="ri-loader-4-line spin" />
-      <p>正在登录中，请稍候...</p>
+      <p>{{ $t('common.loggingIn') }}</p>
     </div>
   </div>
 </template>

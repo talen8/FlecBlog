@@ -1,13 +1,15 @@
 package v1
 
 import (
+	"io"
+	"log/slog"
+	"net/http"
+	"strings"
+
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/linkparser"
 	"flec_blog/pkg/response"
 	"flec_blog/pkg/videoparser"
-	"fmt"
-	"io"
-	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -31,6 +33,9 @@ func NewToolsController() *ToolsController {
 //	@Param			body	body		object{url=string}	true	"视频URL"
 //	@Success		200		{object}	response.Response{data=videoparser.VideoInfo}
 //	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/api/v1/admin/tools/parse-video [post]
 func (c *ToolsController) ParseVideo(ctx *gin.Context) {
 	var req struct {
@@ -43,12 +48,12 @@ func (c *ToolsController) ParseVideo(ctx *gin.Context) {
 
 	videoInfo := videoparser.ParseVideoURL(req.URL)
 	if videoInfo == nil {
-		response.Failed(ctx, "无法解析视频URL")
+		response.Error(ctx, errcode.VideoURLParseFailed)
 		return
 	}
 
 	if videoInfo.Platform == "" && videoInfo.VideoID == "" && !strings.HasPrefix(req.URL, "http") {
-		response.Failed(ctx, "不支持的视频平台")
+		response.Error(ctx, errcode.VideoPlatformUnsupported)
 		return
 	}
 
@@ -66,6 +71,9 @@ func (c *ToolsController) ParseVideo(ctx *gin.Context) {
 //	@Param			body	body		object{url=string}	true	"网页URL"
 //	@Success		200		{object}	response.Response{data=linkparser.Metadata}
 //	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		502		{object}	response.Response
 //	@Router			/api/v1/admin/tools/fetch-linkmeta [post]
 func (c *ToolsController) FetchLinkMetadata(ctx *gin.Context) {
 	var req struct {
@@ -78,7 +86,8 @@ func (c *ToolsController) FetchLinkMetadata(ctx *gin.Context) {
 
 	metadata, err := linkparser.Parse(req.URL)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		slog.ErrorContext(ctx.Request.Context(), "解析网页信息失败", slog.String("url", req.URL), slog.Any("err", err))
+		response.Error(ctx, errcode.LinkParseFailed)
 		return
 	}
 
@@ -96,6 +105,10 @@ func (c *ToolsController) FetchLinkMetadata(ctx *gin.Context) {
 //	@Param			body	body		object{url=string}	true	"图片URL"
 //	@Success		200		{object}	response.Response{data=object{content_type=string,content_length=int,data=[]byte}}
 //	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
+//	@Failure		502		{object}	response.Response
 //	@Router			/api/v1/admin/tools/download-image [post]
 func (c *ToolsController) DownloadImage(ctx *gin.Context) {
 	var req struct {
@@ -108,14 +121,15 @@ func (c *ToolsController) DownloadImage(ctx *gin.Context) {
 
 	// 验证URL
 	if !strings.HasPrefix(req.URL, "http") {
-		response.Failed(ctx, "无效的URL")
+		response.Error(ctx, errcode.InvalidURL)
 		return
 	}
 
 	// 下载图片
 	resp, err := http.Get(req.URL)
 	if err != nil {
-		response.Failed(ctx, fmt.Sprintf("下载图片失败: %v", err))
+		slog.ErrorContext(ctx.Request.Context(), "下载图片失败", slog.String("url", req.URL), slog.Any("err", err))
+		response.Error(ctx, errcode.ImageDownloadFailed)
 		return
 	}
 	defer func() {
@@ -123,7 +137,8 @@ func (c *ToolsController) DownloadImage(ctx *gin.Context) {
 	}()
 
 	if resp.StatusCode != http.StatusOK {
-		response.Failed(ctx, fmt.Sprintf("HTTP状态码: %d", resp.StatusCode))
+		slog.ErrorContext(ctx.Request.Context(), "图片下载返回非 200", slog.String("url", req.URL), slog.Int("status", resp.StatusCode))
+		response.Error(ctx, errcode.ImageDownloadFailed)
 		return
 	}
 
@@ -133,7 +148,8 @@ func (c *ToolsController) DownloadImage(ctx *gin.Context) {
 	// 读取图片数据
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
-		response.Failed(ctx, fmt.Sprintf("读取图片数据失败: %v", err))
+		slog.ErrorContext(ctx.Request.Context(), "读取图片数据失败", slog.String("url", req.URL), slog.Any("err", err))
+		response.Error(ctx, errcode.ImageDownloadFailed)
 		return
 	}
 

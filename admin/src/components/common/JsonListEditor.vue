@@ -61,7 +61,7 @@
         <el-input
           v-else-if="field.type === 'upload'"
           v-model="item[field.key]"
-          :placeholder="field.placeholder || '文件URL'"
+          :placeholder="field.placeholder || t('jsonListEditor.fileUrlPlaceholder')"
           :style="field.style"
           :disabled="disabled"
           @input="emitUpdate"
@@ -90,7 +90,7 @@
         <el-input
           v-else-if="field.type === 'image'"
           v-model="item[field.key]"
-          :placeholder="field.placeholder || '图片URL'"
+          :placeholder="field.placeholder || t('jsonListEditor.imageUrlPlaceholder')"
           :style="field.style"
           :disabled="disabled"
           @input="emitUpdate"
@@ -139,6 +139,7 @@ import { ref, watch } from 'vue';
 import { Delete, Plus, ArrowUp, ArrowDown, Upload } from '@element-plus/icons-vue';
 import { ElMessage, type UploadRequestOptions } from 'element-plus';
 import { uploadFile } from '@/api/file';
+import { t } from '@/utils/i18n';
 
 export interface FieldConfig {
   key: string;
@@ -166,7 +167,7 @@ const props = withDefaults(defineProps<JsonListEditorProps>(), {
   disabled: false,
   defaultItem: () => ({}),
   hideControls: false,
-  uploadType: '图片',
+  uploadType: 'generic',
 });
 
 const emit = defineEmits<{
@@ -236,7 +237,7 @@ const addItem = () => {
 const handleUpload = async (opts: UploadRequestOptions, index: number, field: FieldConfig) => {
   const file = opts.file as File;
   if (!file.type.startsWith('image/')) {
-    ElMessage.error('请选择图片文件');
+    ElMessage.error(t('jsonListEditor.selectImageFile'));
     return;
   }
   const refKey = `${index}-${field.key}`;
@@ -256,7 +257,7 @@ const handleUpload = async (opts: UploadRequestOptions, index: number, field: Fi
       emitUpdate();
     }
   } catch (e) {
-    ElMessage.error((e as Error)?.message || '上传失败');
+    ElMessage.error((e as Error)?.message || t('jsonListEditor.uploadFailed'));
   } finally {
     uploadingKey.value = null;
   }

@@ -13,8 +13,8 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/moment',
-  title: '动态',
-  description: '查看我的最新动态，分享生活点滴和即时想法',
+  title: $t('moment.title'),
+  description: $t('moment.description'),
 });
 
 // 动态列表（最近 N 条，SSR）
@@ -78,12 +78,12 @@ onUnmounted(() => {
 });
 
 const getMomentContentType = (moment: Moment) => {
-  if (moment.content.images?.length) return '图片动态';
-  if (moment.content.video) return '视频动态';
-  if (moment.content.audio) return '音频动态';
-  if (moment.content.music) return '音乐动态';
-  if (moment.content.link) return '链接分享';
-  return '动态';
+  if (moment.content.images?.length) return $t('moment.imageType');
+  if (moment.content.video) return $t('moment.videoType');
+  if (moment.content.audio) return $t('moment.audioType');
+  if (moment.content.music) return $t('moment.musicType');
+  if (moment.content.link) return $t('moment.linkType');
+  return $t('moment.title');
 };
 
 const handleCommentClick = (moment: Moment) => {
@@ -101,7 +101,7 @@ const handleCommentClick = (moment: Moment) => {
 
     <div v-if="moments.length === 0" class="empty-state">
       <i class="ri-chat-3-line" />
-      <p>暂无动态</p>
+      <p>{{ $t('common.noMoments') }}</p>
     </div>
 
     <div v-else id="moment-list" class="moment-list">
@@ -140,7 +140,7 @@ const handleCommentClick = (moment: Moment) => {
               :key="index"
               class="image-item"
             >
-              <NuxtImg :src="image" :alt="`图片 ${index + 1}`" loading="lazy" />
+              <NuxtImg :src="image" :alt="$t('moment.imageAlt', { n: index + 1 })" loading="lazy" />
               <div
                 v-if="index === 5 && moment.content.images.length > 6"
                 class="more-images-overlay"
@@ -232,7 +232,11 @@ const handleCommentClick = (moment: Moment) => {
             </span>
           </div>
           <div class="moment-actions">
-            <button class="comment-btn" title="评论此动态" @click="handleCommentClick(moment)">
+            <button
+              class="comment-btn"
+              :title="$t('moment.commentThis')"
+              @click="handleCommentClick(moment)"
+            >
               <i class="ri-chat-3-line" />
             </button>
           </div>
@@ -243,7 +247,7 @@ const handleCommentClick = (moment: Moment) => {
     <!-- 底部提示 -->
     <div v-if="moments.length > 0" class="moment-tip">
       <i class="ri-information-line" />
-      <span>只显示最近{{ momentsSize }}条动态</span>
+      <span>{{ $t('moment.recentOnly', { n: momentsSize }) }}</span>
     </div>
 
     <!-- 评论区域 -->

@@ -7,7 +7,7 @@
         <div class="profile-section">
           <el-avatar :size="64" :src="userAvatar" class="avatar" />
           <div class="profile-info">
-            <h2 class="greeting">{{ greeting }}，{{ nickName }}，今天又是充满活力的一天！</h2>
+            <h2 class="greeting">{{ t('dashboard.greetingText', { greeting, nickName }) }}</h2>
             <p class="weather-info">{{ hitokoto }}</p>
           </div>
         </div>
@@ -15,17 +15,17 @@
         <!-- 右侧：统计数字 -->
         <div class="stats-section">
           <div class="stat-item">
-            <div class="stat-label">文章</div>
+            <div class="stat-label">{{ t('dashboard.statArticles') }}</div>
             <div class="stat-value">{{ dashboardData.total_articles }}</div>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <div class="stat-label">友链</div>
+            <div class="stat-label">{{ t('dashboard.statFriends') }}</div>
             <div class="stat-value">{{ dashboardData.total_friends }}</div>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <div class="stat-label">动态</div>
+            <div class="stat-label">{{ t('dashboard.statMoments') }}</div>
             <div class="stat-value">{{ dashboardData.total_moments }}</div>
           </div>
         </div>
@@ -44,12 +44,15 @@
             </div>
           </div>
           <div class="card-right">
-            <div class="card-title">浏览量</div>
+            <div class="card-title">{{ t('dashboard.views') }}</div>
             <div class="card-value">
               {{ formatNumber(dashboardData.total_views) }}
             </div>
             <div class="card-stats">
-              <span class="today-value">今日: {{ dashboardData.today_views }}</span>
+              <span class="today-value"
+                >{{ t('dashboard.today') }}{{ t('common.colon')
+                }}{{ dashboardData.today_views }}</span
+              >
               <span class="growth-rate" :class="getGrowthClass(dashboardData.views_growth)">
                 <el-icon v-if="dashboardData.views_growth > 0">
                   <CaretTop />
@@ -74,12 +77,15 @@
             </div>
           </div>
           <div class="card-right">
-            <div class="card-title">访客量</div>
+            <div class="card-title">{{ t('dashboard.visitors') }}</div>
             <div class="card-value">
               {{ formatNumber(dashboardData.total_visitors) }}
             </div>
             <div class="card-stats">
-              <span class="today-value">今日: {{ dashboardData.today_visitors }}</span>
+              <span class="today-value"
+                >{{ t('dashboard.today') }}{{ t('common.colon')
+                }}{{ dashboardData.today_visitors }}</span
+              >
               <span class="growth-rate" :class="getGrowthClass(dashboardData.visitors_growth)">
                 <el-icon v-if="dashboardData.visitors_growth > 0">
                   <CaretTop />
@@ -104,12 +110,15 @@
             </div>
           </div>
           <div class="card-right">
-            <div class="card-title">评论数</div>
+            <div class="card-title">{{ t('dashboard.comments') }}</div>
             <div class="card-value">
               {{ formatNumber(dashboardData.total_comments) }}
             </div>
             <div class="card-stats">
-              <span class="today-value">今日: {{ dashboardData.today_comments }}</span>
+              <span class="today-value"
+                >{{ t('dashboard.today') }}{{ t('common.colon')
+                }}{{ dashboardData.today_comments }}</span
+              >
               <span class="growth-rate" :class="getGrowthClass(dashboardData.comments_growth)">
                 <el-icon v-if="dashboardData.comments_growth > 0">
                   <CaretTop />
@@ -134,12 +143,15 @@
             </div>
           </div>
           <div class="card-right">
-            <div class="card-title">用户数</div>
+            <div class="card-title">{{ t('dashboard.users') }}</div>
             <div class="card-value">
               {{ formatNumber(dashboardData.total_users) }}
             </div>
             <div class="card-stats">
-              <span class="today-value">今日: {{ dashboardData.today_users }}</span>
+              <span class="today-value"
+                >{{ t('dashboard.today') }}{{ t('common.colon')
+                }}{{ dashboardData.today_users }}</span
+              >
               <span class="growth-rate" :class="getGrowthClass(dashboardData.users_growth)">
                 <el-icon v-if="dashboardData.users_growth > 0">
                   <CaretTop />
@@ -161,10 +173,10 @@
         <el-card shadow="hover">
           <template #header>
             <div class="chart-header">
-              <span>访问趋势</span>
+              <span>{{ t('dashboard.visitTrend') }}</span>
               <el-radio-group v-model="trendType" size="small" @change="fetchTrendData">
-                <el-radio-button value="daily">日</el-radio-button>
-                <el-radio-button value="monthly">月</el-radio-button>
+                <el-radio-button value="daily">{{ t('dashboard.day') }}</el-radio-button>
+                <el-radio-button value="monthly">{{ t('dashboard.month') }}</el-radio-button>
               </el-radio-group>
             </div>
           </template>
@@ -175,7 +187,7 @@
         <el-card shadow="hover">
           <template #header>
             <div class="chart-header">
-              <span>分类统计</span>
+              <span>{{ t('dashboard.categoryStats') }}</span>
             </div>
           </template>
           <div ref="pieChartRef" class="chart-container"></div>
@@ -189,7 +201,7 @@
         <el-card shadow="hover">
           <template #header>
             <div class="chart-header">
-              <span>标签统计</span>
+              <span>{{ t('dashboard.tagStats') }}</span>
             </div>
           </template>
           <div ref="tagCloudRef" class="chart-container"></div>
@@ -199,7 +211,7 @@
         <el-card shadow="hover">
           <template #header>
             <div class="chart-header">
-              <span>文章贡献</span>
+              <span>{{ t('dashboard.articleContribution') }}</span>
               <el-select
                 v-model="selectedYear"
                 size="small"
@@ -219,7 +231,7 @@
     <el-card class="quick-access-card" shadow="hover">
       <template #header>
         <div class="quick-access-header">
-          <span>快捷访问</span>
+          <span>{{ t('dashboard.quickAccess') }}</span>
         </div>
       </template>
       <div class="quick-access-content">
@@ -231,19 +243,19 @@
             </el-icon>
           </div>
           <div class="link-item" @click="openLink('https://hub.flec.top/')">
-            <span class="link-text">官网</span>
+            <span class="link-text">{{ t('dashboard.officialSite') }}</span>
             <el-icon class="link-icon">
               <Right />
             </el-icon>
           </div>
           <div class="link-item" @click="openLink('https://qm.qq.com/q/YDynuTZq4o')">
-            <span class="link-text">社群</span>
+            <span class="link-text">{{ t('dashboard.community') }}</span>
             <el-icon class="link-icon">
               <Right />
             </el-icon>
           </div>
           <div class="link-item" @click="openLink('https://blog.talen.top')">
-            <span class="link-text">博客</span>
+            <span class="link-text">{{ t('dashboard.blog') }}</span>
             <el-icon class="link-icon">
               <Right />
             </el-icon>
@@ -312,13 +324,14 @@ echarts.use([
   CanvasRenderer,
 ]);
 import { getUserInfo } from '@/utils/auth';
+import { t } from '@/utils/i18n';
 
 // 响应式断点
 
 const DEFAULT_AVATAR = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
 const nickName = computed(() => getUserInfo()?.nickname || 'Admin');
 const userAvatar = computed(() => getUserInfo()?.avatar || DEFAULT_AVATAR);
-const hitokoto = ref('加载中...');
+const hitokoto = ref(t('dashboard.loading'));
 
 const dashboardData = ref<DashboardStats>({
   total_articles: 0,
@@ -343,7 +356,7 @@ const trendData = ref<TrendDataItem[]>([]);
 const categoryData = ref<CategoryStats[]>([]);
 const tagData = ref<TagStats[]>([]);
 const contributionData = ref<ArticleContribution[]>([]);
-const selectedYear = ref(new Date().getFullYear());
+const selectedYear = ref(Number(getToday().slice(0, 4)));
 const trendChartRef = ref<HTMLElement>();
 const pieChartRef = ref<HTMLElement>();
 const tagCloudRef = ref<HTMLElement>();
@@ -367,7 +380,7 @@ const CHART_COLORS = [
 
 // 生成可选年份列表（从2024年到当前年份）
 const availableYears = computed(() => {
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(getToday().slice(0, 4));
   const startYear = 2024;
   const years: number[] = [];
 
@@ -381,14 +394,14 @@ const availableYears = computed(() => {
 
 const greeting = computed(() => {
   const hour = new Date().getHours();
-  if (hour < 6) return '凌晨好';
-  if (hour < 9) return '早安';
-  if (hour < 12) return '上午好';
-  if (hour < 14) return '中午好';
-  if (hour < 17) return '下午好';
-  if (hour < 19) return '傍晚好';
-  if (hour < 22) return '晚上好';
-  return '夜深了';
+  if (hour < 6) return t('dashboard.greetingDawn');
+  if (hour < 9) return t('dashboard.greetingMorning');
+  if (hour < 12) return t('dashboard.greetingForenoon');
+  if (hour < 14) return t('dashboard.greetingNoon');
+  if (hour < 17) return t('dashboard.greetingAfternoon');
+  if (hour < 19) return t('dashboard.greetingEvening');
+  if (hour < 22) return t('dashboard.greetingNight');
+  return t('dashboard.greetingLateNight');
 });
 
 // 格式化数字
@@ -415,10 +428,10 @@ const fetchHitokoto = async () => {
   try {
     const response = await fetch('https://api.pearapi.ai/api/hitokoto/');
     const text = await response.text();
-    hitokoto.value = text || '获取一言失败';
+    hitokoto.value = text || t('dashboard.hitokotoFailed');
   } catch (error) {
     console.error('获取一言失败:', error);
-    hitokoto.value = '获取一言失败';
+    hitokoto.value = t('dashboard.hitokotoFailed');
   }
 };
 
@@ -493,7 +506,7 @@ const renderTrendChart = () => {
       },
     },
     legend: {
-      data: ['浏览量', '访客量'],
+      data: [t('dashboard.views'), t('dashboard.visitors')],
       bottom: 0,
     },
     grid: {
@@ -510,7 +523,7 @@ const renderTrendChart = () => {
     yAxis: [
       {
         type: 'value',
-        name: '浏览量',
+        name: t('dashboard.views'),
         position: 'left',
         axisLabel: {
           formatter: '{value}',
@@ -518,7 +531,7 @@ const renderTrendChart = () => {
       },
       {
         type: 'value',
-        name: '访客量',
+        name: t('dashboard.visitors'),
         position: 'right',
         axisLabel: {
           formatter: '{value}',
@@ -527,7 +540,7 @@ const renderTrendChart = () => {
     ],
     series: [
       {
-        name: '浏览量',
+        name: t('dashboard.views'),
         type: 'line',
         smooth: true,
         yAxisIndex: 0,
@@ -541,7 +554,7 @@ const renderTrendChart = () => {
         symbolSize: 6,
       },
       {
-        name: '访客量',
+        name: t('dashboard.visitors'),
         type: 'line',
         smooth: true,
         yAxisIndex: 1,
@@ -591,7 +604,7 @@ const renderPieChart = () => {
     },
     series: [
       {
-        name: '文章分类',
+        name: t('dashboard.articleCategories'),
         type: 'pie',
         radius: ['40%', '70%'],
         center: ['40%', '50%'],
@@ -610,7 +623,7 @@ const renderPieChart = () => {
             show: true,
             fontSize: 18,
             fontWeight: 'bold',
-            formatter: '{b}\n{c}篇',
+            formatter: t('dashboard.pieEmphasisLabel'),
           },
         },
         labelLine: {
@@ -644,7 +657,7 @@ const renderTagCloud = () => {
 
   const option = {
     tooltip: {
-      formatter: '{b}: {c}篇',
+      formatter: t('dashboard.tagCloudTooltip'),
     },
     series: [
       {
@@ -699,10 +712,9 @@ const renderCalendarChart = () => {
   const maxCount = chartData.length > 0 ? Math.max(...chartData.map(item => item.count), 1) : 1;
 
   // 获取今天的日期字符串
-  const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
+  const todayStr = getToday();
   const isToday = (date: string) => date === todayStr;
-  const isCurrentYear = selectedYear.value === today.getFullYear();
+  const isCurrentYear = selectedYear.value === Number(todayStr.slice(0, 4));
 
   const heatmapData = () => {
     const data = chartData.map(item => [item.date, item.count]);
@@ -716,7 +728,7 @@ const renderCalendarChart = () => {
     tooltip: {
       position: 'top',
       formatter: (params: { data: [string, number] }) => {
-        return `${params.data[0]}<br/>文章数: ${params.data[1]}篇`;
+        return `${params.data[0]}<br/>${t('dashboard.calendarTooltip', { count: params.data[1] })}`;
       },
     },
     visualMap: {

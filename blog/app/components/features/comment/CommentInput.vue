@@ -61,23 +61,23 @@ const isReplyMode = computed(() => !!props.replyTo);
 const isUserInfoFilled = computed(() => nickname.value.trim() && email.value.trim());
 const shouldShowSend = computed(() => isLoggedIn.value || isUserInfoFilled.value);
 const mainBtn = computed(() => {
-  if (isSubmitting.value) return { text: '发送中...', icon: 'ri-loader-4-line rotating' };
+  if (isSubmitting.value) return { text: $t('common.sending'), icon: 'ri-loader-4-line rotating' };
   return shouldShowSend.value
-    ? { text: '发送', icon: 'ri-send-plane-fill' }
-    : { text: '登录', icon: 'ri-login-box-line' };
+    ? { text: $t('comment.send'), icon: 'ri-send-plane-fill' }
+    : { text: $t('auth.login'), icon: 'ri-login-box-line' };
 });
 
 const secondaryBtn = computed(() =>
   isUserInfoFilled.value
-    ? { text: '登录', icon: 'ri-login-box-line' }
-    : { text: '发送', icon: 'ri-send-plane-fill' }
+    ? { text: $t('auth.login'), icon: 'ri-login-box-line' }
+    : { text: $t('comment.send'), icon: 'ri-send-plane-fill' }
 );
 const renderedMarkdown = computed(() => renderSimpleMarkdown(commentContent.value));
 const guestPrivacyNotice = [
-  '游客无需注册即可评论。',
-  '你提交的昵称、邮箱、网址和评论内容会保存在服务端，用于展示评论身份、接收回复及必要的安全审计。',
-  '浏览器会本地保存已填游客信息和评论草稿，方便下次免填。',
-  '回复提醒会通过站内消息和邮件通知。',
+  $t('comment.guestNotice1'),
+  $t('comment.guestNotice2'),
+  $t('comment.guestNotice3'),
+  $t('comment.guestNotice4'),
 ];
 
 // 工具函数
@@ -101,32 +101,33 @@ const validateForm = () => {
   if (!isLoggedIn.value) {
     const nick = nickname.value.trim();
     if (!nick) {
-      errors.value.nickname = '请输入昵称';
+      errors.value.nickname = $t('form.enterNickname');
       return false;
     }
     if (nick.length < 2 || nick.length > 32) {
-      errors.value.nickname = nick.length < 2 ? '昵称至少需要2个字符' : '昵称不能超过32个字符';
+      errors.value.nickname =
+        nick.length < 2 ? $t('form.nicknameTooShort') : $t('form.nicknameTooLong');
       return false;
     }
 
     if (!email.value.trim()) {
-      errors.value.email = '请输入邮箱';
+      errors.value.email = $t('form.enterEmail');
       return false;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
-      errors.value.email = '请输入正确的邮箱格式';
+      errors.value.email = $t('form.invalidEmail');
       return false;
     }
 
     const site = website.value.trim();
     if (site && !/^https?:\/\/.+/.test(site)) {
-      errors.value.website = '网站地址格式不正确';
+      errors.value.website = $t('form.invalidWebsite');
       return false;
     }
   }
 
   if (!commentContent.value.trim()) {
-    errors.value.content = '请输入评论内容';
+    errors.value.content = $t('form.enterContent');
     return false;
   }
 
@@ -198,7 +199,7 @@ const handleSubmitComment = async () => {
       );
     }
 
-    toast.success('评论发表成功');
+    toast.success($t('comment.posted'));
 
     if (isLoggedIn.value) triggerOnComment();
   } catch (error: unknown) {
@@ -251,7 +252,7 @@ const handleFileSelect = (event: Event) => {
 };
 
 const insertImagePlaceholder = (file: File) => {
-  const validationError = validate(file, '评论贴图');
+  const validationError = validate(file, 'comment_image');
   if (validationError) {
     toast.warning(validationError);
     return;
@@ -264,7 +265,10 @@ const insertImagePlaceholder = (file: File) => {
   if (!textarea) return;
 
   const { selectionStart, selectionEnd } = textarea;
-  const imageMarkdown = `![图片](${blobUrl})`;
+  const altText = (file.name || $t('common.image'))
+    .replace(/[\r\n]/g, ' ')
+    .replace(/[[\]\\]/g, '\\$&');
+  const imageMarkdown = `![${altText}](${blobUrl})`;
 
   commentContent.value =
     commentContent.value.substring(0, selectionStart) +
@@ -320,7 +324,7 @@ const uploadPendingImages = async () => {
   if (pendingImages.value.size === 0) return;
 
   const uploads = Array.from(pendingImages.value.entries()).map(async ([blobUrl, file]) => {
-    const result = await upload(file, '评论贴图');
+    const result = await upload(file, 'comment_image');
     return { blobUrl, realUrl: result.file_url };
   });
 
@@ -381,7 +385,7 @@ onUnmounted(() => {
           <input
             v-model="nickname"
             type="text"
-            placeholder="昵称 *"
+            :placeholder="$t('form.nicknameRequired')"
             :disabled="isSubmitting"
             :class="{ error: errors.nickname }"
             @input="clearError('nickname')"
@@ -394,7 +398,7 @@ onUnmounted(() => {
           <input
             v-model="email"
             type="email"
-            placeholder="邮箱 *"
+            :placeholder="$t('form.emailRequired')"
             :disabled="isSubmitting"
             :class="{ error: errors.email }"
             @input="clearError('email')"
@@ -407,7 +411,7 @@ onUnmounted(() => {
           <input
             v-model="website"
             type="url"
-            placeholder="网址"
+            :placeholder="$t('auth.website')"
             :disabled="isSubmitting"
             :class="{ error: errors.website }"
             @input="clearError('website')"
@@ -416,8 +420,8 @@ onUnmounted(() => {
             <button
               type="button"
               class="guest-policy-trigger"
-              aria-label="游客评论信息说明"
-              title="游客评论信息说明"
+              :aria-label="$t('comment.guestInfoNotice')"
+              :title="$t('comment.guestInfoNotice')"
             >
               <i class="ri-information-line" />
             </button>
@@ -436,7 +440,7 @@ onUnmounted(() => {
       <textarea
         ref="textareaRef"
         v-model="commentContent"
-        placeholder="写下你的评论...支持 Markdown 语法"
+        :placeholder="$t('comment.contentPlaceholder')"
         rows="3"
         maxlength="500"
         :disabled="isSubmitting"
@@ -460,7 +464,7 @@ onUnmounted(() => {
         <div
           v-if="showPreview"
           class="preview-area markdown-body"
-          v-html="renderedMarkdown || '<p class=\'empty-hint\'>暂无内容</p>'"
+          v-html="renderedMarkdown || `<p class='empty-hint'>${$t('comment.emptyHint')}</p>`"
         />
         <!-- eslint-enable vue/no-v-html -->
       </transition>
@@ -469,11 +473,11 @@ onUnmounted(() => {
     <div class="toolbar">
       <div class="toolbar-left">
         <div v-if="isReplyMode" class="reply-tag">
-          <span class="reply-tag-text">回复 {{ replyTo }}</span>
+          <span class="reply-tag-text">{{ $t('comment.replyTo', { name: replyTo ?? '' }) }}</span>
           <button
             class="reply-tag-close"
             :disabled="isSubmitting"
-            aria-label="取消回复"
+            :aria-label="$t('comment.cancelReply')"
             @click="handleCancelReply"
           >
             <i class="ri-close-line" />
@@ -483,8 +487,8 @@ onUnmounted(() => {
           <button
             ref="emojiButtonRef"
             class="tool-btn"
-            title="表情"
-            aria-label="插入表情"
+            :title="$t('comment.emoji')"
+            :aria-label="$t('comment.insertEmoji')"
             :disabled="isSubmitting || isUploading"
             :class="{ active: showEmojiPicker }"
             @click="toggleEmojiPicker"
@@ -502,8 +506,8 @@ onUnmounted(() => {
         </transition>
         <button
           class="tool-btn"
-          title="图片"
-          aria-label="上传图片"
+          :title="$t('common.image')"
+          :aria-label="$t('common.uploadImage')"
           :disabled="isSubmitting || isUploading"
           :class="{ uploading: isUploading }"
           @click="handleImageUpload"
@@ -519,8 +523,8 @@ onUnmounted(() => {
         />
         <button
           class="tool-btn"
-          :title="showPreview ? '编辑' : 'Markdown预览'"
-          :aria-label="showPreview ? '切换到编辑模式' : '切换到预览模式'"
+          :title="showPreview ? $t('common.edit') : $t('comment.markdownPreview')"
+          :aria-label="showPreview ? $t('comment.switchToEditor') : $t('comment.switchToPreview')"
           :class="{ active: showPreview }"
           :disabled="isSubmitting || isUploading"
           @click="togglePreview"
@@ -541,7 +545,7 @@ onUnmounted(() => {
           <button
             class="submit-btn expand-btn"
             :disabled="isSubmitting"
-            aria-label="更多选项"
+            :aria-label="$t('common.moreOptions')"
             @click="toggleExpandedBtn"
           >
             <i class="ri-more-2-fill" />
@@ -748,7 +752,10 @@ textarea {
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   z-index: 10;
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(90vw, 420px);
+  white-space: normal;
+  overflow-wrap: anywhere;
 
   &::after {
     content: '';
@@ -996,6 +1003,7 @@ textarea {
 
 .button-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   position: relative;
 }
@@ -1028,7 +1036,7 @@ textarea {
 
   &.main-btn {
     padding: 6px 20px;
-    min-width: 90px;
+    min-width: max-content;
   }
 
   &.expand-btn {

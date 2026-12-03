@@ -33,7 +33,7 @@ const copy = async (text: string, msg: string) => {
     toast.success(msg);
   } catch (error) {
     console.error('复制失败:', error);
-    toast.error('复制失败');
+    toast.error($t('common.copyFailed'));
   }
 };
 
@@ -101,7 +101,7 @@ const showFirstTimeTooltip = () => {
 
   // 如果从未显示过，或者距离上次显示已超过3分钟
   if (!lastShown || now - parseInt(lastShown) > TOOLTIP_DURATION) {
-    toast.info('按住 Ctrl 再点击右键，即可恢复原界面哦');
+    toast.info($t('context.ctrlRestoreHint'));
     localStorage.setItem(TOOLTIP_KEY, now.toString());
   }
 };
@@ -133,7 +133,7 @@ const navBtns = [
   {
     id: 'back',
     icon: 'ri-arrow-left-line',
-    tooltip: '后退',
+    tooltip: $t('nav.back'),
     action: () => {
       router.back();
       close();
@@ -142,17 +142,22 @@ const navBtns = [
   {
     id: 'forward',
     icon: 'ri-arrow-right-line',
-    tooltip: '前进',
+    tooltip: $t('nav.forward'),
     action: () => {
       router.forward();
       close();
     },
   },
-  { id: 'refresh', icon: 'ri-refresh-line', tooltip: '刷新', action: () => location.reload() },
+  {
+    id: 'refresh',
+    icon: 'ri-refresh-line',
+    tooltip: $t('common.refresh'),
+    action: () => location.reload(),
+  },
   {
     id: 'top',
     icon: 'ri-arrow-up-line',
-    tooltip: '回到顶部',
+    tooltip: $t('nav.backToTop'),
     action: () => {
       scrollTo({ top: 0, behavior: 'smooth' });
       close();
@@ -161,20 +166,25 @@ const navBtns = [
 ];
 
 const jumpItems = [
-  { id: 'archive', label: '归档', icon: 'ri-archive-line', route: '/archive' },
-  { id: 'tag', label: '标签', icon: 'ri-price-tag-line', route: '/tags' },
-  { id: 'category', label: '分类', icon: 'ri-book-shelf-line', route: '/categories' },
+  { id: 'archive', label: $t('nav.archive'), icon: 'ri-archive-line', route: '/archive' },
+  { id: 'tag', label: $t('nav.tags'), icon: 'ri-price-tag-line', route: '/tags' },
+  { id: 'category', label: $t('nav.categories'), icon: 'ri-book-shelf-line', route: '/categories' },
 ];
 
 const toolItems = [
-  { id: 'theme', label: '昼夜切换', icon: 'ri-contrast-2-line', action: toggleTheme },
+  { id: 'theme', label: $t('nav.dayNight'), icon: 'ri-contrast-2-line', action: toggleTheme },
   {
     id: 'share',
-    label: '分享页面',
+    label: $t('nav.sharePage'),
     icon: 'ri-share-line',
-    action: () => copy(location.href, '页面地址已复制到剪贴板'),
+    action: () => copy(location.href, $t('common.pageCopied')),
   },
-  { id: 'copyright', label: '版权声明', icon: 'ri-copyright-line', route: '/copyright' },
+  {
+    id: 'copyright',
+    label: $t('nav.copyrightNotice'),
+    icon: 'ri-copyright-line',
+    route: '/copyright',
+  },
 ];
 
 // ========== 动态菜单 ==========
@@ -185,15 +195,15 @@ const linkItems = computed(() => {
   return [
     {
       id: 'open',
-      label: '新标签页',
+      label: $t('nav.newTab'),
       icon: 'ri-external-link-line',
       action: () => open(url, '_blank'),
     },
     {
       id: 'copy',
-      label: '复制链接',
+      label: $t('nav.copyLink'),
       icon: 'ri-file-copy-line',
-      action: () => copy(url, '链接已复制到剪贴板'),
+      action: () => copy(url, $t('common.linkCopied')),
     },
   ];
 });
@@ -204,7 +214,7 @@ const mediaItems = computed(() => {
 
   const { url, mediaType, element } = target.value;
   const isVideo = mediaType === 'video';
-  const name = isVideo ? '视频' : '图片';
+  const name = isVideo ? $t('common.video') : $t('common.image');
   const items = [];
 
   // 视频播放/暂停
@@ -212,7 +222,7 @@ const mediaItems = computed(() => {
     const paused = element.paused;
     items.push({
       id: 'play',
-      label: paused ? '播放' : '暂停',
+      label: paused ? $t('common.play') : $t('common.pause'),
       icon: paused ? 'ri-play-line' : 'ri-pause-line',
       action: () => {
         if (paused) {
@@ -236,24 +246,29 @@ const mediaItems = computed(() => {
       URL.revokeObjectURL(a.href);
     } catch (error) {
       console.error('保存失败:', error);
-      toast.error('保存失败');
+      toast.error($t('common.saveFailed'));
     }
   };
 
   items.push(
     {
       id: 'open',
-      label: '新标签页',
+      label: $t('nav.newTab'),
       icon: isVideo ? 'ri-video-line' : 'ri-image-line',
       action: () => open(url!, '_blank'),
     },
     {
       id: 'copy',
-      label: '复制地址',
+      label: $t('nav.copyAddress'),
       icon: 'ri-file-copy-line',
-      action: () => copy(url!, `${name}地址已复制到剪贴板`),
+      action: () => copy(url!, $t('common.addressCopied', { name })),
     },
-    { id: 'download', label: `保存${name}`, icon: 'ri-download-line', action: download }
+    {
+      id: 'download',
+      label: $t('common.saveNamed', { name }),
+      icon: 'ri-download-line',
+      action: download,
+    }
   );
 
   return items;
@@ -267,9 +282,9 @@ const textItems = computed(() => {
   const items = [
     {
       id: 'copy',
-      label: '复制文本',
+      label: $t('nav.copyText'),
       icon: 'ri-file-copy-line',
-      action: () => copy(text!, '文本已复制到剪贴板'),
+      action: () => copy(text!, $t('common.textCopied')),
     },
   ];
 
@@ -277,7 +292,7 @@ const textItems = computed(() => {
   if (hasComment) {
     items.push({
       id: 'quote',
-      label: '引用评论',
+      label: $t('nav.quoteComment'),
       icon: 'ri-chat-quote-line',
       action: () => {
         fillComment(`> ${text!.length > 100 ? text!.substring(0, 100) + '...' : text}\n\n`);
@@ -288,7 +303,7 @@ const textItems = computed(() => {
 
   items.push({
     id: 'search',
-    label: 'Bing 搜索',
+    label: $t('nav.bingSearch'),
     icon: 'ri-search-line',
     action: () => {
       window.open(`https://www.bing.com/search?q=${encodeURIComponent(text!)}`, '_blank');
@@ -309,7 +324,7 @@ const inputItems = computed(() => {
 
   // 剪切选中文本
   const cut = async () => {
-    if (!hasSel()) return toast.warning('请先选中文本');
+    if (!hasSel()) return toast.warning($t('common.selectTextFirst'));
     try {
       const s = el.selectionStart || 0,
         e = el.selectionEnd || 0,
@@ -320,20 +335,20 @@ const inputItems = computed(() => {
       emit();
     } catch (error) {
       console.error('剪切失败:', error);
-      toast.error('剪切失败');
+      toast.error($t('common.cutFailed'));
     }
   };
 
   const copyText = async () => {
-    if (!hasSel()) return toast.warning('请先选中文本');
+    if (!hasSel()) return toast.warning($t('common.selectTextFirst'));
     try {
       await navigator.clipboard.writeText(
         (el.value || '').substring(el.selectionStart || 0, el.selectionEnd || 0)
       );
-      toast.success('已复制文本');
+      toast.success($t('common.copiedText'));
     } catch (error) {
       console.error('复制失败:', error);
-      toast.error('复制失败');
+      toast.error($t('common.copyFailed'));
     }
   };
 
@@ -350,17 +365,17 @@ const inputItems = computed(() => {
       emit();
     } catch (error) {
       console.error('粘贴失败:', error);
-      toast.error('粘贴失败，请检查剪贴板权限');
+      toast.error($t('common.pasteFailed'));
     }
   };
 
   return [
-    { id: 'cut', label: '剪切', icon: 'ri-scissors-line', action: cut },
-    { id: 'copy', label: '复制', icon: 'ri-file-copy-line', action: copyText },
-    { id: 'paste', label: '粘贴', icon: 'ri-clipboard-line', action: paste },
+    { id: 'cut', label: $t('common.cut'), icon: 'ri-scissors-line', action: cut },
+    { id: 'copy', label: $t('common.copy'), icon: 'ri-file-copy-line', action: copyText },
+    { id: 'paste', label: $t('common.paste'), icon: 'ri-clipboard-line', action: paste },
     {
       id: 'all',
-      label: '全选',
+      label: $t('common.selectAll'),
       icon: 'ri-text',
       action: () => {
         el.focus();
@@ -470,7 +485,9 @@ onUnmounted(() => {
   @extend .cardHover;
   position: fixed;
   z-index: 10000;
-  width: 160px;
+  width: max-content;
+  min-width: 160px;
+  max-width: min(90vw, 280px);
   user-select: none;
 }
 
@@ -508,6 +525,9 @@ onUnmounted(() => {
 
   span {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

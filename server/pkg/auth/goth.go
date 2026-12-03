@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/gorilla/sessions"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
@@ -135,4 +136,26 @@ func (t *workerTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	newReq.Host = workerURL.Host
 
 	return t.base.RoundTrip(newReq)
+}
+
+// RedirectAuthError 将 OAuth 流程错误重定向到前端，具体原因只记录日志
+func RedirectAuthError(ctx *gin.Context, baseURL, action, redirect, reason string, err error) {
+	attrs := []any{slog.String("provider", ctx.Param("provider"))}
+	if err != nil {
+		attrs = append(attrs, slog.Any("err", err))
+	}
+	slog.ErrorContext(ctx.Request.Context(), reason, attrs...)
+
+	if baseURL == "" {
+		baseURL = "http://localhost:3000"
+	}
+	if action == "bind" {
+		target := "/profile"
+		if redirect != "" {
+			target = redirect
+		}
+		ctx.Redirect(http.StatusFound, baseURL+target+"?bind=error")
+		return
+	}
+	ctx.Redirect(http.StatusFound, baseURL+"/oauth/callback")
 }

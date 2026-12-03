@@ -1,58 +1,76 @@
 <template>
   <el-form :model="form" label-width="120px" class="setting-form">
-    <el-divider content-position="left">邮件通知</el-divider>
+    <el-divider content-position="left">{{ t('setting.notification.divEmail') }}</el-divider>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('email_host') }">主机名</span>
-      </template>
-      <el-input v-model="form.email_host" placeholder="例如 smtp.163.com" :disabled="loading" />
-    </el-form-item>
-
-    <el-form-item>
-      <template #label>
-        <span :class="{ 'field-modified': isFieldModified('email_port') }">端口</span>
+        <span :class="{ 'field-modified': isFieldModified('email_host') }">{{
+          t('setting.notification.host')
+        }}</span>
       </template>
       <el-input
-        v-model="form.email_port"
-        type="number"
-        placeholder="例如 465"
+        v-model="form.email_host"
+        :placeholder="t('setting.notification.hostPlaceholder')"
         :disabled="loading"
       />
     </el-form-item>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('email_secure') }">安全性</span>
+        <span :class="{ 'field-modified': isFieldModified('email_port') }">{{
+          t('setting.notification.port')
+        }}</span>
+      </template>
+      <el-input
+        v-model="form.email_port"
+        type="number"
+        :placeholder="t('setting.notification.portPlaceholder')"
+        :disabled="loading"
+      />
+    </el-form-item>
+
+    <el-form-item>
+      <template #label>
+        <span :class="{ 'field-modified': isFieldModified('email_secure') }">{{
+          t('setting.notification.security')
+        }}</span>
       </template>
       <el-select
         v-model="form.email_secure"
-        placeholder="选择加密方式"
+        :placeholder="t('setting.notification.securityPlaceholder')"
         :disabled="loading"
         style="width: 100%"
       >
         <el-option label="SSL/TLS" value="ssl" />
         <el-option label="STARTTLS" value="starttls" />
-        <el-option label="无加密" value="none" />
+        <el-option :label="t('setting.notification.securityNone')" value="none" />
       </el-select>
     </el-form-item>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('email_username') }">用户名</span>
+        <span :class="{ 'field-modified': isFieldModified('email_username') }">{{
+          t('setting.notification.username')
+        }}</span>
       </template>
-      <el-input v-model="form.email_username" placeholder="SMTP登录账号" :disabled="loading" />
+      <el-input
+        v-model="form.email_username"
+        :placeholder="t('setting.notification.usernamePlaceholder')"
+        :disabled="loading"
+      />
     </el-form-item>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('email_password') }">密码</span>
+        <span :class="{ 'field-modified': isFieldModified('email_password') }">{{
+          t('setting.notification.password')
+        }}</span>
       </template>
       <el-input
         v-model="form.email_password"
         type="password"
         show-password
-        placeholder="邮箱授权码或密码"
+        :placeholder="t('setting.notification.passwordPlaceholder')"
         :disabled="loading"
         autocomplete="new-password"
       />
@@ -60,22 +78,24 @@
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('email_from') }">发信人</span>
+        <span :class="{ 'field-modified': isFieldModified('email_from') }">{{
+          t('setting.notification.sender')
+        }}</span>
       </template>
       <el-input
         v-model="form.email_from"
-        placeholder="收件人看到的发件人地址，为空则使用用户名"
+        :placeholder="t('setting.notification.senderPlaceholder')"
         :disabled="loading"
       />
     </el-form-item>
 
-    <el-divider content-position="left">飞书通知</el-divider>
+    <el-divider content-position="left">{{ t('setting.notification.divFeishu') }}</el-divider>
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('feishu_webhook_url') }"
-          >Webhook 地址</span
-        >
+        <span :class="{ 'field-modified': isFieldModified('feishu_webhook_url') }">{{
+          t('setting.notification.webhookUrl')
+        }}</span>
       </template>
       <el-input
         v-model="form.feishu_webhook_url"
@@ -86,13 +106,15 @@
 
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('feishu_secret') }">签名密钥</span>
+        <span :class="{ 'field-modified': isFieldModified('feishu_secret') }">{{
+          t('setting.notification.signSecret')
+        }}</span>
       </template>
       <el-input
         v-model="form.feishu_secret"
         type="password"
         show-password
-        placeholder="留空表示机器人未开启签名校验"
+        :placeholder="t('setting.notification.signSecretPlaceholder')"
         :disabled="loading"
         autocomplete="new-password"
       />
@@ -124,6 +146,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import type { NotificationForm } from '@/types/setting';
 
 const form = defineModel<NotificationForm>('form', { required: true });

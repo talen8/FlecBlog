@@ -25,11 +25,12 @@ func NewThemeHandler(themeService *service.ThemeService) *ThemeHandler {
 //	@Tags			主题
 //	@Produce		json
 //	@Success		200	{object}	response.Response{data=dto.ThemeConfigResponse}
+//	@Failure		500	{object}	response.Response
 //	@Router			/themes [get]
 func (h *ThemeHandler) GetForWeb(ctx *gin.Context) {
 	result, err := h.themeService.GetThemeConfigForWeb()
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 	response.Success(ctx, result)
@@ -43,11 +44,14 @@ func (h *ThemeHandler) GetForWeb(ctx *gin.Context) {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Success		200	{object}	response.Response{data=dto.ThemeConfigResponse}
+//	@Failure		401	{object}	response.Response
+//	@Failure		403	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/themes [get]
 func (h *ThemeHandler) Get(ctx *gin.Context) {
 	result, err := h.themeService.GetThemeConfig()
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 	response.Success(ctx, result)
@@ -63,6 +67,10 @@ func (h *ThemeHandler) Get(ctx *gin.Context) {
 //	@Security		BearerAuth
 //	@Param			request	body	dto.ConfigUpdateRequest	true	"主题配置"
 //	@Success		200		{object}	response.Response
+//	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/themes/config [put]
 func (h *ThemeHandler) UpdateConfig(ctx *gin.Context) {
 	var req dto.ConfigUpdateRequest
@@ -73,7 +81,7 @@ func (h *ThemeHandler) UpdateConfig(ctx *gin.Context) {
 
 	result, err := h.themeService.UpdateConfig(&req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 	response.Success(ctx, result)
@@ -89,6 +97,10 @@ func (h *ThemeHandler) UpdateConfig(ctx *gin.Context) {
 //	@Security		BearerAuth
 //	@Param			request	body	dto.PageUpdateRequest	true	"页面文案"
 //	@Success		200		{object}	response.Response
+//	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/themes/pages [put]
 func (h *ThemeHandler) UpdatePages(ctx *gin.Context) {
 	var req dto.PageUpdateRequest
@@ -99,7 +111,7 @@ func (h *ThemeHandler) UpdatePages(ctx *gin.Context) {
 
 	result, err := h.themeService.UpdatePages(&req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 	response.Success(ctx, result)
@@ -115,6 +127,10 @@ func (h *ThemeHandler) UpdatePages(ctx *gin.Context) {
 //	@Security		BearerAuth
 //	@Param			request	body	dto.MenuUpdateRequest	true	"主题菜单"
 //	@Success		200		{object}	response.Response
+//	@Failure		400		{object}	response.Response
+//	@Failure		401		{object}	response.Response
+//	@Failure		403		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/admin/themes/menus [put]
 func (h *ThemeHandler) UpdateMenus(ctx *gin.Context) {
 	var req dto.MenuUpdateRequest
@@ -125,7 +141,7 @@ func (h *ThemeHandler) UpdateMenus(ctx *gin.Context) {
 
 	result, err := h.themeService.UpdateMenus(&req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 	response.Success(ctx, result)

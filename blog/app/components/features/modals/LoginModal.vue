@@ -65,7 +65,7 @@ const showWechatQR = async () => {
     startWechatPoll(scene);
   } catch {
     wechatQR.value.status = 'error';
-    wechatQR.value.error = '获取二维码失败';
+    wechatQR.value.error = $t('auth.qrFailed');
   }
 };
 
@@ -76,7 +76,7 @@ const startWechatPoll = (scene: string) => {
     elapsed += 2;
     if (elapsed > 300) {
       wechatQR.value.status = 'expired';
-      wechatQR.value.error = '二维码已过期';
+      wechatQR.value.error = $t('auth.qrExpired');
       clearWechatPoll();
       return;
     }
@@ -89,7 +89,7 @@ const startWechatPoll = (scene: string) => {
         closeModal();
       } else if (res.status === 'expired') {
         wechatQR.value.status = 'expired';
-        wechatQR.value.error = '二维码已过期';
+        wechatQR.value.error = $t('auth.qrExpired');
         clearWechatPoll();
       }
     } catch {
@@ -161,18 +161,18 @@ const closeModal = () => {
 
 const sendCode = async () => {
   if (!formData.value.email.trim()) {
-    errorMessage.value = '请输入邮箱';
+    errorMessage.value = $t('form.enterEmail');
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.value.email)) {
-    errorMessage.value = '请输入正确的邮箱格式';
+    errorMessage.value = $t('form.invalidEmail');
     return;
   }
   sendingCode.value = true;
   clearMessages();
   try {
     await forgotPassword({ email: formData.value.email });
-    successMessage.value = '验证码已发送';
+    successMessage.value = $t('auth.codeSent');
     countdown.value = 60;
     startCountdown();
     setTimeout(() => (successMessage.value = ''), 2000);
@@ -187,80 +187,80 @@ const handleSubmit = async () => {
   const { email, nickname, password, website, code } = formData.value;
 
   if (!email.trim()) {
-    errorMessage.value = '请输入邮箱';
+    errorMessage.value = $t('form.enterEmail');
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errorMessage.value = '请输入正确的邮箱格式';
+    errorMessage.value = $t('form.invalidEmail');
     return;
   }
 
   if (mode.value === 'login') {
     if (!password.trim()) {
-      errorMessage.value = '请输入密码';
+      errorMessage.value = $t('form.enterPassword');
       return;
     }
   }
 
   if (mode.value === 'register') {
     if (!nickname.trim()) {
-      errorMessage.value = '请输入昵称';
+      errorMessage.value = $t('form.enterNickname');
       return;
     }
     if (nickname.trim().length < 2) {
-      errorMessage.value = '昵称至少需要2个字符';
+      errorMessage.value = $t('form.nicknameTooShort');
       return;
     }
     if (nickname.trim().length > 32) {
-      errorMessage.value = '昵称不能超过32个字符';
+      errorMessage.value = $t('form.nicknameTooLong');
       return;
     }
 
     if (!password.trim()) {
-      errorMessage.value = '请输入密码';
+      errorMessage.value = $t('form.enterPassword');
       return;
     }
     if (password.length < 6) {
-      errorMessage.value = '密码长度不能少于6位';
+      errorMessage.value = $t('form.passwordTooShort');
       return;
     }
     if (password.length > 32) {
-      errorMessage.value = '密码长度不能超过32位';
+      errorMessage.value = $t('form.passwordTooLong');
       return;
     }
 
     if (password !== confirmPassword.value) {
-      errorMessage.value = '两次密码输入不一致';
+      errorMessage.value = $t('form.passwordMismatch');
       return;
     }
 
     if (website && !/^https?:\/\/.+/.test(website.trim())) {
-      errorMessage.value = '网站地址格式不正确，请以 http:// 或 https:// 开头';
+      errorMessage.value = $t('auth.invalidWebsitePrefix');
       return;
     }
   }
 
   if (mode.value === 'forgot') {
     if (!password.trim()) {
-      errorMessage.value = '请输入密码';
+      errorMessage.value = $t('form.enterPassword');
       return;
     }
     if (password.length < 6) {
-      errorMessage.value = '密码长度不能少于6位';
+      errorMessage.value = $t('form.passwordTooShort');
       return;
     }
     if (password.length > 32) {
-      errorMessage.value = '密码长度不能超过32位';
+      errorMessage.value = $t('form.passwordTooLong');
       return;
     }
 
     if (password !== confirmPassword.value) {
-      errorMessage.value = '两次密码输入不一致';
+      errorMessage.value = $t('form.passwordMismatch');
       return;
     }
 
     if (!code.trim()) {
-      errorMessage.value = '请输入验证码';
+      errorMessage.value = $t('form.enterCaptcha');
       return;
     }
   }
@@ -279,7 +279,7 @@ const handleSubmit = async () => {
       closeModal();
     } else {
       await resetPassword({ email, code, password });
-      successMessage.value = '密码重置成功';
+      successMessage.value = $t('auth.resetSuccess');
       setTimeout(() => {
         mode.value = 'login';
         clearMessages();
@@ -315,15 +315,21 @@ const handleSubmit = async () => {
               "
             />
             <h2>
-              {{ mode === 'login' ? '欢迎回来' : mode === 'register' ? '创建账户' : '找回密码' }}
+              {{
+                mode === 'login'
+                  ? $t('auth.welcomeBack')
+                  : mode === 'register'
+                    ? $t('auth.createAccount')
+                    : $t('auth.findPassword')
+              }}
             </h2>
             <p>
               {{
                 mode === 'login'
-                  ? '登录到您的账户'
+                  ? $t('auth.loginToAccount')
                   : mode === 'register'
-                    ? '注册一个新账户'
-                    : '输入邮箱获取验证码并设置新密码'
+                    ? $t('auth.createNewAccount')
+                    : $t('auth.resetHint')
               }}
             </p>
           </div>
@@ -332,11 +338,11 @@ const handleSubmit = async () => {
           <form class="login-form" novalidate @submit.prevent="handleSubmit">
             <!-- 邮箱（登录） -->
             <div v-if="mode === 'login'" class="form-group">
-              <label><i class="ri-mail-line" /> 邮箱</label>
+              <label><i class="ri-mail-line" />{{ $t('auth.email') }}</label>
               <input
                 v-model="formData.email"
                 type="email"
-                placeholder="请输入邮箱"
+                :placeholder="$t('form.enterEmail')"
                 :disabled="loading"
                 autocomplete="email"
               />
@@ -344,11 +350,11 @@ const handleSubmit = async () => {
 
             <!-- 邮箱（注册 - 第一行） -->
             <div v-if="mode === 'register'" class="form-group">
-              <label><i class="ri-mail-line" /> 邮箱</label>
+              <label><i class="ri-mail-line" />{{ $t('auth.email') }}</label>
               <input
                 v-model="formData.email"
                 type="email"
-                placeholder="请输入邮箱"
+                :placeholder="$t('form.enterEmail')"
                 :disabled="loading"
                 required
                 autocomplete="email"
@@ -358,17 +364,17 @@ const handleSubmit = async () => {
             <!-- 昵称和网站地址（注册 - 第二行并排显示） -->
             <div v-if="mode === 'register'" class="form-row">
               <div class="form-group">
-                <label><i class="ri-user-line" /> 昵称</label>
+                <label><i class="ri-user-line" />{{ $t('auth.nickname') }}</label>
                 <input
                   v-model="formData.nickname"
                   type="text"
-                  placeholder="请输入昵称"
+                  :placeholder="$t('form.enterNickname')"
                   :disabled="loading"
                   required
                 />
               </div>
               <div class="form-group">
-                <label><i class="ri-global-line" /> 网站地址（可选）</label>
+                <label><i class="ri-global-line" /> {{ $t('auth.websiteOptional') }}</label>
                 <input
                   v-model="formData.website"
                   type="url"
@@ -380,12 +386,12 @@ const handleSubmit = async () => {
 
             <!-- 邮箱（找回密码） -->
             <div v-if="mode === 'forgot'" class="form-group">
-              <label><i class="ri-mail-line" /> 邮箱地址</label>
+              <label><i class="ri-mail-line" />{{ $t('auth.emailAddress') }}</label>
               <div class="email-input-group">
                 <input
                   v-model="formData.email"
                   type="email"
-                  placeholder="请输入注册邮箱"
+                  :placeholder="$t('form.enterRegEmail')"
                   :disabled="loading || sendingCode"
                 />
                 <button
@@ -395,30 +401,41 @@ const handleSubmit = async () => {
                   @click="sendCode"
                 >
                   <i v-if="sendingCode" class="ri-loader-4-line spin" />
-                  {{ sendingCode ? '发送中' : countdown > 0 ? `${countdown}s` : '发送验证码' }}
+                  {{
+                    sendingCode
+                      ? $t('auth.sendCodeShort')
+                      : countdown > 0
+                        ? `${countdown}s`
+                        : $t('auth.sendCode')
+                  }}
                 </button>
               </div>
             </div>
 
             <!-- 验证码 -->
             <div v-if="mode === 'forgot'" class="form-group">
-              <label><i class="ri-shield-check-line" /> 验证码</label>
+              <label><i class="ri-shield-check-line" />{{ $t('auth.captcha') }}</label>
               <input
                 v-model="formData.code"
                 type="text"
-                placeholder="请输入邮件中的验证码"
+                :placeholder="$t('form.captchaPlaceholder')"
                 :disabled="loading"
               />
             </div>
 
             <!-- 密码 -->
             <div class="form-group">
-              <label><i class="ri-lock-line" /> {{ mode === 'forgot' ? '新密码' : '密码' }}</label>
+              <label
+                ><i class="ri-lock-line" />
+                {{ mode === 'forgot' ? $t('auth.newPassword') : $t('auth.password') }}</label
+              >
               <div class="password-input">
                 <input
                   v-model="formData.password"
                   :type="showPassword ? 'text' : 'password'"
-                  :placeholder="mode === 'login' ? '请输入密码' : '请输入密码（至少6位）'"
+                  :placeholder="
+                    mode === 'login' ? $t('form.enterPassword') : $t('form.enterPasswordMin')
+                  "
                   :disabled="loading"
                 />
                 <button type="button" class="toggle-password" @click="showPassword = !showPassword">
@@ -429,12 +446,12 @@ const handleSubmit = async () => {
 
             <!-- 确认密码 -->
             <div v-if="mode !== 'login'" class="form-group">
-              <label><i class="ri-lock-line" /> 确认密码</label>
+              <label><i class="ri-lock-line" />{{ $t('auth.confirmPassword') }}</label>
               <div class="password-input">
                 <input
                   v-model="confirmPassword"
                   :type="showConfirmPassword ? 'text' : 'password'"
-                  placeholder="请再次输入密码"
+                  :placeholder="$t('form.reEnterPassword')"
                   :disabled="loading"
                 />
                 <button
@@ -449,7 +466,7 @@ const handleSubmit = async () => {
 
             <!-- 忘记密码链接 -->
             <div v-if="mode === 'login'" class="forgot-link">
-              <a @click.prevent="mode = 'forgot'">忘记密码？</a>
+              <a @click.prevent="mode = 'forgot'">{{ $t('auth.forgotPassword') }}</a>
             </div>
 
             <!-- 提示信息 -->
@@ -467,12 +484,12 @@ const handleSubmit = async () => {
               <i v-if="loading" class="ri-loader-4-line spin" />
               {{
                 loading
-                  ? '处理中...'
+                  ? $t('common.processing')
                   : mode === 'login'
-                    ? '登录'
+                    ? $t('auth.login')
                     : mode === 'register'
-                      ? '注册'
-                      : '重置密码'
+                      ? $t('auth.register')
+                      : $t('auth.resetPassword')
               }}
             </button>
           </form>
@@ -480,7 +497,7 @@ const handleSubmit = async () => {
           <!-- 第三方登录 -->
           <div v-if="mode === 'login'" class="social-login">
             <div class="divider">
-              <span>其他登录方式</span>
+              <span>{{ $t('auth.otherMethods') }}</span>
             </div>
             <div class="social-buttons">
               <button
@@ -542,13 +559,19 @@ const handleSubmit = async () => {
           <div class="modal-footer">
             <span>{{
               mode === 'login'
-                ? '还没有账号？'
+                ? $t('auth.noAccount')
                 : mode === 'register'
-                  ? '已有账号？'
-                  : '想起密码了？'
+                  ? $t('auth.hasAccount')
+                  : $t('auth.rememberPassword')
             }}</span>
             <a @click.prevent="mode === 'login' ? toggleMode() : (mode = 'login')">
-              {{ mode === 'login' ? '立即注册' : mode === 'register' ? '立即登录' : '返回登录' }}
+              {{
+                mode === 'login'
+                  ? $t('auth.registerNow')
+                  : mode === 'register'
+                    ? $t('auth.loginNow')
+                    : $t('auth.backToLogin')
+              }}
             </a>
           </div>
         </div>
@@ -565,14 +588,14 @@ const handleSubmit = async () => {
             <i class="ri-close-line" />
           </button>
           <div class="wechat-qr-section">
-            <h3 class="qr-title">微信扫码登录</h3>
+            <h3 class="qr-title">{{ $t('auth.wechatQR') }}</h3>
             <div v-if="wechatQR.status === 'loading'" class="qr-loading">
               <i class="ri-loader-4-line spin" />
-              <p>正在生成二维码...</p>
+              <p>{{ $t('common.generatingQRCode') }}</p>
             </div>
             <div v-else-if="wechatQR.status === 'scanning'" class="qr-content">
-              <img :src="wechatQR.imageUrl" alt="微信扫码登录" class="qr-image" />
-              <p class="qr-tip">请使用微信扫码登录</p>
+              <img :src="wechatQR.imageUrl" :alt="$t('auth.wechatQR')" class="qr-image" />
+              <p class="qr-tip">{{ $t('auth.scanWechat') }}</p>
             </div>
             <div v-else-if="wechatQR.status === 'expired'" class="qr-content">
               <div class="qr-expired">
@@ -580,7 +603,7 @@ const handleSubmit = async () => {
                 <p>{{ wechatQR.error }}</p>
               </div>
               <button class="qr-refresh-btn" @click="refreshWechatQR">
-                <i class="ri-refresh-line" /> 刷新二维码
+                <i class="ri-refresh-line" /> {{ $t('auth.refreshQR') }}
               </button>
             </div>
             <div v-else class="qr-content">
@@ -589,7 +612,7 @@ const handleSubmit = async () => {
                 <p>{{ wechatQR.error }}</p>
               </div>
               <button class="qr-refresh-btn" @click="refreshWechatQR">
-                <i class="ri-refresh-line" /> 重试
+                <i class="ri-refresh-line" /> {{ $t('auth.retry') }}
               </button>
             </div>
           </div>
@@ -619,7 +642,7 @@ const handleSubmit = async () => {
   border-radius: 1rem;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   width: 100%;
-  max-width: 580px;
+  max-width: min(580px, 92vw);
   padding: 2.5rem;
   position: relative;
   animation: slideUp 0.3s ease;
@@ -686,7 +709,7 @@ const handleSubmit = async () => {
 }
 
 .wechat-modal {
-  max-width: 400px;
+  max-width: min(400px, 92vw);
   padding: 2rem;
 }
 
@@ -941,13 +964,16 @@ const handleSubmit = async () => {
 
   .email-input-group {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
 
     input {
       flex: 1;
+      min-width: 0;
     }
 
     .send-code-btn {
+      flex-shrink: 0;
       padding: 0.75rem 1rem;
       background: var(--theme-color);
       color: var(--font-light-color);
@@ -1094,7 +1120,7 @@ const handleSubmit = async () => {
 
   .modal-container {
     padding: 1.5rem 1.2rem;
-    max-width: 420px;
+    max-width: min(420px, 92vw);
     max-height: calc(100vh - 1rem);
     overflow-y: auto;
     margin-top: 0.5rem;

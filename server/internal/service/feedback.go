@@ -179,7 +179,7 @@ func (s *FeedbackService) markFilesAsUsed(req *dto.SubmitFeedbackRequest) {
 // 格式：FB + 日期(YYYYMMDD) + 随机3位数字
 // 例如：FB20241108001
 func (s *FeedbackService) generateTicketNo(t time.Time) string {
-	dateStr := t.Format("20060102")
+	dateStr := t.In(utils.SiteLocation()).Format("20060102")
 	randomSuffix := random.Digits(3)
 	return fmt.Sprintf("FB%s%s", dateStr, randomSuffix)
 }

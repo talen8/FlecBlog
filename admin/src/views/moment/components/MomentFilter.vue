@@ -1,9 +1,18 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('moment.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <!-- 第一行：关键词、标签、发布地点、发布状态 -->
     <el-col :span="6">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索文本内容" clearable>
+      <el-form-item :label="t('moment.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('moment.contentKeywordPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -12,8 +21,8 @@
     </el-col>
 
     <el-col :span="6">
-      <el-form-item label="标签">
-        <el-input v-model="filterForm.tags" placeholder="搜索标签" clearable>
+      <el-form-item :label="t('moment.tags')">
+        <el-input v-model="filterForm.tags" :placeholder="t('moment.tagsPlaceholder')" clearable>
           <template #prefix>
             <el-icon><PriceTag /></el-icon>
           </template>
@@ -22,8 +31,12 @@
     </el-col>
 
     <el-col :span="6">
-      <el-form-item label="发布地点">
-        <el-input v-model="filterForm.location" placeholder="搜索发布地点" clearable>
+      <el-form-item :label="t('moment.location')">
+        <el-input
+          v-model="filterForm.location"
+          :placeholder="t('moment.locationPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Location /></el-icon>
           </template>
@@ -32,64 +45,84 @@
     </el-col>
 
     <el-col :span="6">
-      <el-form-item label="发布状态">
+      <el-form-item :label="t('moment.publishStatus')">
         <el-select
           v-model="filterForm.is_publish"
-          placeholder="选择发布状态"
+          :placeholder="t('moment.publishStatusSelectPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已发布" :value="true" />
-          <el-option label="草稿" :value="false" />
+          <el-option :label="t('moment.published')" :value="true" />
+          <el-option :label="t('moment.draft')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <!-- 第二行：内容类型筛选 -->
     <el-col :span="4">
-      <el-form-item label="包含图片">
-        <el-select v-model="filterForm.has_images" placeholder="全部" clearable style="width: 100%">
-          <el-option label="有图片" :value="true" />
-          <el-option label="无图片" :value="false" />
+      <el-form-item :label="t('moment.hasImages')">
+        <el-select
+          v-model="filterForm.has_images"
+          :placeholder="t('moment.all')"
+          clearable
+          style="width: 100%"
+        >
+          <el-option :label="t('moment.withImages')" :value="true" />
+          <el-option :label="t('moment.withoutImages')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="包含视频">
-        <el-select v-model="filterForm.has_video" placeholder="全部" clearable style="width: 100%">
-          <el-option label="有视频" :value="true" />
-          <el-option label="无视频" :value="false" />
+      <el-form-item :label="t('moment.hasVideo')">
+        <el-select
+          v-model="filterForm.has_video"
+          :placeholder="t('moment.all')"
+          clearable
+          style="width: 100%"
+        >
+          <el-option :label="t('moment.withVideo')" :value="true" />
+          <el-option :label="t('moment.withoutVideo')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="包含音乐">
-        <el-select v-model="filterForm.has_music" placeholder="全部" clearable style="width: 100%">
-          <el-option label="有音乐" :value="true" />
-          <el-option label="无音乐" :value="false" />
+      <el-form-item :label="t('moment.hasMusic')">
+        <el-select
+          v-model="filterForm.has_music"
+          :placeholder="t('moment.all')"
+          clearable
+          style="width: 100%"
+        >
+          <el-option :label="t('moment.withMusic')" :value="true" />
+          <el-option :label="t('moment.withoutMusic')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="包含链接">
-        <el-select v-model="filterForm.has_link" placeholder="全部" clearable style="width: 100%">
-          <el-option label="有链接" :value="true" />
-          <el-option label="无链接" :value="false" />
+      <el-form-item :label="t('moment.hasLink')">
+        <el-select
+          v-model="filterForm.has_link"
+          :placeholder="t('moment.all')"
+          clearable
+          style="width: 100%"
+        >
+          <el-option :label="t('moment.withLink')" :value="true" />
+          <el-option :label="t('moment.withoutLink')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="8">
-      <el-form-item label="发布时间">
+      <el-form-item :label="t('moment.publishTime')">
         <el-date-picker
           v-model="dateRange"
           type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          :range-separator="t('moment.rangeSeparator')"
+          :start-placeholder="t('moment.startDate')"
+          :end-placeholder="t('moment.endDate')"
           value-format="YYYY-MM-DD"
           style="width: 100%"
           @change="handleDateChange"
@@ -104,6 +137,7 @@ import { ref, watch } from 'vue';
 import { Search, PriceTag, Location } from '@element-plus/icons-vue';
 import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { MomentListQuery } from '@/types/moment';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

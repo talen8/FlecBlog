@@ -796,6 +796,16 @@ definitions:
         description: 分组总数
         type: integer
     type: object
+  dto.HealthStatus:
+    enum:
+    - ok
+    - error
+    - unconfigured
+    type: string
+    x-enum-varnames:
+    - HealthOK
+    - HealthError
+    - HealthUnconfigured
   dto.ImportArticleError:
     properties:
       error:
@@ -1192,7 +1202,7 @@ definitions:
       db_size:
         type: integer
       db_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       disk_free:
         type: integer
       disk_used:
@@ -1233,7 +1243,7 @@ definitions:
       disk_total:
         type: integer
       email_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       hostname:
         type: string
       memory_total:
@@ -1241,11 +1251,11 @@ definitions:
       os:
         type: string
       panel_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       server_ip:
         type: string
       storage_status:
-        type: string
+        $ref: '#/definitions/dto.HealthStatus'
       swap_total:
         type: integer
       timezone:
@@ -1633,6 +1643,10 @@ definitions:
       data: {}
       message:
         type: string
+      message_key:
+        type: string
+      request_id:
+        type: string
     type: object
   utils.JSONTime:
     properties:
@@ -1691,8 +1705,16 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
         "500":
           description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+        "502":
+          description: Bad Gateway
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -1732,8 +1754,16 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
         "500":
           description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+        "502":
+          description: Bad Gateway
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -1764,8 +1794,20 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
         "500":
           description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+        "502":
+          description: Bad Gateway
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -1805,8 +1847,16 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
         "500":
           description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+        "502":
+          description: Bad Gateway
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -1879,12 +1929,20 @@ paths:
                 data:
                   $ref: '#/definitions/response.PageResult'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -1927,6 +1985,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 新建文章
@@ -1964,6 +2026,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2058,6 +2124,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 更新文章
@@ -2089,8 +2159,16 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2148,6 +2226,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 导入文章数据
@@ -2174,12 +2256,20 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2222,6 +2312,14 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 创建分类
@@ -2259,6 +2357,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2308,6 +2410,14 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2377,6 +2487,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 评论列表
@@ -2415,6 +2529,14 @@ paths:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2456,6 +2578,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 删除评论
@@ -2495,6 +2621,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 切换评论置顶
@@ -2532,6 +2662,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2581,6 +2715,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 导入评论数据
@@ -2604,7 +2742,7 @@ paths:
         in: query
         name: status
         type: integer
-      - description: 上传类型/用途
+      - description: 上传用途 code
         in: query
         name: upload_type
         type: string
@@ -2641,12 +2779,20 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2664,7 +2810,7 @@ paths:
         name: file
         required: true
         type: file
-      - description: 上传类型
+      - description: 上传用途 code
         in: formData
         name: type
         required: true
@@ -2687,6 +2833,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2782,12 +2932,20 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2823,6 +2981,14 @@ paths:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2862,6 +3028,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2908,6 +3078,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 更新友链
@@ -2932,12 +3106,20 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -2975,6 +3157,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 创建友链类型 [类型]
@@ -3010,6 +3196,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3054,6 +3244,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3127,12 +3321,20 @@ paths:
                 data:
                   $ref: '#/definitions/response.PageResult'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3175,6 +3377,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 创建动态
@@ -3212,6 +3418,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3263,6 +3473,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 更新动态
@@ -3307,12 +3521,20 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3360,6 +3582,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 设置文章友圈屏蔽
@@ -3397,6 +3623,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 标记文章已读
@@ -3418,6 +3648,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3462,6 +3696,14 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 获取配置分组
@@ -3504,6 +3746,14 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 更新配置分组
@@ -3530,6 +3780,10 @@ paths:
               type: object
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
         "500":
@@ -3560,6 +3814,18 @@ paths:
                     $ref: '#/definitions/dto.CategoryStats'
                   type: array
               type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 分类统计
@@ -3595,6 +3861,22 @@ paths:
                     $ref: '#/definitions/dto.ArticleContribution'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 文章贡献图
@@ -3617,6 +3899,18 @@ paths:
                 data:
                   $ref: '#/definitions/dto.DashboardStats'
               type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 仪表盘统计
@@ -3641,6 +3935,18 @@ paths:
                     $ref: '#/definitions/dto.TagStats'
                   type: array
               type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 标签统计
@@ -3687,6 +3993,22 @@ paths:
                     $ref: '#/definitions/dto.TrendData'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 访问趋势
@@ -3755,6 +4077,22 @@ paths:
                 data:
                   $ref: '#/definitions/response.PageResult'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 访问日志
@@ -3777,6 +4115,14 @@ paths:
                 data:
                   $ref: '#/definitions/dto.CheckUpdateResponse'
               type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 检查版本更新
@@ -3799,6 +4145,14 @@ paths:
                 data:
                   $ref: '#/definitions/dto.SystemDynamicInfo'
               type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 系统动态信息
@@ -3821,6 +4175,14 @@ paths:
                 data:
                   $ref: '#/definitions/dto.SystemStaticInfo'
               type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 系统静态信息
@@ -3847,12 +4209,20 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3895,6 +4265,14 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 创建标签
@@ -3932,6 +4310,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -3983,6 +4365,14 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 更新标签
@@ -4003,6 +4393,18 @@ paths:
                 data:
                   $ref: '#/definitions/dto.ThemeConfigResponse'
               type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 主题配置详情
@@ -4025,6 +4427,22 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4051,6 +4469,22 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 更新主题菜单
@@ -4073,6 +4507,22 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4156,6 +4606,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 用户列表
@@ -4175,10 +4629,15 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Created
           schema:
-            $ref: '#/definitions/response.Response'
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UserResponse'
+              type: object
         "400":
           description: Bad Request
           schema:
@@ -4193,6 +4652,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "409":
           description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4228,6 +4691,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4268,6 +4735,14 @@ paths:
             $ref: '#/definitions/response.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4329,6 +4804,22 @@ paths:
                         type: array
                     type: object
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 获取反馈列表
@@ -4349,6 +4840,22 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4377,6 +4884,22 @@ paths:
                 data:
                   $ref: '#/definitions/dto.FeedbackResponse'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 获取反馈详情
@@ -4402,6 +4925,22 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4445,6 +4984,14 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 获取通知列表
@@ -4484,6 +5031,22 @@ paths:
                         type: array
                     type: object
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 获取订阅者列表
@@ -4504,6 +5067,22 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4552,6 +5131,22 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 下载图片
@@ -4586,6 +5181,18 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "502":
+          description: Bad Gateway
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4624,6 +5231,18 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 解析视频URL
@@ -4653,6 +5272,14 @@ paths:
                 data:
                   $ref: '#/definitions/dto.FeedbackResponse'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 提交反馈投诉
       tags:
       - 反馈
@@ -4679,6 +5306,14 @@ paths:
                 data:
                   $ref: '#/definitions/dto.FeedbackResponse'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 查询反馈投诉进度
       tags:
       - 反馈
@@ -4718,6 +5353,10 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 获取用户通知列表
@@ -4749,6 +5388,10 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 标记通知为已读
@@ -4772,6 +5415,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -4801,6 +5448,18 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 邮件订阅
       tags:
       - 订阅
@@ -4820,6 +5479,14 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 订阅退订
@@ -4871,6 +5538,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 获取文章列表
       tags:
       - 文章
@@ -4897,6 +5568,10 @@ paths:
                 data:
                   $ref: '#/definitions/dto.ArticleDetailResponse'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
           schema:
@@ -4959,6 +5634,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 搜索文章
@@ -5040,8 +5719,16 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 重置密码请求
@@ -5079,6 +5766,14 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 用户登录
       tags:
       - 认证
@@ -5096,6 +5791,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -5126,6 +5825,14 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 刷新token
@@ -5163,6 +5870,10 @@ paths:
           description: Conflict
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 用户注册
       tags:
       - 认证
@@ -5191,6 +5902,14 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 重置密码
@@ -5224,6 +5943,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 微信小程序登录
       tags:
       - 认证
@@ -5250,6 +5973,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 小程序确认扫码登录授权
       tags:
       - 认证
@@ -5265,6 +5992,10 @@ paths:
             type: file
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 获取微信扫码登录二维码
@@ -5295,6 +6026,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 轮询微信扫码登录状态
       tags:
       - 认证
@@ -5317,6 +6052,14 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 分类列表
@@ -5345,6 +6088,10 @@ paths:
                 data:
                   $ref: '#/definitions/dto.CategoryForWebResponse'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
           schema:
@@ -5412,6 +6159,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 评论列表
       tags:
       - 评论
@@ -5440,6 +6191,18 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 发表评论
@@ -5477,6 +6240,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -5528,6 +6295,10 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 修改评论
@@ -5548,6 +6319,10 @@ paths:
                 data:
                   $ref: '#/definitions/dto.GroupedFriendsResponse'
               type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 友链列表
       tags:
       - 友链
@@ -5576,6 +6351,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -5610,6 +6389,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 友圈
       tags:
       - 友链
@@ -5623,6 +6406,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 友圈随机文章
       tags:
       - 友链
@@ -5634,6 +6421,10 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 友圈统计
@@ -5665,6 +6456,14 @@ paths:
                 data:
                   $ref: '#/definitions/response.PageResult'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 动态列表
       tags:
       - 动态
@@ -5740,6 +6539,10 @@ paths:
                 data:
                   $ref: '#/definitions/dto.ArchivesResponse'
               type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 文章归档
       tags:
       - 统计
@@ -5760,6 +6563,10 @@ paths:
                 data:
                   $ref: '#/definitions/dto.SiteStatsResponse'
               type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 网站统计
       tags:
       - 统计
@@ -5782,6 +6589,14 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       summary: 标签列表
@@ -5810,6 +6625,10 @@ paths:
                 data:
                   $ref: '#/definitions/dto.TagForWebResponse'
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/response.Response'
         "404":
           description: Not Found
           schema:
@@ -5832,6 +6651,10 @@ paths:
                 data:
                   $ref: '#/definitions/dto.ThemeConfigResponse'
               type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       summary: 获取主题配置
       tags:
       - 主题
@@ -5846,7 +6669,7 @@ paths:
         name: file
         required: true
         type: file
-      - description: 上传类型：用户头像/评论贴图/反馈投诉
+      - description: 上传用途 code
         in: formData
         name: type
         required: true
@@ -5897,6 +6720,10 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 注销账号
@@ -5926,6 +6753,10 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -5960,6 +6791,10 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 设置密码
@@ -5991,6 +6826,10 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/response.Response'
       security:
       - BearerAuth: []
       summary: 修改密码
@@ -6015,6 +6854,10 @@ paths:
               type: object
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:
@@ -6051,6 +6894,14 @@ paths:
             $ref: '#/definitions/response.Response'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: Internal Server Error
           schema:
             $ref: '#/definitions/response.Response'
       security:

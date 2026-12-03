@@ -12,7 +12,7 @@
         <div v-else-if="item.type === 'spacer'" class="toolbar-spacer"></div>
 
         <!-- 下载在线图片按钮 -->
-        <template v-else-if="item.title === '下载在线图片'">
+        <template v-else-if="item.key === 'downloadImage'">
           <el-popover :width="350" trigger="click" placement="bottom">
             <template #reference>
               <button :title="item.title" class="toolbar-btn">
@@ -22,7 +22,7 @@
             <div style="padding: 8px 0">
               <el-input
                 v-model="onlineImageUrl"
-                placeholder="输入图片URL，按回车下载"
+                :placeholder="t('editor.onlineImage.urlPlaceholder')"
                 size="small"
                 clearable
                 @keyup.enter="handleOnlineImageDownload"
@@ -35,7 +35,7 @@
                     :disabled="!onlineImageUrl.trim()"
                     size="small"
                   >
-                    下载
+                    {{ t('editor.common.download') }}
                   </el-button>
                 </template>
               </el-input>
@@ -43,7 +43,7 @@
           </el-popover>
         </template>
         <!-- 表情选择器按钮 -->
-        <template v-else-if="item.title === '表情'">
+        <template v-else-if="item.key === 'emoji'">
           <el-popover
             :width="320"
             trigger="click"
@@ -97,7 +97,7 @@
           </el-popover>
         </template>
         <!-- 提示框按钮 -->
-        <template v-else-if="item.title === '提示框'">
+        <template v-else-if="item.key === 'note'">
           <el-popover
             :width="300"
             trigger="click"
@@ -125,20 +125,22 @@
               <div class="note-form-item">
                 <el-input
                   v-model="noteDialog.title"
-                  placeholder="标题"
+                  :placeholder="t('editor.common.title')"
                   size="small"
                   clearable
                   @keyup.enter="handleInsertNote"
                 />
               </div>
               <div class="note-form-actions">
-                <el-button type="primary" size="small" @click="handleInsertNote"> 插入 </el-button>
+                <el-button type="primary" size="small" @click="handleInsertNote">
+                  {{ t('editor.common.insert') }}
+                </el-button>
               </div>
             </div>
           </el-popover>
         </template>
         <!-- 标签页按钮 -->
-        <template v-else-if="item.title === '标签页'">
+        <template v-else-if="item.key === 'tabs'">
           <el-popover
             :width="320"
             trigger="click"
@@ -157,7 +159,11 @@
             <div class="tabs-dialog-wrap">
               <div class="tabs-list">
                 <div v-for="(tab, index) in tabsDialog.tabs" :key="index" class="tabs-item">
-                  <el-input v-model="tabsDialog.tabs[index]" size="small" placeholder="标签名称" />
+                  <el-input
+                    v-model="tabsDialog.tabs[index]"
+                    size="small"
+                    :placeholder="t('editor.tabs.namePlaceholder')"
+                  />
                   <el-button
                     v-if="tabsDialog.tabs.length > 1"
                     type="danger"
@@ -176,15 +182,17 @@
                   @click="addTabsDialogTab"
                   :disabled="tabsDialog.tabs.length >= 10"
                 >
-                  添加标签
+                  {{ t('editor.tabs.add') }}
                 </el-button>
-                <el-button type="primary" size="small" @click="handleInsertTabs"> 插入 </el-button>
+                <el-button type="primary" size="small" @click="handleInsertTabs">
+                  {{ t('editor.common.insert') }}
+                </el-button>
               </div>
             </div>
           </el-popover>
         </template>
         <!-- 折叠面板按钮 -->
-        <template v-else-if="item.title === '折叠面板'">
+        <template v-else-if="item.key === 'fold'">
           <el-popover
             :width="300"
             trigger="click"
@@ -204,23 +212,27 @@
               <div class="fold-form-item">
                 <el-input
                   v-model="foldDialog.title"
-                  placeholder="标题"
+                  :placeholder="t('editor.common.title')"
                   size="small"
                   clearable
                   @keyup.enter="handleInsertFold"
                 />
               </div>
               <div class="fold-form-item">
-                <el-checkbox v-model="foldDialog.open" size="small">默认展开</el-checkbox>
+                <el-checkbox v-model="foldDialog.open" size="small">
+                  {{ t('editor.fold.defaultOpen') }}
+                </el-checkbox>
               </div>
               <div class="fold-form-actions">
-                <el-button type="primary" size="small" @click="handleInsertFold"> 插入 </el-button>
+                <el-button type="primary" size="small" @click="handleInsertFold">
+                  {{ t('editor.common.insert') }}
+                </el-button>
               </div>
             </div>
           </el-popover>
         </template>
         <!-- 链接卡片按钮 -->
-        <template v-else-if="item.title === '链接卡片'">
+        <template v-else-if="item.key === 'linkCard'">
           <el-popover
             :width="320"
             trigger="click"
@@ -238,7 +250,12 @@
             </template>
             <div class="link-dialog-wrap">
               <div class="link-form-item">
-                <el-input v-model="linkDialog.title" placeholder="标题" size="small" clearable />
+                <el-input
+                  v-model="linkDialog.title"
+                  :placeholder="t('editor.common.title')"
+                  size="small"
+                  clearable
+                />
               </div>
               <div class="link-form-item">
                 <el-input v-model="linkDialog.url" placeholder="https://" size="small" clearable />
@@ -246,19 +263,21 @@
               <div class="link-form-item">
                 <el-input
                   v-model="linkDialog.description"
-                  placeholder="描述（可选）"
+                  :placeholder="t('editor.linkCard.descriptionPlaceholder')"
                   size="small"
                   clearable
                 />
               </div>
               <div class="link-form-actions">
-                <el-button type="primary" size="small" @click="handleInsertLink"> 插入 </el-button>
+                <el-button type="primary" size="small" @click="handleInsertLink">
+                  {{ t('editor.common.insert') }}
+                </el-button>
               </div>
             </div>
           </el-popover>
         </template>
         <!-- 照片墙按钮 -->
-        <template v-else-if="item.title === '照片墙'">
+        <template v-else-if="item.key === 'photoWall'">
           <el-popover
             :width="520"
             trigger="click"
@@ -310,7 +329,7 @@
                     <div v-for="(img, imgIndex) in row" :key="imgIndex" class="photo-image-item">
                       <el-input
                         :model-value="getPhotoImageUrl(rowIndex, imgIndex)"
-                        placeholder="图片URL"
+                        :placeholder="t('editor.photoWall.imagePlaceholder')"
                         size="small"
                         @update:model-value="
                           (val: string) => setPhotoImageUrl(rowIndex, imgIndex, val)
@@ -368,7 +387,7 @@
                       text
                       @click="addPhotoDialogImage(rowIndex)"
                     >
-                      <i class="ri-add-line"></i> 添加图片
+                      <i class="ri-add-line"></i> {{ t('editor.photoWall.addImage') }}
                     </el-button>
                   </div>
                 </div>
@@ -380,15 +399,17 @@
                   @click="addPhotoDialogRow"
                   :disabled="photoDialog.rows.length >= 6"
                 >
-                  添加行
+                  {{ t('editor.photoWall.addRow') }}
                 </el-button>
-                <el-button type="primary" size="small" @click="handleInsertPhoto"> 插入 </el-button>
+                <el-button type="primary" size="small" @click="handleInsertPhoto">
+                  {{ t('editor.common.insert') }}
+                </el-button>
               </div>
             </div>
           </el-popover>
         </template>
         <!-- 视频按钮 -->
-        <template v-else-if="item.title === '视频'">
+        <template v-else-if="item.key === 'video'">
           <el-popover
             :width="320"
             trigger="click"
@@ -407,14 +428,18 @@
             <div class="video-dialog-wrap">
               <div class="video-form-item">
                 <el-radio-group v-model="videoDialog.type" size="small">
-                  <el-radio-button value="url">在线视频</el-radio-button>
-                  <el-radio-button value="upload">本地上传</el-radio-button>
+                  <el-radio-button value="url">
+                    {{ t('editor.video.online') }}
+                  </el-radio-button>
+                  <el-radio-button value="upload">
+                    {{ t('editor.common.localUpload') }}
+                  </el-radio-button>
                 </el-radio-group>
               </div>
               <div v-if="videoDialog.type === 'url'" class="video-form-item">
                 <el-input
                   v-model="videoDialog.videoUrl"
-                  placeholder="输入视频链接，支持B站、YouTube等"
+                  :placeholder="t('editor.video.urlPlaceholder')"
                   size="small"
                   clearable
                   @keyup.enter="handleInsertVideo"
@@ -438,7 +463,11 @@
                     style="width: 100%"
                   >
                     <i v-if="!videoDialog.uploading" class="ri-upload-line"></i>
-                    {{ videoDialog.videoUrl ? '已上传' : '选择视频文件' }}
+                    {{
+                      videoDialog.videoUrl
+                        ? t('editor.common.uploaded')
+                        : t('editor.video.selectFile')
+                    }}
                   </el-button>
                 </el-upload>
                 <div v-if="videoDialog.videoUrl" class="video-url-preview">
@@ -452,14 +481,14 @@
                   :loading="videoDialog.loading"
                   @click="handleInsertVideo"
                 >
-                  插入
+                  {{ t('editor.common.insert') }}
                 </el-button>
               </div>
             </div>
           </el-popover>
         </template>
         <!-- 音乐按钮 -->
-        <template v-else-if="item.title === '音乐'">
+        <template v-else-if="item.key === 'music'">
           <el-popover
             :width="320"
             trigger="click"
@@ -478,15 +507,19 @@
             <div class="audio-dialog-wrap">
               <div class="audio-form-item">
                 <el-radio-group v-model="audioDialog.type" size="small">
-                  <el-radio-button value="music">在线音乐</el-radio-button>
-                  <el-radio-button value="upload">本地上传</el-radio-button>
+                  <el-radio-button value="music">
+                    {{ t('editor.music.online') }}
+                  </el-radio-button>
+                  <el-radio-button value="upload">
+                    {{ t('editor.common.localUpload') }}
+                  </el-radio-button>
                 </el-radio-group>
               </div>
               <template v-if="audioDialog.type === 'upload'">
                 <div class="audio-form-item">
                   <el-input
                     v-model="audioDialog.title"
-                    placeholder="音频标题"
+                    :placeholder="t('editor.music.titlePlaceholder')"
                     size="small"
                     clearable
                   />
@@ -509,7 +542,11 @@
                       style="width: 100%"
                     >
                       <i v-if="!audioDialog.uploading" class="ri-upload-line"></i>
-                      {{ audioDialog.audioUrl ? '已上传' : '选择音频文件' }}
+                      {{
+                        audioDialog.audioUrl
+                          ? t('editor.common.uploaded')
+                          : t('editor.music.selectFile')
+                      }}
                     </el-button>
                   </el-upload>
                   <div v-if="audioDialog.audioUrl" class="audio-url-preview">
@@ -520,14 +557,14 @@
               <template v-else>
                 <div class="audio-form-item">
                   <el-select v-model="audioDialog.musicServer" size="small" style="width: 100%">
-                    <el-option value="netease" label="网易云音乐" />
-                    <el-option value="tencent" label="QQ音乐" />
+                    <el-option value="netease" :label="t('editor.music.netease')" />
+                    <el-option value="tencent" :label="t('editor.music.tencent')" />
                   </el-select>
                 </div>
                 <div class="audio-form-item">
                   <el-input
                     v-model="audioDialog.musicId"
-                    placeholder="输入音乐ID"
+                    :placeholder="t('editor.music.idPlaceholder')"
                     size="small"
                     clearable
                   />
@@ -540,7 +577,7 @@
                     style="width: 100%"
                     @click="handleParseMusic"
                   >
-                    解析
+                    {{ t('editor.music.parse') }}
                   </el-button>
                 </div>
                 <div v-if="audioDialog.musicInfo" class="music-info-preview">
@@ -549,13 +586,15 @@
                 </div>
               </template>
               <div class="audio-form-actions">
-                <el-button type="primary" size="small" @click="handleInsertAudio"> 插入 </el-button>
+                <el-button type="primary" size="small" @click="handleInsertAudio">
+                  {{ t('editor.common.insert') }}
+                </el-button>
               </div>
             </div>
           </el-popover>
         </template>
         <!-- 附件按钮 -->
-        <template v-else-if="item.title === '上传附件'">
+        <template v-else-if="item.key === 'attachment'">
           <el-popover
             :width="320"
             trigger="click"
@@ -591,7 +630,11 @@
                     style="width: 100%"
                   >
                     <i v-if="!fileDialog.uploading" class="ri-upload-line"></i>
-                    {{ fileDialog.fileUrl ? '重新选择文件' : '选择附件文件' }}
+                    {{
+                      fileDialog.fileUrl
+                        ? t('editor.attachment.reselect')
+                        : t('editor.attachment.select')
+                    }}
                   </el-button>
                 </el-upload>
                 <div v-if="fileDialog.fileUrl" class="file-url-preview">
@@ -601,14 +644,16 @@
               <div class="file-form-item">
                 <el-input
                   v-model="fileDialog.name"
-                  placeholder="显示名称"
+                  :placeholder="t('editor.attachment.namePlaceholder')"
                   size="small"
                   clearable
                   @keyup.enter="handleInsertFile"
                 />
               </div>
               <div class="file-form-actions">
-                <el-button type="primary" size="small" @click="handleInsertFile"> 插入 </el-button>
+                <el-button type="primary" size="small" @click="handleInsertFile">
+                  {{ t('editor.common.insert') }}
+                </el-button>
               </div>
             </div>
           </el-popover>
@@ -672,7 +717,7 @@
       <!-- 目录面板 -->
       <div v-if="showToc" class="toc-pane">
         <div class="toc-header">
-          <span>目录</span>
+          <span>{{ t('editor.toc.title') }}</span>
           <button @click="showToc = false" class="toc-close">
             <i class="ri-close-line"></i>
           </button>
@@ -686,7 +731,9 @@
           >
             {{ heading.text }}
           </div>
-          <div v-if="tableOfContents.length === 0" class="toc-empty">暂无目录</div>
+          <div v-if="tableOfContents.length === 0" class="toc-empty">
+            {{ t('editor.toc.empty') }}
+          </div>
         </div>
       </div>
     </div>
@@ -694,8 +741,12 @@
     <!-- 页脚 -->
     <div class="editor-footer">
       <div class="footer-left">
-        <span class="word-count">字数：{{ wordCount }}</span>
-        <span class="reading-time">阅读时长：{{ readingTime }} 分钟</span>
+        <span class="word-count">
+          {{ t('editor.wordCount', { count: wordCount }) }}
+        </span>
+        <span class="reading-time">
+          {{ t('editor.readingTime', { minutes: readingTime }) }}
+        </span>
       </div>
     </div>
   </div>
@@ -725,6 +776,7 @@ import {
   setMetingApiUrl,
   type TocItem,
 } from '@/utils/markdown';
+import { t } from '@/utils/i18n';
 import { EditorView, keymap, showPanel } from '@codemirror/view';
 import { EditorState, StateField, StateEffect, RangeSetBuilder } from '@codemirror/state';
 import { Decoration } from '@codemirror/view';
@@ -787,7 +839,7 @@ function createSearchPanel(view: EditorView): Panel {
   dom.style.cssText =
     'display:none;align-items:center;padding:8px;background:#f5f5f5;border-top:1px solid #ddd';
   dom.innerHTML = `
-    <input placeholder="查找..." style="width:180px;padding:4px 8px;border:1px solid #ddd;border-radius:4px;outline:none">
+    <input placeholder="${t('editor.search.placeholder')}" style="width:180px;padding:4px 8px;border:1px solid #ddd;border-radius:4px;outline:none">
     <span style="margin:0 8px;color:#666;font-size:13px"></span>
     <button style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer">↑</button>
     <button style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;margin-left:4px">↓</button>
@@ -804,7 +856,7 @@ function createSearchPanel(view: EditorView): Panel {
     count.textContent = matches.length
       ? `${idx + 1}/${matches.length}`
       : input.value
-        ? '无匹配'
+        ? t('editor.search.noMatch')
         : '';
   };
 
@@ -864,6 +916,7 @@ function openSearchPanelCustom() {
 // 类型定义
 interface ToolbarItem {
   type?: 'divider' | 'spacer';
+  key?: string;
   icon?: string;
   label?: string;
   title?: string;
@@ -926,10 +979,16 @@ const noteDialog = reactive({
   title: '',
 });
 
+// 标签页默认名称
+const createDefaultTabs = () => [
+  t('editor.tabs.defaultName', { index: 1 }),
+  t('editor.tabs.defaultName', { index: 2 }),
+];
+
 // 标签页弹窗状态
 const tabsDialog = reactive({
   visible: false,
-  tabs: ['标签1', '标签2'] as string[],
+  tabs: createDefaultTabs(),
 });
 
 // 折叠面板弹窗状态
@@ -1478,12 +1537,12 @@ const saveArticle = () => {
   const content = editorViewRef.value?.state.doc.toString() || '';
 
   if (!content.trim()) {
-    ElMessage.warning('文章内容不能为空');
+    ElMessage.warning(t('editor.message.contentRequired'));
     return;
   }
   emit('save', content);
 
-  ElMessage.success('文章保存成功');
+  ElMessage.success(t('editor.message.saveSuccess'));
 };
 
 // 插入文本到光标位置
@@ -1525,143 +1584,224 @@ const scrollToHeading = (heading: TocItem) => {
   }
 };
 
+// 表格模板表头
+const tableHeader = [1, 2, 3].map(index => t('editor.table.column', { index })).join(' | ');
+
 // 工具栏配置
 const toolbarItems: ToolbarItem[] = [
   // 第一组：基本文本格式
   {
+    key: 'bold',
     icon: 'ri-bold',
-    title: '粗体 (Ctrl+B)',
+    title: t('editor.toolbar.bold'),
     action: () => insertText('**', '**'),
   },
   {
+    key: 'underline',
     icon: 'ri-underline',
-    title: '下划线',
+    title: t('editor.toolbar.underline'),
     action: () => insertText('++', '++'),
   },
   {
+    key: 'italic',
     icon: 'ri-italic',
-    title: '斜体 (Ctrl+I)',
+    title: t('editor.toolbar.italic'),
     action: () => insertText('*', '*'),
   },
   {
+    key: 'strikethrough',
     icon: 'ri-strikethrough',
-    title: '删除线',
+    title: t('editor.toolbar.strikethrough'),
     action: () => insertText('~~', '~~'),
   },
   { type: 'divider' },
 
   // 第二组：标题
-  { label: 'H1', title: '一级标题', action: () => insertHeading('1') },
-  { label: 'H2', title: '二级标题', action: () => insertHeading('2') },
-  { label: 'H3', title: '三级标题', action: () => insertHeading('3') },
-  { label: 'H4', title: '四级标题', action: () => insertHeading('4') },
-  { label: 'H5', title: '五级标题', action: () => insertHeading('5') },
-  { label: 'H6', title: '六级标题', action: () => insertHeading('6') },
-  { type: 'divider' },
-  { icon: 'ri-subscript', title: '下标', action: () => insertText('~', '~') },
-  { icon: 'ri-superscript', title: '上标', action: () => insertText('^', '^') },
-  { icon: 'ri-double-quotes-l', title: '引用', action: () => insertText('> ') },
   {
+    key: 'heading1',
+    label: 'H1',
+    title: t('editor.toolbar.heading1'),
+    action: () => insertHeading('1'),
+  },
+  {
+    key: 'heading2',
+    label: 'H2',
+    title: t('editor.toolbar.heading2'),
+    action: () => insertHeading('2'),
+  },
+  {
+    key: 'heading3',
+    label: 'H3',
+    title: t('editor.toolbar.heading3'),
+    action: () => insertHeading('3'),
+  },
+  {
+    key: 'heading4',
+    label: 'H4',
+    title: t('editor.toolbar.heading4'),
+    action: () => insertHeading('4'),
+  },
+  {
+    key: 'heading5',
+    label: 'H5',
+    title: t('editor.toolbar.heading5'),
+    action: () => insertHeading('5'),
+  },
+  {
+    key: 'heading6',
+    label: 'H6',
+    title: t('editor.toolbar.heading6'),
+    action: () => insertHeading('6'),
+  },
+  { type: 'divider' },
+  {
+    key: 'subscript',
+    icon: 'ri-subscript',
+    title: t('editor.toolbar.subscript'),
+    action: () => insertText('~', '~'),
+  },
+  {
+    key: 'superscript',
+    icon: 'ri-superscript',
+    title: t('editor.toolbar.superscript'),
+    action: () => insertText('^', '^'),
+  },
+  {
+    key: 'quote',
+    icon: 'ri-double-quotes-l',
+    title: t('editor.toolbar.quote'),
+    action: () => insertText('> '),
+  },
+  {
+    key: 'unorderedList',
     icon: 'ri-list-unordered',
-    title: '无序列表',
+    title: t('editor.toolbar.unorderedList'),
     action: () => insertText('- '),
   },
   {
+    key: 'orderedList',
     icon: 'ri-list-ordered',
-    title: '有序列表',
+    title: t('editor.toolbar.orderedList'),
     action: () => insertText('1. '),
   },
   {
+    key: 'taskList',
     icon: 'ri-list-check',
-    title: '任务列表',
+    title: t('editor.toolbar.taskList'),
     action: () => insertText('- [ ] '),
   },
   { type: 'divider' },
 
   // 第三组：代码和插入元素
   {
+    key: 'inlineCode',
     icon: 'ri-code-line',
-    title: '行内代码',
+    title: t('editor.toolbar.inlineCode'),
     action: () => insertText('`', '`'),
   },
   {
+    key: 'codeBlock',
     icon: 'ri-code-box-line',
-    title: '块级代码',
+    title: t('editor.toolbar.codeBlock'),
     action: () => insertText('\n```', '\n```\n'),
   },
   {
+    key: 'link',
     icon: 'ri-link',
-    title: '链接',
+    title: t('editor.toolbar.link'),
     action: () => insertText('[', '](https://)'),
   },
   {
+    key: 'uploadImage',
     icon: 'ri-image-add-line',
-    title: '上传本地图片',
+    title: t('editor.toolbar.uploadImage'),
     action: () => imageInputRef.value?.click(),
   },
-  { icon: 'ri-image-download-line', title: '下载在线图片', action: () => {} },
-  { icon: 'ri-emotion-line', title: '表情', action: () => toggleEmojiPicker() },
   {
-    icon: 'ri-table-2',
-    title: '表格',
-    action: () => insertText('\n| 列1 | 列2 | 列3 |\n|:---:|:---:|:---:|\n|  ', '  |    |    |\n'),
+    key: 'downloadImage',
+    icon: 'ri-image-download-line',
+    title: t('editor.toolbar.downloadImage'),
+    action: () => {},
   },
   {
+    key: 'emoji',
+    icon: 'ri-emotion-line',
+    title: t('editor.toolbar.emoji'),
+    action: () => toggleEmojiPicker(),
+  },
+  {
+    key: 'table',
+    icon: 'ri-table-2',
+    title: t('editor.toolbar.table'),
+    action: () => insertText(`\n| ${tableHeader} |\n|:---:|:---:|:---:|\n|  `, '  |    |    |\n'),
+  },
+  {
+    key: 'highlight',
     icon: 'ri-mark-pen-line',
-    title: '高亮',
+    title: t('editor.toolbar.highlight'),
     action: () => insertText('==', '=='),
   },
   {
+    key: 'inlineFormula',
     icon: 'ri-superscript-2',
-    title: '行内公式',
+    title: t('editor.toolbar.inlineFormula'),
     action: () => insertText('$', '$'),
   },
   {
+    key: 'blockFormula',
     icon: 'ri-functions',
-    title: '块级公式',
+    title: t('editor.toolbar.blockFormula'),
     action: () => insertText('\n$$\n', '\n$$\n'),
   },
   { type: 'divider' },
 
   // 第四组：自定义块
   {
+    key: 'note',
     icon: 'ri-information-line',
-    title: '提示框',
+    title: t('editor.toolbar.note'),
     action: () => toggleNoteDialog(),
   },
   {
+    key: 'tabs',
     icon: 'ri-layout-grid-line',
-    title: '标签页',
+    title: t('editor.toolbar.tabs'),
     action: () => toggleTabsDialog(),
   },
   {
+    key: 'fold',
     icon: 'ri-increase-decrease-line',
-    title: '折叠面板',
+    title: t('editor.toolbar.fold'),
     action: () => toggleFoldDialog(),
   },
   {
+    key: 'linkCard',
     icon: 'ri-external-link-line',
-    title: '链接卡片',
+    title: t('editor.toolbar.linkCard'),
     action: () => toggleLinkDialog(),
   },
   {
+    key: 'photoWall',
     icon: 'ri-multi-image-line',
-    title: '照片墙',
+    title: t('editor.toolbar.photoWall'),
     action: () => togglePhotoDialog(),
   },
   {
+    key: 'video',
     icon: 'ri-video-line',
-    title: '视频',
+    title: t('editor.toolbar.video'),
     action: () => toggleVideoDialog(),
   },
   {
+    key: 'music',
     icon: 'ri-music-line',
-    title: '音乐',
+    title: t('editor.toolbar.music'),
     action: () => toggleAudioDialog(),
   },
   {
+    key: 'attachment',
     icon: 'ri-attachment-2',
-    title: '上传附件',
+    title: t('editor.toolbar.attachment'),
     action: () => toggleFileDialog(),
   },
 
@@ -1670,8 +1810,9 @@ const toolbarItems: ToolbarItem[] = [
 
   // 第五组：视图控制（右侧）
   {
+    key: 'browserFullscreen',
     icon: 'ri-fullscreen-line',
-    title: '浏览器全屏',
+    title: t('editor.toolbar.browserFullscreen'),
     action: () =>
       document.fullscreenElement
         ? document.exitFullscreen()
@@ -1679,27 +1820,31 @@ const toolbarItems: ToolbarItem[] = [
     isActive: () => isBrowserFullscreen.value,
   },
   {
+    key: 'pageFullscreen',
     icon: 'ri-picture-in-picture-2-line',
-    title: '页面全屏',
+    title: t('editor.toolbar.pageFullscreen'),
     action: () => (isPageFullscreen.value = !isPageFullscreen.value),
     isActive: () => isPageFullscreen.value,
   },
   {
+    key: 'htmlPreview',
     icon: 'ri-code-s-slash-line',
-    title: 'HTML 代码预览',
+    title: t('editor.toolbar.htmlPreview'),
     action: () => (viewMode.value = viewMode.value === 'html' ? 'split' : 'html'),
     isActive: () => viewMode.value === 'html',
   },
   {
+    key: 'togglePreview',
     icon: 'ri-eye-line',
-    title: '切换预览',
+    title: t('editor.toolbar.togglePreview'),
     action: () => (viewMode.value = viewMode.value === 'preview' ? 'editor' : 'preview'),
     isActive: () => viewMode.value === 'preview',
     mobileOnly: true,
   },
   {
+    key: 'toc',
     icon: 'ri-list-unordered',
-    title: '目录',
+    title: t('editor.toolbar.toc'),
     action: () => (showToc.value = !showToc.value),
     isActive: () => showToc.value,
   },
@@ -1708,7 +1853,7 @@ const toolbarItems: ToolbarItem[] = [
 const uploadArticleImages = async (files: File[], onFinally?: () => void) => {
   const imageFiles = files.filter(file => {
     if (!file.type.startsWith('image/')) {
-      ElMessage.error(`${file.name} 不是图片格式`);
+      ElMessage.error(t('editor.message.notImage', { name: file.name }));
       return false;
     }
     return true;
@@ -1720,16 +1865,15 @@ const uploadArticleImages = async (files: File[], onFinally?: () => void) => {
   }
 
   const loading = ElMessage.info({
-    message: `正在上传 ${imageFiles.length} 张图片...`,
+    message: t('editor.message.uploading', { count: imageFiles.length }),
     duration: 0,
   });
   try {
-    const results = await Promise.all(imageFiles.map(file => uploadFile(file, '文章图片')));
-    insertText(results.map(result => `![图片](${result.file_url})`).join('\n'));
-    ElMessage.success(`成功上传 ${imageFiles.length} 张图片`);
+    const results = await Promise.all(imageFiles.map(file => uploadFile(file, 'article_image')));
+    insertText(results.map(result => `![${t('editor.imageAlt')}](${result.file_url})`).join('\n'));
     return results;
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '图片上传失败');
+    ElMessage.error((error as Error)?.message || t('editor.message.imageUploadFailed'));
     return [];
   } finally {
     loading.close();
@@ -1760,13 +1904,12 @@ const toggleFileDialog = () => {
 const handleFileUpload = async (file: File) => {
   fileDialog.uploading = true;
   try {
-    const results = await uploadFile(file, '文章附件');
+    const results = await uploadFile(file, 'article_attachment');
     fileDialog.fileUrl = results.file_url;
     // 预填原始文件名，作者可改成更友好的显示名称
     fileDialog.name = results.original_name;
-    ElMessage.success('附件上传成功');
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '附件上传失败');
+    ElMessage.error((error as Error)?.message || t('editor.message.attachmentUploadFailed'));
   } finally {
     fileDialog.uploading = false;
   }
@@ -1776,7 +1919,7 @@ const handleFileUpload = async (file: File) => {
 const handleInsertFile = () => {
   const url = fileDialog.fileUrl.trim();
   if (!url) {
-    ElMessage.warning('请先选择附件文件');
+    ElMessage.warning(t('editor.message.attachmentRequired'));
     return;
   }
   // 名称置于末位，可包含空格（与 :::file 语法的解析约定一致）
@@ -1804,13 +1947,13 @@ function base64ToFile(base64Data: string, contentType: string, fileName: string)
 // 处理下载在线图片
 const handleOnlineImageDownload = async () => {
   if (!onlineImageUrl.value.trim()) {
-    ElMessage.error('请输入图片URL');
+    ElMessage.error(t('editor.message.imageUrlRequired'));
     return;
   }
 
   const url = onlineImageUrl.value.trim();
   if (!url.match(/^https?:\/\/.+/)) {
-    ElMessage.error('请输入有效的HTTP/HTTPS图片URL');
+    ElMessage.error(t('editor.message.imageUrlInvalid'));
     return;
   }
 
@@ -1823,11 +1966,10 @@ const handleOnlineImageDownload = async () => {
 
     if (uploadResult) {
       onlineImageUrl.value = '';
-      ElMessage.success('图片下载并上传成功');
       document.body.click();
     }
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '图片下载失败');
+    ElMessage.error((error as Error)?.message || t('editor.message.imageDownloadFailed'));
   } finally {
     downloadingImage.value = false;
   }
@@ -1894,9 +2036,9 @@ const toggleNoteDialog = () => {
 
 // 插入提示框语法
 const handleInsertNote = () => {
-  const title = noteDialog.title.trim() || '标题';
+  const title = noteDialog.title.trim() || t('editor.common.title');
   const typeLabel = noteDialog.type;
-  insertText(`:::note ${typeLabel} ${title}\n内容\n:::endnote\n`);
+  insertText(`:::note ${typeLabel} ${title}\n${t('editor.defaults.content')}\n:::endnote\n`);
   noteDialog.visible = false;
 };
 
@@ -1904,7 +2046,7 @@ const handleInsertNote = () => {
 const toggleTabsDialog = () => {
   tabsDialog.visible = !tabsDialog.visible;
   if (tabsDialog.visible) {
-    tabsDialog.tabs = ['标签1', '标签2'];
+    tabsDialog.tabs = createDefaultTabs();
   }
 };
 
@@ -1912,10 +2054,15 @@ const toggleTabsDialog = () => {
 const handleInsertTabs = () => {
   const tabs = tabsDialog.tabs.filter(t => t.trim());
   if (tabs.length === 0) {
-    tabsDialog.tabs = ['标签1', '标签2'];
+    tabsDialog.tabs = createDefaultTabs();
     return handleInsertTabs();
   }
-  const tabBlocks = tabs.map((tab, i) => `:::tab ${tab}\n内容${i + 1}\n:::endtab`).join('\n');
+  const tabBlocks = tabs
+    .map((tab, i) => {
+      const content = t('editor.defaults.contentWithIndex', { index: i + 1 });
+      return `:::tab ${tab}\n${content}\n:::endtab`;
+    })
+    .join('\n');
   insertText(`:::tabs\n${tabBlocks}\n:::endtabs\n`);
   tabsDialog.visible = false;
 };
@@ -1923,7 +2070,7 @@ const handleInsertTabs = () => {
 // 添加标签页
 const addTabsDialogTab = () => {
   if (tabsDialog.tabs.length < 10) {
-    tabsDialog.tabs.push(`标签${tabsDialog.tabs.length + 1}`);
+    tabsDialog.tabs.push(t('editor.tabs.defaultName', { index: tabsDialog.tabs.length + 1 }));
   }
 };
 
@@ -1945,9 +2092,9 @@ const toggleFoldDialog = () => {
 
 // 插入折叠面板语法
 const handleInsertFold = () => {
-  const title = foldDialog.title.trim() || '点击展开';
+  const title = foldDialog.title.trim() || t('editor.defaults.foldTitle');
   const openFlag = foldDialog.open ? ' open' : '';
-  insertText(`:::fold ${title}${openFlag}\n内容\n:::endfold\n`);
+  insertText(`:::fold ${title}${openFlag}\n${t('editor.defaults.content')}\n:::endfold\n`);
   foldDialog.visible = false;
 };
 
@@ -1963,7 +2110,7 @@ const toggleLinkDialog = () => {
 
 // 插入链接卡片语法
 const handleInsertLink = () => {
-  const title = linkDialog.title.trim() || '标题';
+  const title = linkDialog.title.trim() || t('editor.common.title');
   let url = linkDialog.url.trim();
   const description = linkDialog.description.trim();
   if (!url) {
@@ -1991,11 +2138,10 @@ const toggleVideoDialog = () => {
 const handleVideoUpload = async (file: File) => {
   videoDialog.uploading = true;
   try {
-    const results = await uploadFile(file, '文章视频');
+    const results = await uploadFile(file, 'article_video');
     videoDialog.videoUrl = results.file_url;
-    ElMessage.success('视频上传成功');
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '视频上传失败');
+    ElMessage.error((error as Error)?.message || t('editor.message.videoUploadFailed'));
   } finally {
     videoDialog.uploading = false;
   }
@@ -2048,11 +2194,10 @@ const toggleAudioDialog = () => {
 const handleAudioUpload = async (file: File) => {
   audioDialog.uploading = true;
   try {
-    const results = await uploadFile(file, '文章音频');
+    const results = await uploadFile(file, 'article_audio');
     audioDialog.audioUrl = results.file_url;
-    ElMessage.success('音频上传成功');
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '音频上传失败');
+    ElMessage.error((error as Error)?.message || t('editor.message.audioUploadFailed'));
   } finally {
     audioDialog.uploading = false;
   }
@@ -2061,7 +2206,7 @@ const handleAudioUpload = async (file: File) => {
 // 解析音乐
 const handleParseMusic = async () => {
   if (!audioDialog.musicId.trim()) {
-    ElMessage.warning('请输入音乐ID');
+    ElMessage.warning(t('editor.message.musicIdRequired'));
     return;
   }
   audioDialog.loading = true;
@@ -2072,17 +2217,16 @@ const handleParseMusic = async () => {
     if (data && data.length > 0) {
       const info = data[0];
       audioDialog.musicInfo = {
-        title: info.name || info.title || '未知歌曲',
-        artist: info.artist || info.author || '未知艺术家',
+        title: info.name || info.title || t('editor.music.unknownTitle'),
+        artist: info.artist || info.author || t('editor.music.unknownArtist'),
         pic: info.pic || info.cover || '',
       };
       audioDialog.title = `${audioDialog.musicInfo.title} - ${audioDialog.musicInfo.artist}`;
-      ElMessage.success('解析成功');
     } else {
       throw new Error('未获取到音乐信息');
     }
   } catch (_error) {
-    ElMessage.error('解析失败，请检查音乐ID是否正确');
+    ElMessage.error(t('editor.message.musicParseFailed'));
     audioDialog.musicInfo = null;
   } finally {
     audioDialog.loading = false;
@@ -2092,15 +2236,14 @@ const handleParseMusic = async () => {
 // 插入音频语法
 const handleInsertAudio = () => {
   if (audioDialog.type === 'upload') {
-    const title = audioDialog.title.trim() || '音频';
+    const title = audioDialog.title.trim() || t('editor.defaults.audioTitle');
     const url = audioDialog.audioUrl.trim() || 'https://example.com/audio.mp3';
     insertText(`:::audio ${title} ${url} :::\n`);
     audioDialog.visible = false;
   } else {
     if (!audioDialog.musicInfo) {
-      insertText(
-        `:::music ${audioDialog.musicServer} ${audioDialog.musicId.trim() || '音乐ID'} :::\n`
-      );
+      const musicId = audioDialog.musicId.trim() || t('editor.music.defaultId');
+      insertText(`:::music ${audioDialog.musicServer} ${musicId} :::\n`);
     } else {
       insertText(`:::music ${audioDialog.musicServer} ${audioDialog.musicId.trim()} :::\n`);
     }
@@ -2150,14 +2293,13 @@ const removePhotoDialogImage = (rowIndex: number, imgIndex: number) => {
 const handlePhotoImageUpload = async (rowIndex: number, imgIndex: number, file: File) => {
   photoDialog.uploading = true;
   try {
-    const results = await uploadFile(file, '文章图片');
+    const results = await uploadFile(file, 'article_image');
     const row = photoDialog.rows[rowIndex];
     if (row) {
       row[imgIndex] = results.file_url;
     }
-    ElMessage.success('图片上传成功');
   } catch (error: unknown) {
-    ElMessage.error((error as Error)?.message || '图片上传失败');
+    ElMessage.error((error as Error)?.message || t('editor.message.imageUploadFailed'));
   } finally {
     photoDialog.uploading = false;
   }
@@ -2214,7 +2356,7 @@ const handleInsertPhoto = () => {
   const rows = photoDialog.rows.filter(row => row.some(img => img.trim()));
   let photoBlocks;
   if (rows.length === 0) {
-    photoBlocks = '图片1\n图片2\n:::n\n图片3\n图片4';
+    photoBlocks = t('editor.photoWall.sample');
   } else {
     photoBlocks = rows.map(row => row.filter(img => img.trim()).join('\n')).join('\n:::n\n');
   }

@@ -29,7 +29,7 @@ const groupedArticles = computed(() => {
 
   props.articles.forEach(article => {
     if (article.publish_time) {
-      const year = new Date(article.publish_time).getFullYear().toString();
+      const year = toSiteTime(article.publish_time).year().toString();
       if (!groups.has(year)) {
         groups.set(year, []);
       }
@@ -58,7 +58,7 @@ const groupedArticles = computed(() => {
       <h1 class="article-sort-title">{{ title }}</h1>
       <div class="article-sort-meta">
         <i class="ri-file-list-line" />
-        <span>共 {{ displayTotal }} 篇文章</span>
+        <span>{{ $t('article.totalArticles', { n: displayTotal }) }}</span>
       </div>
     </div>
 

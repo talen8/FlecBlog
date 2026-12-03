@@ -35,14 +35,14 @@ func Auth(userService *service.UserService) gin.HandlerFunc {
 		}
 
 		if token == "" {
-			response.Error(c, errcode.Unauthorized.WithDetails("未提供认证令牌"))
+			response.Error(c, errcode.Unauthorized)
 			c.Abort()
 			return
 		}
 
 		user, err := userService.ValidateToken(token)
 		if err != nil {
-			response.Error(c, errcode.TokenError.WithDetails(err.Error()))
+			response.Error(c, errcode.TokenError)
 			c.Abort()
 			return
 		}
@@ -112,7 +112,7 @@ func MCPAuth(secretProvider func() string) gin.HandlerFunc {
 		}
 
 		// 认证失败
-		response.Error(c, errcode.Unauthorized.WithDetails("MCP 认证失败"))
+		response.Error(c, errcode.Unauthorized)
 		c.Abort()
 	}
 }

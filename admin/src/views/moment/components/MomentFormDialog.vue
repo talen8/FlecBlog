@@ -56,7 +56,7 @@
         <el-input
           v-model="formData.content.text"
           type="textarea"
-          placeholder="分享你的想法..."
+          :placeholder="t('momentForm.contentPlaceholder')"
           :rows="6"
           maxlength="1000"
           show-word-limit
@@ -89,7 +89,7 @@
               <img
                 v-if="preview.favicon"
                 :src="preview.favicon"
-                alt="网站图标"
+                :alt="t('momentForm.faviconLabel')"
                 class="favicon-icon"
               />
             </div>
@@ -106,7 +106,12 @@
           <!-- 音乐类型：显示封面、歌名和艺术家 -->
           <template v-else-if="preview.type === 'music'">
             <div class="content-icon">
-              <img v-if="preview.cover" :src="preview.cover" alt="音乐封面" class="music-cover" />
+              <img
+                v-if="preview.cover"
+                :src="preview.cover"
+                :alt="t('momentForm.musicCoverAlt')"
+                class="music-cover"
+              />
               <div v-else class="music-cover-placeholder">
                 <el-icon>
                   <Headset />
@@ -197,7 +202,7 @@
           text
           @click="locationDialogVisible = true"
         >
-          {{ formData.content.location || '发布位置' }}
+          {{ formData.content.location || t('momentForm.locationLabel') }}
         </el-button>
 
         <!-- 标签按钮 -->
@@ -207,7 +212,7 @@
           text
           @click="tagDialogVisible = true"
         >
-          {{ formData.content.tags || '分类标签' }}
+          {{ formData.content.tags || t('momentForm.tagsLabel') }}
         </el-button>
 
         <!-- 发布时间按钮 -->
@@ -217,13 +222,13 @@
           text
           @click="timeDialogVisible = true"
         >
-          {{ publishTime ? formatTime(publishTime) : '发布时间' }}
+          {{ publishTime ? formatTime(publishTime) : t('momentForm.publishTimeLabel') }}
         </el-button>
 
         <div class="publish-status">
           <el-radio-group v-model="formData.is_publish" size="small">
-            <el-radio-button :value="false">草稿</el-radio-button>
-            <el-radio-button :value="true">发布</el-radio-button>
+            <el-radio-button :value="false">{{ t('momentForm.draft') }}</el-radio-button>
+            <el-radio-button :value="true">{{ t('momentForm.publish') }}</el-radio-button>
           </el-radio-group>
         </div>
       </div>
@@ -231,124 +236,160 @@
 
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="handleCancel">取消</el-button>
+        <el-button @click="handleCancel">{{ t('common.cancel') }}</el-button>
         <el-button type="primary" @click="handleSubmit" :loading="submitLoading">
-          {{ formData.is_publish ? '发布' : '保存' }}
+          {{ formData.is_publish ? t('momentForm.publish') : t('momentForm.save') }}
         </el-button>
       </span>
     </template>
   </el-dialog>
 
   <!-- 链接Dialog -->
-  <el-dialog v-model="linkDialogVisible" title="网站分享" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="linkDialogVisible"
+    :title="t('momentForm.linkDialogTitle')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="link-form">
       <div style="display: flex; gap: 8px; margin-bottom: 12px">
         <el-input
           v-model="formData.content.link!.url"
-          placeholder="请输入网站地址"
+          :placeholder="t('momentForm.linkUrlPlaceholder')"
           style="flex: 1"
         />
         <el-button type="primary" :loading="fetchingLink" @click="handleParseLink">
-          {{ fetchingLink ? '解析中...' : '解析' }}
+          {{ fetchingLink ? t('momentForm.parsing') : t('momentForm.parse') }}
         </el-button>
       </div>
       <el-input
         v-model="formData.content.link!.title"
-        placeholder="网站标题"
+        :placeholder="t('momentForm.linkTitlePlaceholder')"
         style="margin-bottom: 12px"
       />
       <div style="display: flex; align-items: center; gap: 8px">
-        <el-input v-model="formData.content.link!.favicon" placeholder="网站图标" style="flex: 1" />
+        <el-input
+          v-model="formData.content.link!.favicon"
+          :placeholder="t('momentForm.faviconLabel')"
+          style="flex: 1"
+        />
         <div class="favicon-preview">
           <img
             v-if="formData.content.link!.favicon"
             :src="formData.content.link!.favicon"
-            alt="图标"
+            :alt="t('momentForm.iconLabel')"
           />
-          <span v-else>图标</span>
+          <span v-else>{{ t('momentForm.iconLabel') }}</span>
         </div>
       </div>
     </div>
   </el-dialog>
 
   <!-- 图片Dialog -->
-  <el-dialog v-model="imageDialogVisible" title="动态配图" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="imageDialogVisible"
+    :title="t('momentForm.imageDialogTitle')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="image-form">
       <div style="display: flex; gap: 8px; margin-bottom: 16px">
         <el-input
           v-model="imageUrlInput"
-          placeholder="输入图片链接或点击右侧上传"
+          :placeholder="t('momentForm.imageUrlPlaceholder')"
           @keyup.enter="addImageUrl"
           style="flex: 1"
         />
-        <el-button type="primary" @click="addImageUrl" :disabled="!imageUrlInput.trim()"
-          >添加</el-button
-        >
-        <el-button type="primary" @click="handleImageUpload">上传</el-button>
+        <el-button type="primary" @click="addImageUrl" :disabled="!imageUrlInput.trim()">
+          {{ t('momentForm.add') }}
+        </el-button>
+        <el-button type="primary" @click="handleImageUpload">
+          {{ t('momentForm.upload') }}
+        </el-button>
       </div>
 
       <div v-if="imageItems.length" class="image-url-list">
         <div v-for="(item, index) in imageItems" :key="item.id" class="url-item">
           <el-input :value="item.url" readonly style="flex: 1" />
-          <el-button type="danger" size="small" @click="removeImage(index)">删除</el-button>
+          <el-button type="danger" size="small" @click="removeImage(index)">
+            {{ t('momentForm.delete') }}
+          </el-button>
         </div>
       </div>
     </div>
   </el-dialog>
 
   <!-- 音乐Dialog -->
-  <el-dialog v-model="musicDialogVisible" title="动态音乐" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="musicDialogVisible"
+    :title="t('momentForm.musicDialogTitle')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="music-form">
       <div style="display: flex; gap: 8px; margin-bottom: 12px">
-        <el-select v-model="formData.content.music!.server" placeholder="音乐平台" style="flex: 1">
-          <el-option label="网易云音乐" value="netease" />
-          <el-option label="QQ音乐" value="tencent" />
+        <el-select
+          v-model="formData.content.music!.server"
+          :placeholder="t('momentForm.musicPlatformPlaceholder')"
+          style="flex: 1"
+        >
+          <el-option :label="t('momentForm.musicServerNetease')" value="netease" />
+          <el-option :label="t('momentForm.musicServerTencent')" value="tencent" />
         </el-select>
         <el-button
           v-if="formData.content.music!.server === 'netease'"
           type="primary"
           @click="musicSearchDialogVisible = true"
         >
-          搜索
+          {{ t('momentForm.search') }}
         </el-button>
       </div>
       <el-select
         v-model="formData.content.music!.type"
-        placeholder="类型"
+        :placeholder="t('momentForm.musicTypePlaceholder')"
         style="width: 100%; margin-bottom: 12px"
       >
-        <el-option label="单曲" value="song" />
-        <el-option label="歌单" value="playlist" />
-        <el-option label="艺术家" value="artist" />
-        <el-option label="专辑" value="album" />
+        <el-option :label="t('momentForm.musicTypeSong')" value="song" />
+        <el-option :label="t('momentForm.musicTypePlaylist')" value="playlist" />
+        <el-option :label="t('momentForm.musicTypeArtist')" value="artist" />
+        <el-option :label="t('momentForm.musicTypeAlbum')" value="album" />
       </el-select>
       <div style="display: flex; gap: 8px; margin-bottom: 12px">
-        <el-input v-model="formData.content.music!.id" placeholder="音乐ID" style="flex: 1" />
+        <el-input
+          v-model="formData.content.music!.id"
+          :placeholder="t('momentForm.musicIdPlaceholder')"
+          style="flex: 1"
+        />
         <el-button type="primary" :loading="fetchingMusic" @click="handleParseMusic">
-          {{ fetchingMusic ? '解析中...' : '解析' }}
+          {{ fetchingMusic ? t('momentForm.parsing') : t('momentForm.parse') }}
         </el-button>
       </div>
 
       <!-- 音乐信息预览 -->
       <div v-if="musicInfo" class="music-info-preview">
-        <img v-if="musicInfo.pic" :src="musicInfo.pic" alt="音乐封面" class="music-preview-cover" />
+        <img
+          v-if="musicInfo.pic"
+          :src="musicInfo.pic"
+          :alt="t('momentForm.musicCoverAlt')"
+          class="music-preview-cover"
+        />
         <div class="music-preview-info">
           <div class="music-preview-title">
             {{ musicInfo.title }}
             <el-tag size="small" style="margin-left: 8px">
               {{
                 {
-                  netease: '网易云',
-                  tencent: 'QQ音乐',
+                  netease: t('momentForm.serverNetease'),
+                  tencent: t('momentForm.serverTencent'),
                 }[musicInfo.server]
               }}
               ·
               {{
                 {
-                  song: '单曲',
-                  album: '专辑',
-                  artist: '艺术家',
-                  playlist: '歌单',
+                  song: t('momentForm.musicTypeSong'),
+                  album: t('momentForm.musicTypeAlbum'),
+                  artist: t('momentForm.musicTypeArtist'),
+                  playlist: t('momentForm.musicTypePlaylist'),
                 }[musicInfo.type]
               }}
             </el-tag>
@@ -367,7 +408,7 @@
   <!-- 音乐搜索Dialog -->
   <el-dialog
     v-model="musicSearchDialogVisible"
-    title="搜索网易云音乐"
+    :title="t('momentForm.musicSearchTitle')"
     width="90%"
     style="max-width: 500px"
   >
@@ -375,12 +416,12 @@
       <div style="display: flex; gap: 8px; margin-bottom: 16px">
         <el-input
           v-model="musicSearchKeyword"
-          placeholder="输入歌曲名、歌手名搜索"
+          :placeholder="t('momentForm.musicSearchPlaceholder')"
           @keyup.enter="handleSearchMusic"
           style="flex: 1"
         />
         <el-button type="primary" :loading="searchingMusic" @click="handleSearchMusic">
-          {{ searchingMusic ? '搜索中...' : '搜索' }}
+          {{ searchingMusic ? t('momentForm.searching') : t('momentForm.search') }}
         </el-button>
       </div>
 
@@ -392,31 +433,41 @@
           class="music-search-item"
           @click="selectMusic(item)"
         >
-          <img v-if="item.pic" :src="item.pic" alt="封面" class="search-item-cover" />
+          <img
+            v-if="item.pic"
+            :src="item.pic"
+            :alt="t('momentForm.coverAlt')"
+            class="search-item-cover"
+          />
           <div class="search-item-info">
             <div class="search-item-title">{{ item.title }}</div>
             <div class="search-item-artist">{{ item.author }}</div>
           </div>
-          <el-button size="small" type="primary" text>选择</el-button>
+          <el-button size="small" type="primary" text>{{ t('momentForm.select') }}</el-button>
         </div>
       </div>
 
       <!-- 无结果提示 -->
       <div v-else-if="hasSearched && !searchingMusic" class="music-search-empty">
-        未找到相关音乐，请尝试其他关键词
+        {{ t('momentForm.musicSearchEmpty') }}
       </div>
     </div>
   </el-dialog>
 
   <!-- 视频Dialog -->
-  <el-dialog v-model="videoDialogVisible" title="动态视频" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="videoDialogVisible"
+    :title="t('momentForm.videoDialogTitle')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="video-form">
       <div style="display: flex; gap: 8px">
         <!-- 未添加视频时：显示输入框和解析/上传按钮 -->
         <template v-if="!videoItem">
           <el-input
             v-model="videoUrlInput"
-            placeholder="输入视频链接或点击右侧上传"
+            :placeholder="t('momentForm.videoUrlPlaceholder')"
             @keyup.enter="addVideoUrl"
             style="flex: 1"
           />
@@ -426,9 +477,11 @@
             :disabled="!videoUrlInput.trim()"
             :loading="fetchingVideo"
           >
-            {{ fetchingVideo ? '解析中...' : '解析' }}
+            {{ fetchingVideo ? t('momentForm.parsing') : t('momentForm.parse') }}
           </el-button>
-          <el-button type="primary" @click="handleVideoUpload">上传</el-button>
+          <el-button type="primary" @click="handleVideoUpload">
+            {{ t('momentForm.upload') }}
+          </el-button>
         </template>
 
         <!-- 已添加视频时：显示只读输入框和删除按钮 -->
@@ -442,82 +495,103 @@
             readonly
             style="flex: 1"
           />
-          <el-button type="danger" @click="removeVideo">删除</el-button>
+          <el-button type="danger" @click="removeVideo">{{ t('momentForm.delete') }}</el-button>
         </template>
       </div>
     </div>
   </el-dialog>
 
   <!-- 音频Dialog -->
-  <el-dialog v-model="audioDialogVisible" title="动态音频" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="audioDialogVisible"
+    :title="t('momentForm.audioDialogTitle')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="audio-form">
       <div style="display: flex; gap: 8px">
         <!-- 未添加音频时：显示输入框和上传按钮 -->
         <template v-if="!audioItem">
           <el-input
             v-model="audioUrlInput"
-            placeholder="输入音频链接或点击右侧上传"
+            :placeholder="t('momentForm.audioUrlPlaceholder')"
             @keyup.enter="addAudioUrl"
             style="flex: 1"
           />
           <el-button type="primary" @click="addAudioUrl" :disabled="!audioUrlInput.trim()">
-            添加
+            {{ t('momentForm.add') }}
           </el-button>
-          <el-button type="primary" @click="handleAudioUpload">上传</el-button>
+          <el-button type="primary" @click="handleAudioUpload">
+            {{ t('momentForm.upload') }}
+          </el-button>
         </template>
 
         <!-- 已添加音频时：显示只读输入框和删除按钮 -->
         <template v-else>
           <el-input :value="audioItem.url" readonly style="flex: 1" />
-          <el-button type="danger" @click="removeAudio">删除</el-button>
+          <el-button type="danger" @click="removeAudio">{{ t('momentForm.delete') }}</el-button>
         </template>
       </div>
     </div>
   </el-dialog>
 
   <!-- 标签Dialog -->
-  <el-dialog v-model="tagDialogVisible" title="分类标签" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="tagDialogVisible"
+    :title="t('momentForm.tagsLabel')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="tags-form">
       <el-input
         v-model="formData.content.tags"
-        placeholder="输入标签名称"
+        :placeholder="t('momentForm.tagPlaceholder')"
         maxlength="20"
         show-word-limit
       />
       <div style="margin-top: 12px; font-size: 12px; color: #999">
-        输入一个标签，如：日常、学习、技术等
+        {{ t('momentForm.tagHint') }}
       </div>
     </div>
   </el-dialog>
 
   <!-- 位置Dialog -->
-  <el-dialog v-model="locationDialogVisible" title="发布位置" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="locationDialogVisible"
+    :title="t('momentForm.locationLabel')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="location-form">
       <el-input
         v-model="formData.content.location"
-        placeholder="输入位置信息"
+        :placeholder="t('momentForm.locationPlaceholder')"
         maxlength="100"
         show-word-limit
       />
       <div style="margin-top: 12px; font-size: 12px; color: #999">
-        可以输入具体地址、城市或地标名称
+        {{ t('momentForm.locationHint') }}
       </div>
     </div>
   </el-dialog>
 
   <!-- 时间Dialog -->
-  <el-dialog v-model="timeDialogVisible" title="发布时间" width="90%" style="max-width: 400px">
+  <el-dialog
+    v-model="timeDialogVisible"
+    :title="t('momentForm.publishTimeLabel')"
+    width="90%"
+    style="max-width: 400px"
+  >
     <div class="time-form">
       <el-date-picker
         v-model="publishTime"
         type="datetime"
-        placeholder="选择发布时间"
+        :placeholder="t('momentForm.publishTimePlaceholder')"
         format="YYYY-MM-DD HH:mm"
-        value-format="YYYY-MM-DD HH:mm:ss"
         style="width: 100%"
       />
       <div style="margin-top: 12px; font-size: 12px; color: #999">
-        设置动态显示的发布时间，不设置则使用当前时间
+        {{ t('momentForm.publishTimeHint') }}
       </div>
     </div>
   </el-dialog>
@@ -542,7 +616,10 @@ import { createMoment, updateMoment } from '@/api/moment';
 import { fetchLinkInfo, parseVideo } from '@/api/tools';
 import { uploadFile } from '@/api/file';
 import { getSettingGroup } from '@/api/sysconfig';
-import { formatForBackend } from '@/utils/date';
+import { formatForBackend, parseBackendDate } from '@/utils/date';
+import { getTimezone } from '@/utils/timezone';
+import { t } from '@/utils/i18n';
+import dayjs from 'dayjs';
 const props = defineProps<{
   modelValue: boolean;
   editMoment?: Moment | null;
@@ -556,7 +633,9 @@ const visible = computed({
   set: val => emit('update:modelValue', val),
 });
 const isEdit = computed(() => !!props.editMoment);
-const dialogTitle = computed(() => (isEdit.value ? '编辑动态' : '新增动态'));
+const dialogTitle = computed(() =>
+  isEdit.value ? t('momentForm.editTitle') : t('momentForm.createTitle')
+);
 const submitLoading = ref(false);
 const fetchingLink = ref(false);
 const fetchingVideo = ref(false);
@@ -643,7 +722,7 @@ const formData = reactive<CreateMomentRequest>({
   },
   is_publish: true,
 });
-const publishTime = ref('');
+const publishTime = ref<Date | null>(null);
 
 // 计算属性
 const otherContentPreviews = computed(() => {
@@ -659,14 +738,14 @@ const otherContentPreviews = computed(() => {
   if (formData.content.music?.id) {
     const MUSIC_LABELS = {
       type: {
-        song: '单曲',
-        album: '专辑',
-        artist: '艺术家',
-        playlist: '歌单',
+        song: t('momentForm.musicTypeSong'),
+        album: t('momentForm.musicTypeAlbum'),
+        artist: t('momentForm.musicTypeArtist'),
+        playlist: t('momentForm.musicTypePlaylist'),
       },
       server: {
-        netease: '网易云',
-        tencent: 'QQ音乐',
+        netease: t('momentForm.serverNetease'),
+        tencent: t('momentForm.serverTencent'),
       },
     };
 
@@ -677,7 +756,7 @@ const otherContentPreviews = computed(() => {
 
     previews.push({
       type: 'music',
-      title: info?.title || '未知歌曲',
+      title: info?.title || t('momentForm.unknownSong'),
       artist: info?.artist || `${music.server} - ${music.type}`,
       cover: info?.pic || '',
       musicType: info ? `${serverLabel} · ${typeLabel}` : `${music.server} - ${music.type}`,
@@ -689,7 +768,7 @@ const otherContentPreviews = computed(() => {
       type: 'video',
       url: platform && video_id ? getVideoIframeSrc(platform, video_id) : url,
       isLocal: !platform,
-      text: file?.name || '视频',
+      text: file?.name || t('momentForm.video'),
     });
   }
   if (audioItem.value) {
@@ -697,25 +776,22 @@ const otherContentPreviews = computed(() => {
     previews.push({
       type: 'audio',
       url,
-      text: file?.name || '音频',
+      text: file?.name || t('momentForm.audio'),
     });
   }
   return previews;
 });
 
 // 工具方法
-const formatTime = (time: string) => {
+const formatTime = (time: string | Date | null | undefined) => {
   if (!time) return '';
-  const date = new Date(time);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-  if (targetDay.getTime() === today.getTime()) {
-    return `今天 ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-  } else {
-    return `${date.getMonth() + 1}-${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-  }
+  const target = dayjs(time).tz(getTimezone());
+  if (!target.isValid()) return '';
+  const now = dayjs().tz(getTimezone());
+  const hm = target.format('HH:mm');
+  return target.isSame(now, 'day')
+    ? t('momentForm.today', { time: hm })
+    : target.format('M-D HH:mm');
 };
 
 const resetForm = () => {
@@ -740,7 +816,7 @@ const resetForm = () => {
     },
     is_publish: true,
   });
-  publishTime.value = '';
+  publishTime.value = null;
   imageUrlInput.value = '';
   videoUrlInput.value = '';
   audioUrlInput.value = '';
@@ -766,7 +842,7 @@ const resetForm = () => {
 // 链接解析函数
 const handleParseLink = async () => {
   if (!formData.content.link?.url?.trim()) {
-    ElMessage.warning('请先输入链接地址');
+    ElMessage.warning(t('momentForm.linkUrlRequired'));
     return;
   }
 
@@ -779,9 +855,8 @@ const handleParseLink = async () => {
       formData.content.link.title = result.title || '';
       formData.content.link.favicon = result.favicon || '';
     }
-    ElMessage.success('解析成功');
   } catch (_error) {
-    ElMessage.error('解析失败，请手动填写信息');
+    ElMessage.error(t('momentForm.linkParseFailed'));
   } finally {
     fetchingLink.value = false;
   }
@@ -794,7 +869,7 @@ const handleParseMusic = async () => {
     !formData.content.music?.type ||
     !formData.content.music?.id
   ) {
-    ElMessage.warning('请先填写音乐平台、类型和ID');
+    ElMessage.warning(t('momentForm.musicFieldsRequired'));
     return;
   }
 
@@ -809,18 +884,17 @@ const handleParseMusic = async () => {
     if (data && data.length > 0) {
       const info = data[0];
       musicInfo.value = {
-        title: info.name || info.title || '未知歌曲',
-        artist: info.artist || info.author || '未知艺术家',
+        title: info.name || info.title || t('momentForm.unknownSong'),
+        artist: info.artist || info.author || t('momentForm.unknownArtist'),
         pic: info.pic || info.cover || '',
         type: type as 'song' | 'album' | 'artist' | 'playlist',
         server: server as 'netease' | 'tencent',
       };
-      ElMessage.success('解析成功');
     } else {
       throw new Error('未获取到音乐信息');
     }
   } catch (_error) {
-    ElMessage.error('解析失败，请检查音乐ID是否正确');
+    ElMessage.error(t('momentForm.musicParseFailed'));
     musicInfo.value = null;
   } finally {
     fetchingMusic.value = false;
@@ -844,7 +918,7 @@ const extractMusicIdFromUrl = (url: string): string => {
 const handleSearchMusic = async () => {
   const keyword = musicSearchKeyword.value.trim();
   if (!keyword) {
-    ElMessage.warning('请输入搜索关键词');
+    ElMessage.warning(t('momentForm.keywordRequired'));
     return;
   }
 
@@ -857,7 +931,7 @@ const handleSearchMusic = async () => {
     const data = await response.json();
     musicSearchResults.value = Array.isArray(data) ? data : [];
   } catch {
-    ElMessage.error('搜索失败，请稍后重试');
+    ElMessage.error(t('momentForm.searchFailed'));
     musicSearchResults.value = [];
   } finally {
     searchingMusic.value = false;
@@ -871,7 +945,7 @@ const handleSearchMusic = async () => {
 const selectMusic = (item: MusicSearchItem) => {
   const musicId = extractMusicIdFromUrl(item.url);
   if (!musicId) {
-    ElMessage.error('无法获取音乐ID');
+    ElMessage.error(t('momentForm.musicIdUnavailable'));
     return;
   }
 
@@ -896,8 +970,6 @@ const selectMusic = (item: MusicSearchItem) => {
   musicSearchKeyword.value = '';
   musicSearchResults.value = [];
   hasSearched.value = false;
-
-  ElMessage.success('已选择音乐');
 };
 
 // 本地上传图片
@@ -938,7 +1010,7 @@ const addImageUrl = () => {
 // 视频平台配置
 const VIDEO_PLATFORMS = {
   bilibili: {
-    name: '哔哩哔哩',
+    name: t('momentForm.videoBilibili'),
     getIframeSrc: (id: string) => `//player.bilibili.com/player.html?isOutside=true&bvid=${id}&p=1`,
   },
   youtube: {
@@ -947,8 +1019,6 @@ const VIDEO_PLATFORMS = {
   },
 } as const;
 
-const getPlatformName = (platform: string) =>
-  VIDEO_PLATFORMS[platform as keyof typeof VIDEO_PLATFORMS]?.name || platform;
 const getVideoIframeSrc = (platform: string, videoId: string) =>
   VIDEO_PLATFORMS[platform as keyof typeof VIDEO_PLATFORMS]?.getIframeSrc(videoId) || '';
 
@@ -995,9 +1065,8 @@ const addVideoUrl = async () => {
       video_id: result.video_id,
     };
     videoUrlInput.value = '';
-    ElMessage.success(`已识别：${getPlatformName(result.platform)} - ${result.video_id}`);
   } catch (_error) {
-    ElMessage.error('无法识别的视频链接，请检查URL格式');
+    ElMessage.error(t('momentForm.videoParseFailed'));
   } finally {
     fetchingVideo.value = false;
   }
@@ -1076,7 +1145,7 @@ const handleImageError = (e: Event) => {
   parent.style.display = 'flex';
   parent.style.alignItems = 'center';
   parent.style.justifyContent = 'center';
-  parent.innerHTML = '<span style="color: #c0c4cc; font-size: 12px;">加载失败</span>';
+  parent.innerHTML = `<span style="color: #c0c4cc; font-size: 12px;">${t('momentForm.loadFailed')}</span>`;
 };
 
 // 移除内容
@@ -1120,7 +1189,7 @@ watch(
     if (moment) {
       Object.assign(formData.content, moment.content);
       formData.is_publish = moment.is_publish;
-      publishTime.value = moment.publish_time || '';
+      publishTime.value = parseBackendDate(moment.publish_time);
 
       // 加载已有图片（编辑时）
       if (moment.content.images?.length) {
@@ -1157,7 +1226,7 @@ watch(
 const uploadImages = async (): Promise<string[]> => {
   const uploadPromises = imageItems.value.map(async item => {
     if (item.type === 'file' && item.file) {
-      const result = await uploadFile(item.file, '动态配图');
+      const result = await uploadFile(item.file, 'moment_image');
       return result.file_url;
     }
     return item.url;
@@ -1171,7 +1240,7 @@ const uploadVideo = async (): Promise<string | null> => {
   if (!videoItem.value) return null;
 
   if (videoItem.value.type === 'file' && videoItem.value.file) {
-    const result = await uploadFile(videoItem.value.file, '动态视频');
+    const result = await uploadFile(videoItem.value.file, 'moment_video');
     return result.file_url;
   }
 
@@ -1183,7 +1252,7 @@ const uploadAudio = async (): Promise<string | null> => {
   if (!audioItem.value) return null;
 
   if (audioItem.value.type === 'file' && audioItem.value.file) {
-    const result = await uploadFile(audioItem.value.file, '动态音频');
+    const result = await uploadFile(audioItem.value.file, 'moment_audio');
     return result.file_url;
   }
 
@@ -1246,14 +1315,12 @@ const handleSubmit = async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const saveData: any = { content, is_publish: formData.is_publish };
     // 如果没有设置发布时间，使用当前时间
-    saveData.publish_time = publishTime.value || formatForBackend(new Date());
+    saveData.publish_time = formatForBackend(publishTime.value || new Date());
 
     if (isEdit.value && props.editMoment) {
       await updateMoment(props.editMoment.id, saveData as UpdateMomentRequest);
-      ElMessage.success('更新成功');
     } else {
       await createMoment(saveData as CreateMomentRequest);
-      ElMessage.success('创建成功');
     }
 
     visible.value = false;

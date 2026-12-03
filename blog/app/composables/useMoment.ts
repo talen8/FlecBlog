@@ -13,7 +13,7 @@ export function useMomentList(pageSize: MaybeRefOrGetter<number> = () => 30) {
       const { list } = await getMoments({ page: 1, page_size: toValue(pageSize) });
       return list ?? [];
     },
-    { watch: [() => toValue(pageSize)] }
+    { watch: [() => toValue(pageSize)], dedupe: 'defer' }
   );
 }
 

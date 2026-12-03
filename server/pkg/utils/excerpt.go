@@ -129,7 +129,7 @@ func stripMarkdown(content string) string {
 	content = re.ReplaceAllString(content, "")
 
 	// 移除水平线
-	re = regexp.MustCompile(`(?m)^[-\*_]{3,}$`)
+	re = regexp.MustCompile(`(?m)^[-\*_]{3,}\r?$`)
 	content = re.ReplaceAllString(content, "")
 
 	// 移除 HTML 标签

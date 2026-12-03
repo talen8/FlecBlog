@@ -34,6 +34,8 @@ const defaultBasic: Record<string, string> = {
   cravatar_url: '',
   ip_api_url: '',
   cover_maker_api: '',
+  site_language: 'zh',
+  site_timezone: 'Asia/Shanghai',
 };
 
 const defaultUpload: Record<string, string> = {
@@ -79,24 +81,30 @@ const defaultOauth: Record<string, string> = {
 };
 
 /**
+ * 拉取全部分组的系统配置，供 useSysConfig 与 i18n 插件复用同一数据源
+ * @returns basic/upload/oauth 三组配置
+ */
+export async function fetchAllGroups() {
+  const [basic, upload, oauth] = await Promise.all([
+    getSettingGroup('basic'),
+    getSettingGroup('upload'),
+    getSettingGroup('oauth'),
+  ]);
+  return {
+    basic: stripPrefix(basic, 'basic'),
+    upload: stripPrefix(upload, 'upload'),
+    oauth: stripPrefix(oauth, 'oauth'),
+  } satisfies SysConfigData;
+}
+
+/**
  * 系统配置（支持 SSR）
- * @returns basicConfig - 基础配置（标题/描述/favicon 等）
+ * @returns basicConfig - 基础配置
  * @returns uploadConfig - 上传配置
  * @returns oauthConfig - OAuth 配置
  */
 export function useSysConfig() {
-  const { data } = useAsyncData('sysconfig-fetch', async () => {
-    const [basic, upload, oauth] = await Promise.all([
-      getSettingGroup('basic'),
-      getSettingGroup('upload'),
-      getSettingGroup('oauth'),
-    ]);
-    return {
-      basic: stripPrefix(basic, 'basic'),
-      upload: stripPrefix(upload, 'upload'),
-      oauth: stripPrefix(oauth, 'oauth'),
-    } satisfies SysConfigData;
-  });
+  const { data } = useAsyncData('sysconfig-fetch', fetchAllGroups, { dedupe: 'defer' });
 
   return {
     basicConfig: computed(() => data.value?.basic ?? defaultBasic),

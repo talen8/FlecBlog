@@ -13,9 +13,11 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/pkg/email"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/panel"
 	"flec_blog/pkg/upload"
+	"flec_blog/pkg/utils"
 
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/disk"
@@ -113,7 +115,7 @@ func (s *SystemService) GetStaticInfo() *dto.SystemStaticInfo {
 	}
 
 	info.Hostname, _ = os.Hostname()
-	info.Timezone = time.Now().Location().String()
+	info.Timezone = utils.SiteLocation().String()
 	info.ServerIP = getServerIP()
 
 	if m, err := mem.VirtualMemory(); err == nil {
@@ -250,7 +252,7 @@ func (s *SystemService) CheckUpdate(ctx context.Context) *dto.CheckUpdateRespons
 	}
 
 	if len(versions) == 0 {
-		result.LastCheckError = "没有可用的版本信息"
+		result.LastCheckError = i18n.Text("system.noVersionInfo")
 		s.setVersionStatus(VersionStatus{LastCheckError: result.LastCheckError})
 		return result
 	}
@@ -358,12 +360,12 @@ func (s *SystemService) setDynamicDB(info *dto.SystemDynamicInfo) {
 }
 
 // checkDB 检查数据库状态
-func (s *SystemService) checkDB() string {
+func (s *SystemService) checkDB() dto.HealthStatus {
 	db, err := s.db.DB()
 	if err != nil || db.Ping() != nil {
-		return "连接失败"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // getDBType 获取数据库类型
@@ -372,39 +374,39 @@ func (s *SystemService) getDBType() string {
 }
 
 // checkStorage 检查存储状态
-func (s *SystemService) checkStorage() string {
+func (s *SystemService) checkStorage() dto.HealthStatus {
 	if s.uploadManager == nil {
-		return "未配置"
+		return dto.HealthUnconfigured
 	}
 	if err := s.uploadManager.HealthCheck(); err != nil {
-		return "异常"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // checkEmail 检查邮件状态
-func (s *SystemService) checkEmail() string {
+func (s *SystemService) checkEmail() dto.HealthStatus {
 	if s.emailClient == nil {
-		return "未配置"
+		return dto.HealthUnconfigured
 	}
 	if err := s.emailClient.HealthCheck(); err != nil {
-		return "异常"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // checkPanel 校验官版身份
-func (s *SystemService) checkPanel() string {
+func (s *SystemService) checkPanel() dto.HealthStatus {
 	if !panel.IsOfficialBuild() {
-		return "异常"
+		return dto.HealthError
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := s.panelClient.Ping(ctx); err != nil {
-		return "异常"
+		return dto.HealthError
 	}
-	return "正常"
+	return dto.HealthOK
 }
 
 // getDBSize 获取数据库大小

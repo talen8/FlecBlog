@@ -5,8 +5,8 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/statistics',
-  title: '统计',
-  description: '公开展示本站的文章、评论、友链、分类、标签、动态与访问情况等统计数据',
+  title: $t('stats.title'),
+  description: $t('stats.description'),
 });
 
 const { basicConfig } = useSysConfig();
@@ -25,92 +25,92 @@ const formatNumber = (value: string | number) => {
 const overviewCards = computed(() => [
   {
     key: 'words',
-    label: '字数',
+    label: $t('stats.words'),
     value: stats.value.total_words,
     icon: 'ri-file-text-line',
-    hint: '已发布文章全文累计',
+    hint: $t('stats.wordsHint'),
   },
   {
     key: 'pageviews',
-    label: '浏览',
+    label: $t('stats.views'),
     value: stats.value.total_page_views,
     icon: 'ri-bar-chart-box-line',
-    hint: '累计页面浏览次数',
+    hint: $t('stats.viewsHint'),
   },
   {
     key: 'visitors',
-    label: '访客',
+    label: $t('common.guest'),
     value: stats.value.total_visitors,
     icon: 'ri-user-line',
-    hint: '累计独立访客数量',
+    hint: $t('stats.visitorsHint'),
   },
   {
     key: 'articles',
-    label: '文章',
+    label: $t('nav.articles'),
     value: stats.value.total_articles,
     icon: 'ri-article-line',
-    hint: '已发布内容总量',
+    hint: $t('stats.contentHint'),
   },
   {
     key: 'categories',
-    label: '分类',
+    label: $t('nav.categories'),
     value: stats.value.total_categories,
     icon: 'ri-folder-2-line',
-    hint: '已有内容的分类数量',
+    hint: $t('stats.categoriesHint'),
   },
   {
     key: 'tags',
-    label: '标签',
+    label: $t('nav.tags'),
     value: stats.value.total_tags,
     icon: 'ri-price-tag-3-line',
-    hint: '可浏览标签总数',
+    hint: $t('stats.tagsHint'),
   },
   {
     key: 'moments',
-    label: '动态',
+    label: $t('moment.title'),
     value: stats.value.total_moments,
     icon: 'ri-quill-pen-line',
-    hint: '公开动态记录数量',
+    hint: $t('stats.momentsHint'),
   },
   {
     key: 'friends',
-    label: '友链',
+    label: $t('nav.friends'),
     value: stats.value.total_friends,
     icon: 'ri-links-line',
-    hint: '有效站点链接数量',
+    hint: $t('stats.linksHint'),
   },
   {
     key: 'comments',
-    label: '评论',
+    label: $t('stats.comments'),
     value: stats.value.total_comments,
     icon: 'ri-message-3-line',
-    hint: '公开可见评论数量',
+    hint: $t('stats.commentsHint'),
   },
 ]);
 
 const visitCards = computed(() => [
   {
-    label: '今日访客',
+    label: $t('stats.todayVisitors'),
     value: stats.value.today_visitors,
   },
   {
-    label: '今日浏览',
+    label: $t('stats.todayViews'),
     value: stats.value.today_pageviews,
   },
   {
-    label: '当前在线',
+    label: $t('stats.currentOnline'),
     value: stats.value.online_users,
   },
   {
-    label: '昨日访客',
+    label: $t('stats.yesterdayVisitors'),
     value: stats.value.yesterday_visitors,
   },
   {
-    label: '昨日浏览',
+    label: $t('stats.yesterdayViews'),
     value: stats.value.yesterday_pageviews,
   },
   {
-    label: '本月浏览',
+    label: $t('stats.monthViews'),
     value: stats.value.month_pageviews,
   },
 ]);
@@ -140,7 +140,7 @@ const visitCards = computed(() => [
         <div class="section-head">
           <div>
             <span class="section-kicker">Traffic</span>
-            <h2>访问概览</h2>
+            <h2>{{ $t('stats.visitOverview') }}</h2>
           </div>
         </div>
 
@@ -158,17 +158,17 @@ const visitCards = computed(() => [
         <div class="section-head">
           <div>
             <span class="section-kicker">Runtime</span>
-            <h2>站点信息</h2>
+            <h2>{{ $t('stats.siteInfo') }}</h2>
           </div>
         </div>
 
         <div class="runtime-cards">
           <article v-if="runningDays !== null" class="runtime-card">
-            <span class="runtime-card__label">运行时长</span>
-            <strong class="runtime-card__value">{{ runningDays }} 天</strong>
+            <span class="runtime-card__label">{{ $t('stats.runtime') }}</span>
+            <strong class="runtime-card__value">{{ $t('stats.days', { n: runningDays }) }}</strong>
           </article>
           <article v-if="basicConfig.established" class="runtime-card">
-            <span class="runtime-card__label">建站日期</span>
+            <span class="runtime-card__label">{{ $t('stats.establishedAt') }}</span>
             <strong class="runtime-card__value">{{ basicConfig.established }}</strong>
           </article>
         </div>
@@ -293,6 +293,16 @@ const visitCards = computed(() => [
   .stat-card__label {
     display: block;
     color: var(--theme-meta-color);
+  }
+
+  .stat-card__hint,
+  .traffic-item__label,
+  .runtime-card__label {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.8rem;
   }
 
   .stat-card__value {

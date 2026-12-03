@@ -1,13 +1,30 @@
 import dayjs from 'dayjs';
-import 'dayjs/locale/zh-cn';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
+import { getTimezone } from './timezone';
+import { t } from './i18n';
 
-// 配置 dayjs
-dayjs.locale('zh-cn');
+dayjs.extend(utc);
+dayjs.extend(timezone);
 dayjs.extend(customParseFormat);
 
-// 后端统一格式
+// 展示格式
 const BACKEND_DATE_FORMAT = 'YYYY-MM-DD HH:mm:ss';
+// 后端格式
+const BACKEND_DATETIME_FORMAT = 'YYYY-MM-DDTHH:mm:ssZ';
+
+/**
+ * 转为站点时区；纯日期按站点墙上日期解析，其余按 RFC3339 瞬时值换算
+ * @param date 日期字符串或 Date 对象
+ */
+function toSiteTime(date: string | Date) {
+  const tz = getTimezone();
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return dayjs.tz(date, 'YYYY-MM-DD', tz);
+  }
+  return dayjs(date).tz(tz);
+}
 
 /**
  * 格式化日期为完整的日期时间
@@ -16,7 +33,7 @@ const BACKEND_DATE_FORMAT = 'YYYY-MM-DD HH:mm:ss';
  */
 export function formatDateTime(date: string | Date | null | undefined): string {
   if (!date) return '-';
-  return dayjs(date).format(BACKEND_DATE_FORMAT);
+  return toSiteTime(date).format(BACKEND_DATE_FORMAT);
 }
 
 /**
@@ -26,28 +43,30 @@ export function formatDateTime(date: string | Date | null | undefined): string {
  */
 export function formatDate(date: string | Date | null | undefined): string {
   if (!date) return '-';
-  return dayjs(date).format('YYYY-MM-DD');
+  return toSiteTime(date).format('YYYY-MM-DD');
 }
 
 /**
- * 解析后端日期格式为 Date 对象
+ * 解析后端 RFC3339 日期为选择器使用的 Date
  * @param dateString 后端返回的日期字符串
  * @returns Date 对象或 null
  */
 export function parseBackendDate(dateString: string | null | undefined): Date | null {
   if (!dateString || !dateString.trim()) return null;
-  const parsed = dayjs(dateString, BACKEND_DATE_FORMAT, true);
-  return parsed.isValid() ? parsed.toDate() : null;
+  const site = toSiteTime(dateString);
+  if (!site.isValid()) return null;
+  return new Date(site.format('YYYY-MM-DDTHH:mm:ss'));
 }
 
 /**
- * 将 Date 对象格式化为后端需要的格式
+ * 将选择器的 Date 按站点时区解释，格式化为 RFC3339
  * @param date Date 对象
- * @returns 后端格式的日期字符串
+ * @returns 带偏移的日期字符串，如 "2025-10-03T13:46:59+08:00"
  */
 export function formatForBackend(date: Date | null | undefined): string {
   if (!date) return '';
-  return dayjs(date).format(BACKEND_DATE_FORMAT);
+  const wall = dayjs(date).format(BACKEND_DATE_FORMAT);
+  return dayjs.tz(wall, BACKEND_DATE_FORMAT, getTimezone()).format(BACKEND_DATETIME_FORMAT);
 }
 
 /**
@@ -56,7 +75,7 @@ export function formatForBackend(date: Date | null | undefined): string {
  * @returns 格式化后的日期字符串 YYYY-MM-DD
  */
 export function getDaysAgo(days: number): string {
-  return dayjs().subtract(days, 'day').format('YYYY-MM-DD');
+  return dayjs().tz(getTimezone()).subtract(days, 'day').format('YYYY-MM-DD');
 }
 
 /**
@@ -65,7 +84,7 @@ export function getDaysAgo(days: number): string {
  * @returns 格式化后的日期字符串 YYYY-MM-DD
  */
 export function getMonthsAgo(months: number): string {
-  return dayjs().subtract(months, 'month').format('YYYY-MM-DD');
+  return dayjs().tz(getTimezone()).subtract(months, 'month').format('YYYY-MM-DD');
 }
 
 /**
@@ -73,7 +92,7 @@ export function getMonthsAgo(months: number): string {
  * @returns 格式化后的日期字符串 YYYY-MM-DD
  */
 export function getToday(): string {
-  return dayjs().format('YYYY-MM-DD');
+  return dayjs().tz(getTimezone()).format('YYYY-MM-DD');
 }
 
 /**
@@ -93,8 +112,9 @@ export function generateDateSeries(
   minCount: number = 7
 ): string[] {
   const dates: string[] = [];
-  const start = dayjs(startDate);
-  const end = dayjs(endDate);
+  const tz = getTimezone();
+  const start = dayjs.tz(startDate, 'YYYY-MM-DD', tz);
+  const end = dayjs.tz(endDate, 'YYYY-MM-DD', tz);
 
   let current = start;
   const seen = new Set<string>();
@@ -114,13 +134,14 @@ export function generateDateSeries(
 /**
  * 格式化为动态友好时间
  * @param date 日期字符串或 Date 对象
- * @returns 友好时间字符串：n小时前（24小时内）、n天前（3天内）、几月几日（本年）、几年几月几日（非本年）
+ * @returns 友好时间字符串：n小时前（24小时内）、n天前（3天内）、MM-DD（本年）、YYYY-MM-DD（非本年）
  */
 export function formatMomentTime(date: string | Date | null | undefined): string {
   if (!date) return '-';
 
-  const now = dayjs();
-  const target = dayjs(date);
+  const now = dayjs().tz(getTimezone());
+  const target = toSiteTime(date);
+  if (!target.isValid()) return '-';
   const diffHours = now.diff(target, 'hour');
   const diffDays = now.diff(target, 'day');
 
@@ -129,23 +150,23 @@ export function formatMomentTime(date: string | Date | null | undefined): string
     if (diffHours < 1) {
       const diffMinutes = now.diff(target, 'minute');
       if (diffMinutes < 1) {
-        return '刚刚';
+        return t('common.justNow');
       }
-      return `${diffMinutes}分钟前`;
+      return t('common.minutesAgo', { n: diffMinutes });
     }
-    return `${diffHours}小时前`;
+    return t('common.hoursAgo', { n: diffHours });
   }
 
   // 3天内显示天数
   if (diffDays < 3) {
-    return `${diffDays}天前`;
+    return t('common.daysAgo', { n: diffDays });
   }
 
   // 今年的日期显示月日
   if (now.year() === target.year()) {
-    return target.format('M月D日');
+    return target.format('MM-DD');
   }
 
   // 其他年份显示年月日
-  return target.format('YYYY年M月D日');
+  return target.format('YYYY-MM-DD');
 }

@@ -5,28 +5,33 @@ definePageMeta({
 
 usePageSeo({
   path: '/about',
-  title: '关于',
-  description: '了解博主的个人信息、经历和故事',
+  title: $t('seo.aboutTitle'),
+  description: $t('seo.aboutDescription'),
 });
 
 const personalityMap: Record<string, { name: string; color: string; image: string; url: string }> =
   {
-    INTJ: { name: '建筑师', color: '#885fb8', image: 'intj-architect', url: 'intj' },
-    INTP: { name: '逻辑学家', color: '#885fb8', image: 'intp-logician', url: 'intp' },
-    ENTJ: { name: '指挥官', color: '#885fb8', image: 'entj-commander', url: 'entj' },
-    ENTP: { name: '辩论家', color: '#885fb8', image: 'entp-debater', url: 'entp' },
-    INFJ: { name: '提倡者', color: '#56a178', image: 'infj-advocate', url: 'infj' },
-    INFP: { name: '调停者', color: '#56a178', image: 'infp-mediator', url: 'infp' },
-    ENFJ: { name: '主人公', color: '#56a178', image: 'enfj-protagonist', url: 'enfj' },
-    ENFP: { name: '竞选者', color: '#56a178', image: 'enfp-campaigner', url: 'enfp' },
-    ISTJ: { name: '物流师', color: '#4298b4', image: 'istj-logistician', url: 'istj' },
-    ISFJ: { name: '守卫者', color: '#4298b4', image: 'isfj-defender', url: 'isfj' },
-    ESTJ: { name: '总经理', color: '#4298b4', image: 'estj-executive', url: 'estj' },
-    ESFJ: { name: '执政官', color: '#4298b4', image: 'esfj-consul', url: 'esfj' },
-    ISTP: { name: '鉴赏家', color: '#e4ae3a', image: 'istp-virtuoso', url: 'istp' },
-    ISFP: { name: '探险家', color: '#e4ae3a', image: 'isfp-adventurer', url: 'isfp' },
-    ESTP: { name: '企业家', color: '#e4ae3a', image: 'estp-entrepreneur', url: 'estp' },
-    ESFP: { name: '表演者', color: '#e4ae3a', image: 'esfp-entertainer', url: 'esfp' },
+    INTJ: { name: $t('about.mbti.intj'), color: '#885fb8', image: 'intj-architect', url: 'intj' },
+    INTP: { name: $t('about.mbti.intp'), color: '#885fb8', image: 'intp-logician', url: 'intp' },
+    ENTJ: { name: $t('about.mbti.entj'), color: '#885fb8', image: 'entj-commander', url: 'entj' },
+    ENTP: { name: $t('about.mbti.entp'), color: '#885fb8', image: 'entp-debater', url: 'entp' },
+    INFJ: { name: $t('about.mbti.infj'), color: '#56a178', image: 'infj-advocate', url: 'infj' },
+    INFP: { name: $t('about.mbti.infp'), color: '#56a178', image: 'infp-mediator', url: 'infp' },
+    ENFJ: { name: $t('about.mbti.enfj'), color: '#56a178', image: 'enfj-protagonist', url: 'enfj' },
+    ENFP: { name: $t('about.mbti.enfp'), color: '#56a178', image: 'enfp-campaigner', url: 'enfp' },
+    ISTJ: { name: $t('about.mbti.istj'), color: '#4298b4', image: 'istj-logistician', url: 'istj' },
+    ISFJ: { name: $t('about.mbti.isfj'), color: '#4298b4', image: 'isfj-defender', url: 'isfj' },
+    ESTJ: { name: $t('about.mbti.estj'), color: '#4298b4', image: 'estj-executive', url: 'estj' },
+    ESFJ: { name: $t('about.mbti.esfj'), color: '#4298b4', image: 'esfj-consul', url: 'esfj' },
+    ISTP: { name: $t('about.mbti.istp'), color: '#e4ae3a', image: 'istp-virtuoso', url: 'istp' },
+    ISFP: { name: $t('about.mbti.isfp'), color: '#e4ae3a', image: 'isfp-adventurer', url: 'isfp' },
+    ESTP: {
+      name: $t('about.mbti.estp'),
+      color: '#e4ae3a',
+      image: 'estp-entrepreneur',
+      url: 'estp',
+    },
+    ESFP: { name: $t('about.mbti.esfp'), color: '#e4ae3a', image: 'esfp-entertainer', url: 'esfp' },
   };
 
 const getPersonalityInfo = (code: string) => {
@@ -81,7 +86,7 @@ const info = computed(() => {
 
 const runningDays = computed(() => getRunningDays(basicConfig.value.established));
 const runTime = computed(() =>
-  runningDays.value === null ? '' : `已稳定运行 ${runningDays.value} 天 🚀`
+  runningDays.value === null ? '' : $t('about.runningDays', { n: runningDays.value })
 );
 
 const formatWords = (words: string) => {
@@ -95,17 +100,17 @@ const formatWords = (words: string) => {
     <!-- 个人介绍 -->
     <div class="Personal-Introduction">
       <div class="PI-box-left">
-        <h1 class="title">你好！</h1>
-        <div v-if="info.author" class="title">我是 {{ info.author }}</div>
+        <h1 class="title">{{ $t('about.hello') }}</h1>
+        <div v-if="info.author" class="title">{{ $t('about.iAm', { author: info.author }) }}</div>
         <div v-if="info.describe" class="describe">{{ info.describe }}</div>
         <span v-if="info.describeTips" class="describe-tips">{{ info.describeTips }}</span>
         <div class="PI-button">
-          <a href="#one">博主信息</a>
-          <a href="#two">本站信息</a>
+          <a href="#one">{{ $t('about.bloggerInfo') }}</a>
+          <a href="#two">{{ $t('about.siteInfo') }}</a>
         </div>
       </div>
       <div class="PI-box-right">
-        <NuxtImg :src="info.photo" alt="个人照片" loading="lazy" />
+        <NuxtImg :src="info.photo" :alt="$t('about.personalPhoto')" loading="lazy" />
       </div>
     </div>
 
@@ -114,7 +119,7 @@ const formatWords = (words: string) => {
       <div class="h1-box">
         <div class="box-top">
           <span>01</span>
-          <div class="title-h1">博主信息</div>
+          <div class="title-h1">{{ $t('about.bloggerInfo') }}</div>
         </div>
         <div class="about-layout box-bottom">{{ info.author }}</div>
       </div>
@@ -134,7 +139,7 @@ const formatWords = (words: string) => {
           </div>
         </div>
         <div v-if="info.exhibitionImg" class="about-layout Exhibition">
-          <NuxtImg :src="info.exhibitionImg" alt="展示图片" loading="lazy" />
+          <NuxtImg :src="info.exhibitionImg" :alt="$t('about.exhibitionImage')" loading="lazy" />
         </div>
       </div>
     </div>
@@ -142,22 +147,27 @@ const formatWords = (words: string) => {
     <!-- 性格与座右铭 -->
     <div class="Philosophical">
       <div class="about-layout P-box-left">
-        <div class="tips">性格</div>
+        <div class="tips">{{ $t('about.personality') }}</div>
         <div class="title">{{ info.personality.name }}</div>
         <div class="title" :style="{ color: info.personality.color }">
           {{ info.personality.type }}
         </div>
-        <NuxtImg class="image" :src="info.personality.image" alt="性格类型" loading="lazy" />
+        <NuxtImg
+          class="image"
+          :src="info.personality.image"
+          :alt="$t('about.personalityType')"
+          loading="lazy"
+        />
         <div class="tips-bottom">
-          在
+          {{ $t('about.personalityIntroPrefix') }}
           <a href="https://www.16personalities.com/ch" target="_blank">16Personalities</a>
-          了解关于
-          <a :href="info.personality.url" target="_blank">{{ info.personality.name }}</a
-          >&ensp;的更多信息
+          {{ $t('about.personalityIntroMiddle') }}
+          <a :href="info.personality.url" target="_blank">{{ info.personality.name }}</a>
+          {{ $t('about.moreAboutType') }}
         </div>
       </div>
       <div class="about-layout P-box-right">
-        <div class="tips">座右铭</div>
+        <div class="tips">{{ $t('about.motto') }}</div>
         <span
           v-for="(text, index) in info.motto.main"
           :key="index"
@@ -176,8 +186,8 @@ const formatWords = (words: string) => {
     <!-- 联系方式与创作平台 -->
     <div class="Platform">
       <div class="about-layout Socialize">
-        <div class="tips">账号</div>
-        <div class="title">联系方式</div>
+        <div class="tips">{{ $t('about.account') }}</div>
+        <div class="title">{{ $t('about.contact') }}</div>
         <div class="S-box">
           <a
             v-for="item in info.socialize"
@@ -190,8 +200,8 @@ const formatWords = (words: string) => {
         </div>
       </div>
       <div class="about-layout Creation">
-        <div class="tips">订阅</div>
-        <div class="title">创作平台</div>
+        <div class="tips">{{ $t('about.subscription') }}</div>
+        <div class="title">{{ $t('about.creationPlatform') }}</div>
         <div class="S-box">
           <a
             v-for="item in info.creation"
@@ -210,7 +220,7 @@ const formatWords = (words: string) => {
       <div class="h1-box">
         <div class="box-top">
           <span>02</span>
-          <div class="title-h1">本站信息</div>
+          <div class="title-h1">{{ $t('about.siteInfo') }}</div>
         </div>
         <div v-if="runTime" class="about-layout box-bottom">{{ runTime }}</div>
       </div>
@@ -222,10 +232,12 @@ const formatWords = (words: string) => {
           </div>
         </div>
         <div class="about-layout Statistics">
-          <span>{{ siteStats.total_articles }}篇文章</span>
-          <span>{{ siteStats.total_categories }}个分类</span>
-          <span>{{ siteStats.total_tags }}个标签</span>
-          <span v-if="siteStats.total_words">{{ formatWords(siteStats.total_words) }}字</span>
+          <span>{{ $t('about.unitArticles', { n: siteStats.total_articles }) }}</span>
+          <span>{{ $t('about.unitCategories', { n: siteStats.total_categories }) }}</span>
+          <span>{{ $t('about.unitTags', { n: siteStats.total_tags }) }}</span>
+          <span v-if="siteStats.total_words">{{
+            $t('about.unitWords', { n: formatWords(siteStats.total_words) })
+          }}</span>
         </div>
       </div>
     </div>
@@ -233,30 +245,35 @@ const formatWords = (words: string) => {
     <!-- 访问统计与站长联盟 -->
     <div class="data">
       <div class="about-layout statistic">
-        <div class="tips">浏览</div>
-        <div class="title">访问统计</div>
+        <div class="tips">{{ $t('about.browsing') }}</div>
+        <div class="title">{{ $t('about.visitStats') }}</div>
         <div id="statistic">
           <div>
-            <span class="tips">今日访客</span><span>{{ siteStats.today_visitors || 0 }}</span>
+            <span class="tips">{{ $t('stats.todayVisitors') }}</span
+            ><span>{{ siteStats.today_visitors || 0 }}</span>
           </div>
           <div>
-            <span class="tips">今日访问</span><span>{{ siteStats.today_pageviews || 0 }}</span>
+            <span class="tips">{{ $t('about.todayViews') }}</span
+            ><span>{{ siteStats.today_pageviews || 0 }}</span>
           </div>
           <div>
-            <span class="tips">昨日访客</span><span>{{ siteStats.yesterday_visitors || 0 }}</span>
+            <span class="tips">{{ $t('stats.yesterdayVisitors') }}</span
+            ><span>{{ siteStats.yesterday_visitors || 0 }}</span>
           </div>
           <div>
-            <span class="tips">昨日访问</span><span>{{ siteStats.yesterday_pageviews || 0 }}</span>
+            <span class="tips">{{ $t('about.yesterdayViews') }}</span
+            ><span>{{ siteStats.yesterday_pageviews || 0 }}</span>
           </div>
           <div>
-            <span class="tips">本月访问</span><span>{{ siteStats.month_pageviews || 0 }}</span>
+            <span class="tips">{{ $t('about.monthViews') }}</span
+            ><span>{{ siteStats.month_pageviews || 0 }}</span>
           </div>
         </div>
-        <a class="T-btn" href="/statistics">更多统计</a>
+        <a class="T-btn" href="/statistics">{{ $t('nav.moreStats') }}</a>
       </div>
       <div class="about-layout union">
-        <div class="tips">共创</div>
-        <div class="title">站长联盟</div>
+        <div class="tips">{{ $t('about.coCreation') }}</div>
+        <div class="title">{{ $t('about.bloggerAlliance') }}</div>
         <div class="U-box">
           <a
             v-for="item in info.union"
@@ -272,8 +289,8 @@ const formatWords = (words: string) => {
 
     <!-- 心路历程 -->
     <div v-if="info.story" class="about-layout content">
-      <div class="tips">心路历程</div>
-      <div class="title">关于本站的介绍</div>
+      <div class="tips">{{ $t('about.journey') }}</div>
+      <div class="title">{{ $t('about.aboutSite') }}</div>
       <p>{{ info.story }}</p>
     </div>
   </div>

@@ -50,12 +50,7 @@ func (r *RssFeedRepository) List(
 	}
 
 	// 发布时间范围筛选
-	if startTime != "" {
-		query = query.Where("published_at >= ?", startTime)
-	}
-	if endTime != "" {
-		query = query.Where("published_at <= ?", endTime+" 23:59:59")
-	}
+	query = query.Scopes(dateRange("published_at", startTime, endTime))
 
 	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, err

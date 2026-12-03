@@ -4,7 +4,6 @@ import (
 	"crypto/md5" // #nosec G501 - MD5 用于生成访客标识，不需要加密安全
 	"fmt"
 	"math"
-	"time"
 
 	"flec_blog/config"
 	"flec_blog/internal/dto"
@@ -46,7 +45,6 @@ func (s *StatsService) RecordVisit(ip, pageURL, userAgent, referer string, artic
 		Browser:   browser,
 		OS:        os,
 		Referer:   referer,
-		VisitDate: time.Now(),
 	}
 
 	return s.statsRepo.CreateVisitLog(log)
@@ -265,12 +263,12 @@ func (s *StatsService) GetDashboardStats() (*dto.DashboardStats, error) {
 // GetTrendData 获取趋势数据
 func (s *StatsService) GetTrendData(startDate, endDate string, trendType string) ([]dto.TrendData, error) {
 	// 解析日期
-	start, err := time.Parse("2006-01-02", startDate)
+	start, err := utils.ParseSiteDate(startDate)
 	if err != nil {
 		return nil, fmt.Errorf("invalid start date format")
 	}
 
-	end, err := time.Parse("2006-01-02", endDate)
+	end, err := utils.ParseSiteDate(endDate)
 	if err != nil {
 		return nil, fmt.Errorf("invalid end date format")
 	}
@@ -351,7 +349,7 @@ func (s *StatsService) GetVisitLogs(req *dto.GetVisitLogsRequest) ([]dto.VisitLo
 			Browser:   visit.Browser,
 			OS:        visit.OS,
 			Referer:   visit.Referer,
-			CreatedAt: visit.CreatedAt.Format("2006-01-02 15:04:05"),
+			CreatedAt: visit.CreatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
 		})
 	}
 

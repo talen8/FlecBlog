@@ -1,49 +1,56 @@
 import type { CopyrightLicense, LicenseKey } from '../../types/theme';
 
-/** 协议库 */
-const LICENSE_LIBRARY: Record<LicenseKey, CopyrightLicense> = {
+/** 协议静态信息 */
+const LICENSE_LIBRARY: Record<
+  LicenseKey,
+  Omit<CopyrightLicense, 'name' | 'url'> & { path: string }
+> = {
   'cc-by': {
     short: 'CC BY 4.0',
-    name: '知识共享 署名 4.0 国际许可协议',
-    url: 'https://creativecommons.org/licenses/by/4.0/deed.zh',
+    path: 'https://creativecommons.org/licenses/by/4.0',
     clauses: ['by'],
   },
   'cc-by-sa': {
     short: 'CC BY-SA 4.0',
-    name: '知识共享 署名-相同方式共享 4.0 国际许可协议',
-    url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.zh',
+    path: 'https://creativecommons.org/licenses/by-sa/4.0',
     clauses: ['by', 'sa'],
   },
   'cc-by-nd': {
     short: 'CC BY-ND 4.0',
-    name: '知识共享 署名-禁止演绎 4.0 国际许可协议',
-    url: 'https://creativecommons.org/licenses/by-nd/4.0/deed.zh',
+    path: 'https://creativecommons.org/licenses/by-nd/4.0',
     clauses: ['by', 'nd'],
   },
   'cc-by-nc': {
     short: 'CC BY-NC 4.0',
-    name: '知识共享 署名-非商业性使用 4.0 国际许可协议',
-    url: 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh',
+    path: 'https://creativecommons.org/licenses/by-nc/4.0',
     clauses: ['by', 'nc'],
   },
   'cc-by-nc-sa': {
     short: 'CC BY-NC-SA 4.0',
-    name: '知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议',
-    url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh',
+    path: 'https://creativecommons.org/licenses/by-nc-sa/4.0',
     clauses: ['by', 'nc', 'sa'],
   },
   'cc-by-nc-nd': {
     short: 'CC BY-NC-ND 4.0',
-    name: '知识共享 署名-非商业性使用-禁止演绎 4.0 国际许可协议',
-    url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh',
+    path: 'https://creativecommons.org/licenses/by-nc-nd/4.0',
     clauses: ['by', 'nc', 'nd'],
   },
   cc0: {
     short: 'CC0 1.0',
-    name: '知识共享 公有领域贡献 1.0 通用',
-    url: 'https://creativecommons.org/publicdomain/zero/1.0/deed.zh',
+    path: 'https://creativecommons.org/publicdomain/zero/1.0',
     clauses: ['cc0'],
   },
+};
+
+/** 协议名称的词条 key */
+const LICENSE_NAME_KEYS: Record<LicenseKey, string> = {
+  'cc-by': 'license.by',
+  'cc-by-sa': 'license.bySa',
+  'cc-by-nd': 'license.byNd',
+  'cc-by-nc': 'license.byNc',
+  'cc-by-nc-sa': 'license.byNcSa',
+  'cc-by-nc-nd': 'license.byNcNd',
+  cc0: 'license.cc0',
 };
 
 /**
@@ -51,7 +58,10 @@ const LICENSE_LIBRARY: Record<LicenseKey, CopyrightLicense> = {
  * @param value - 主题配置 copyright_license 的原始值
  * @returns 协议完整信息（简称、名称、条款页地址、条款标识）
  */
-export const getLicense = (value: unknown): CopyrightLicense =>
-  typeof value === 'string' && value in LICENSE_LIBRARY
-    ? LICENSE_LIBRARY[value as LicenseKey]
-    : LICENSE_LIBRARY['cc-by-nc-sa'];
+export const getLicense = (value: unknown): CopyrightLicense => {
+  const key: LicenseKey =
+    typeof value === 'string' && value in LICENSE_LIBRARY ? (value as LicenseKey) : 'cc-by-nc-sa';
+  const { path, ...info } = LICENSE_LIBRARY[key];
+  const { deedLocale } = getLanguage();
+  return { ...info, url: `${path}/deed.${deedLocale}`, name: $t(LICENSE_NAME_KEYS[key]) };
+};

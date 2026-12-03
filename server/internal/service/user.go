@@ -12,6 +12,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/utils"
@@ -59,7 +60,7 @@ func (s *UserService) ValidateToken(token string) (*model.User, error) {
 	// 检查 token 是否在黑名单中
 	tokenHash := hashToken(token)
 	if s.repo.IsTokenBlacklisted(tokenHash) {
-		return nil, errors.New("token已失效，请重新登录")
+		return nil, errcode.TokenError
 	}
 
 	user, err := s.repo.Get(claims.UserID)
@@ -69,12 +70,12 @@ func (s *UserService) ValidateToken(token string) (*model.User, error) {
 
 	// 检查用户是否被禁用或删除
 	if !user.IsEnabled {
-		return nil, errors.New("该账号已被禁用")
+		return nil, errcode.AccountDisabled
 	}
 
 	// 检查 token 版本号是否匹配
 	if claims.TokenVersion != user.TokenVersion {
-		return nil, errors.New("token已失效，请重新登录")
+		return nil, errcode.TokenError
 	}
 
 	return user, nil
@@ -111,7 +112,7 @@ func (s *UserService) Register(ctx context.Context, req *dto.RegisterRequest, ho
 			return s.upgradeGuest(ctx, existingUser, req, host)
 		}
 		// 已是正式用户，不能重复注册
-		return nil, "", errors.New("邮箱已被注册")
+		return nil, "", errcode.EmailExists
 	}
 
 	// 邮箱不存在（或查询出错），继续检查
@@ -424,7 +425,7 @@ func (s *UserService) downloadAndSaveRemoteAvatar(avatarURL string, userID uint,
 		reader,
 		filename,
 		"image/webp",
-		"用户头像",
+		"user_avatar",
 		userID,
 		host,
 	)
@@ -435,24 +436,24 @@ func (s *UserService) Login(req *dto.LoginRequest) (*dto.LoginResponse, string, 
 	user, err := s.repo.GetByEmail(req.Email)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, "", errors.New("邮箱未注册")
+			return nil, "", errcode.PasswordIncorrect
 		}
 		return nil, "", err
 	}
 
 	// 禁止游客用户登录（游客没有密码）
 	if user.Role == model.RoleGuest {
-		return nil, "", errors.New("游客账户无法登录，请先注册成为正式用户")
+		return nil, "", errcode.GuestLoginForbidden
 	}
 
 	// 检查用户状态
 	if !user.IsEnabled {
-		return nil, "", errors.New("该账号已被禁用，请联系管理员")
+		return nil, "", errcode.AccountDisabled
 	}
 
 	// 验证密码
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
-		return nil, "", errors.New("密码错误")
+		return nil, "", errcode.PasswordIncorrect
 	}
 
 	// 更新最后登录时间
@@ -476,28 +477,28 @@ func (s *UserService) RefreshToken(ctx context.Context, refreshToken string) (*d
 	// 解析并验证refresh token
 	claims, err := utils.ParseRefreshToken(refreshToken, &s.config.JWT)
 	if err != nil {
-		return nil, "", errors.New("无效的refresh token")
+		return nil, "", errcode.TokenError
 	}
 
 	// 检查token是否在黑名单中
 	tokenHash := hashToken(refreshToken)
 	if s.repo.IsTokenBlacklisted(tokenHash) {
-		return nil, "", errors.New("token已失效，请重新登录")
+		return nil, "", errcode.TokenError
 	}
 
 	// 获取用户信息（验证用户是否存在且未被禁用）
 	user, err := s.repo.Get(claims.UserID)
 	if err != nil {
-		return nil, "", errors.New("用户不存在")
+		return nil, "", errcode.TokenError
 	}
 
 	if !user.IsEnabled {
-		return nil, "", errors.New("该账号已被禁用")
+		return nil, "", errcode.AccountDisabled
 	}
 
 	// 检查 token 版本号是否匹配
 	if claims.TokenVersion != user.TokenVersion {
-		return nil, "", errors.New("token已失效，请重新登录")
+		return nil, "", errcode.TokenError
 	}
 
 	// 生成新的access token
@@ -531,14 +532,14 @@ func (s *UserService) Logout(ctx context.Context, accessToken, refreshToken stri
 	// 解析并验证 access token
 	claims, err := utils.ParseToken(accessToken, &s.config.JWT)
 	if err != nil {
-		return errors.New("无效的token")
+		return errcode.TokenError
 	}
 
 	// 将 access token 加入黑名单
 	tokenHash := hashToken(accessToken)
 	expiresAt := claims.ExpiresAt.Time
 	if err = s.repo.AddTokenToBlacklist(tokenHash, claims.UserID, expiresAt); err != nil {
-		return errors.New("登出失败")
+		return fmt.Errorf("加入 token 黑名单失败: %w", err)
 	}
 
 	// 将 refresh token 加入黑名单（忽略错误，降级处理）
@@ -573,7 +574,7 @@ func (s *UserService) UpdateForWeb(id uint, req *dto.UpdateUserRequest) error {
 	// 检查邮箱冲突
 	if req.Email != "" && req.Email != user.Email {
 		if s.repo.ExistsByEmail(req.Email) {
-			return errors.New("邮箱已存在")
+			return errcode.EmailExists
 		}
 	}
 
@@ -621,7 +622,7 @@ func (s *UserService) ChangePassword(userID uint, oldPassword, newPassword strin
 
 	// 验证旧密码
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(oldPassword)); err != nil {
-		return errors.New("原密码错误")
+		return errcode.OldPasswordIncorrect
 	}
 
 	// 加密新密码
@@ -643,12 +644,12 @@ func (s *UserService) SetPassword(userID uint, password, confirmPassword string)
 
 	// 检查用户是否已有密码
 	if user.HasPassword {
-		return errors.New("已设置密码，请使用修改密码功能")
+		return errcode.PasswordAlreadySet
 	}
 
 	// 验证两次密码是否一致
 	if password != confirmPassword {
-		return errors.New("两次输入的密码不一致")
+		return errcode.PasswordMismatch
 	}
 
 	// 加密密码
@@ -672,7 +673,7 @@ func (s *UserService) DeactivateAccount(userID uint, password string) error {
 
 	// 验证密码
 	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
-		return errors.New("密码错误")
+		return errcode.PasswordIncorrect
 	}
 
 	// 标记头像为未使用
@@ -733,20 +734,20 @@ func (s *UserService) List(req *dto.ListUsersRequest) ([]dto.UserListResponse, i
 }
 
 // Create 管理员创建用户
-func (s *UserService) Create(operator *model.User, req *dto.AdminCreateUserRequest, host string) error {
+func (s *UserService) Create(operator *model.User, req *dto.AdminCreateUserRequest, host string) (*dto.UserResponse, error) {
 	if err := s.ensureCanCreateUser(operator, req.Role); err != nil {
-		return err
+		return nil, err
 	}
 
 	// 检查邮箱是否存在
 	if s.repo.ExistsByEmail(req.Email) {
-		return errors.New("邮箱已存在")
+		return nil, errcode.EmailExists
 	}
 
 	// 密码加密
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	// 创建用户
@@ -763,7 +764,7 @@ func (s *UserService) Create(operator *model.User, req *dto.AdminCreateUserReque
 	}
 
 	if err := s.repo.Create(user); err != nil {
-		return err
+		return nil, err
 	}
 
 	// 如果没有提供头像，使用Cravatar
@@ -776,7 +777,7 @@ func (s *UserService) Create(operator *model.User, req *dto.AdminCreateUserReque
 		}
 	}
 
-	return nil
+	return dto.NewUserResponse(user), nil
 }
 
 // Update 管理员更新用户
@@ -793,7 +794,7 @@ func (s *UserService) Update(operator *model.User, id uint, req *dto.AdminUpdate
 	// 检查邮箱冲突
 	if req.Email != "" && req.Email != user.Email {
 		if s.repo.ExistsByEmail(req.Email) {
-			return errors.New("邮箱已存在")
+			return errcode.EmailExists
 		}
 		user.Email = req.Email
 	}
@@ -825,7 +826,7 @@ func (s *UserService) Update(operator *model.User, id uint, req *dto.AdminUpdate
 				return err
 			}
 			if superAdminCount <= 1 {
-				return errors.New("系统中至少需要保留一个超级管理员")
+				return errcode.LastSuperAdmin
 			}
 		}
 		user.Role = req.Role
@@ -880,7 +881,7 @@ func (s *UserService) Delete(operator *model.User, id uint) error {
 			return err
 		}
 		if superAdminCount <= 1 {
-			return errors.New("系统中至少需要保留一个超级管理员")
+			return errcode.LastSuperAdmin
 		}
 	}
 
@@ -897,16 +898,16 @@ func (s *UserService) Delete(operator *model.User, id uint) error {
 // ensureCanCreateUser 校验当前操作人是否可以创建指定角色的用户
 func (s *UserService) ensureCanCreateUser(operator *model.User, role model.UserRole) error {
 	if operator == nil {
-		return errors.New("未找到当前用户信息")
+		return errcode.CurrentUserNotFound
 	}
 	if operator.Role == model.RoleSuperAdmin {
 		return nil
 	}
 	if operator.Role != model.RoleAdmin {
-		return errors.New("无权限执行该操作")
+		return errcode.PermissionDenied
 	}
 	if isAdminManagedRole(role) {
-		return errors.New("管理员不能创建管理员或超级管理员")
+		return errcode.AdminOperationForbidden
 	}
 	return nil
 }
@@ -914,22 +915,22 @@ func (s *UserService) ensureCanCreateUser(operator *model.User, role model.UserR
 // ensureCanUpdateUser 校验当前操作人是否可以更新目标用户
 func (s *UserService) ensureCanUpdateUser(operator, target *model.User, req *dto.AdminUpdateUserRequest) error {
 	if operator == nil {
-		return errors.New("未找到当前用户信息")
+		return errcode.CurrentUserNotFound
 	}
 	if target == nil {
-		return errors.New("用户不存在")
+		return errcode.UserNotFound
 	}
 	if operator.Role == model.RoleSuperAdmin {
 		return nil
 	}
 	if operator.Role != model.RoleAdmin {
-		return errors.New("无权限执行该操作")
+		return errcode.PermissionDenied
 	}
 	if isAdminManagedRole(target.Role) {
-		return errors.New("管理员不能操作管理员或超级管理员账号")
+		return errcode.AdminOperationForbidden
 	}
 	if isAdminManagedRole(req.Role) {
-		return errors.New("管理员不能将用户提升为管理员或超级管理员")
+		return errcode.AdminOperationForbidden
 	}
 	return nil
 }
@@ -937,19 +938,19 @@ func (s *UserService) ensureCanUpdateUser(operator, target *model.User, req *dto
 // ensureCanDeleteUser 校验当前操作人是否可以删除目标用户
 func (s *UserService) ensureCanDeleteUser(operator, target *model.User) error {
 	if operator == nil {
-		return errors.New("未找到当前用户信息")
+		return errcode.CurrentUserNotFound
 	}
 	if target == nil {
-		return errors.New("用户不存在")
+		return errcode.UserNotFound
 	}
 	if operator.Role == model.RoleSuperAdmin {
 		return nil
 	}
 	if operator.Role != model.RoleAdmin {
-		return errors.New("无权限执行该操作")
+		return errcode.PermissionDenied
 	}
 	if isAdminManagedRole(target.Role) {
-		return errors.New("管理员不能操作管理员或超级管理员账号")
+		return errcode.AdminOperationForbidden
 	}
 	return nil
 }
@@ -980,7 +981,7 @@ func (s *UserService) downloadAndSaveCravatarAvatar(email string, userID uint, h
 		reader,
 		filename,
 		"image/webp",
-		"用户头像",
+		"user_avatar",
 		userID,
 		host,
 	)
@@ -1001,7 +1002,7 @@ func (s *UserService) validateBadge(badge string) error {
 	forbiddenBadges := []string{"站长", "博主", "管理员", "admin", "root", "super_admin"}
 	for _, fb := range forbiddenBadges {
 		if badge == fb {
-			return errors.New("禁止使用该铭牌: " + fb)
+			return errcode.InvalidBadge
 		}
 	}
 	return nil
@@ -1072,7 +1073,7 @@ func (s *UserService) UnbindOAuth(userID uint, provider string) error {
 	}
 
 	if !isBound {
-		return fmt.Errorf("未绑定 %s 登录方式", provider)
+		return errcode.OAuthNotBound
 	}
 
 	// 统计登录方式数量
@@ -1098,7 +1099,7 @@ func (s *UserService) UnbindOAuth(userID uint, provider string) error {
 
 	// 至少保留一种登录方式
 	if loginCount <= 1 {
-		return fmt.Errorf("至少保留一种登录方式")
+		return errcode.LastLoginMethod
 	}
 
 	// 执行解绑

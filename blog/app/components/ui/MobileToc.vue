@@ -105,18 +105,18 @@ onMounted(() => {
         <div class="toc-header">
           <div class="header-left">
             <i class="ri-menu-line" />
-            <span>目录</span>
+            <span>{{ $t('nav.toc') }}</span>
           </div>
           <span class="toc-count">{{ toc.length }}</span>
         </div>
 
-        <nav ref="tocListRef" class="toc-list" aria-label="文章目录">
+        <nav ref="tocListRef" class="toc-list" :aria-label="$t('nav.articleToc')">
           <button
             v-for="item in toc"
             :key="item.id"
             :data-toc-id="item.id"
             :class="['toc-item', `toc-level-${item.level}`, { active: activeId === item.id }]"
-            :aria-label="`跳转到 ${item.text}`"
+            :aria-label="$t('nav.jumpTo', { text: item.text })"
             :aria-current="activeId === item.id ? 'location' : undefined"
             @click="scrollToHeading(item.id)"
           >

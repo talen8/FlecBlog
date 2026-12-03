@@ -11,7 +11,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   title: '',
-  confirmText: '确定',
+  confirmText: undefined,
   loading: false,
   closeOnClickOutside: true,
 });
@@ -50,10 +50,12 @@ const handleConfirm = () => {
           </div>
 
           <!-- 底部 -->
-          <div v-if="confirmText" class="dialog-footer">
+          <div v-if="confirmText !== ''" class="dialog-footer">
             <button class="btn btn-primary" :disabled="loading" @click="handleConfirm">
               <i v-if="loading" class="ri-loader-4-line loading" />
-              <span>{{ loading ? '处理中..' : confirmText }}</span>
+              <span>{{
+                loading ? $t('common.processingShort') : (confirmText ?? $t('common.confirm'))
+              }}</span>
             </button>
           </div>
         </div>
@@ -79,7 +81,7 @@ const handleConfirm = () => {
   background-color: var(--flec-card-bg);
   border-radius: 12px;
   width: 100%;
-  max-width: var(--dialog-width, 480px);
+  max-width: min(var(--dialog-width, 480px), 92vw);
   max-height: 90vh;
   overflow: hidden;
   display: flex;
@@ -100,6 +102,8 @@ const handleConfirm = () => {
     font-weight: 600;
     color: var(--font-color);
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .dialog-close {
@@ -142,6 +146,7 @@ const handleConfirm = () => {
   padding: 16px 24px;
   border-top: 1px solid var(--flec-border);
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
 }

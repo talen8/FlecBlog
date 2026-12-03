@@ -10,6 +10,7 @@ import (
 	"flec_blog/config"
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/i18n"
 
 	"github.com/gin-gonic/gin"
 )
@@ -45,7 +46,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 
 	articles, _, err := c.articleService.ListForWeb(ctx.Request.Context(), req)
 	if err != nil {
-		ctx.XML(500, gin.H{"error": "生成RSS失败"})
+		ctx.XML(500, gin.H{"error": i18n.Text("feed.rssFailed")})
 		return
 	}
 
@@ -56,6 +57,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 	}
 	siteName := c.config.Basic.Title
 	siteDescription := c.config.Basic.Description
+	rssLanguage := i18n.RSSLanguage(c.config.Basic.SiteLanguage)
 	fallbackTime := time.Now().UTC().Truncate(time.Second)
 
 	sort.SliceStable(articles, func(i, j int) bool {
@@ -92,7 +94,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 			Title:         siteName,
 			Link:          canonicalURL,
 			Description:   siteDescription,
-			Language:      "zh-CN",
+			Language:      rssLanguage,
 			LastBuildDate: feedUpdatedAt.Format(time.RFC1123Z),
 			AtomLink: RSSAtomLink{
 				Href: fmt.Sprintf("%s/rss.xml", baseURL),
@@ -130,7 +132,7 @@ func (c *RSSController) GetRSSFeed(ctx *gin.Context) {
 
 	xmlData, err := xml.MarshalIndent(rss, "", "  ")
 	if err != nil {
-		ctx.XML(500, gin.H{"error": "生成RSS失败"})
+		ctx.XML(500, gin.H{"error": i18n.Text("feed.rssFailed")})
 		return
 	}
 

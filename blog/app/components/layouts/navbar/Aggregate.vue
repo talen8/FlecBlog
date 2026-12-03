@@ -112,7 +112,7 @@ const isImageIcon = (icon: string) => {
         gap: 4px;
 
         a {
-          height: 40px;
+          min-height: 40px;
           display: flex;
           align-items: center;
           padding: 8px 10px;
@@ -145,6 +145,7 @@ const isImageIcon = (icon: string) => {
 
           span {
             color: var(--flec-nav-fixed-font);
+            min-width: 0;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;

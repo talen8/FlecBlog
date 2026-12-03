@@ -22,14 +22,19 @@ const contactsRight = computed(() => {
     <div v-for="contact in contactsLeft" :key="contact.name" class="contact_link">
       <a
         :href="contact.url"
-        :aria-label="`访问 ${contact.name}`"
+        :aria-label="$t('nav.visitContact', { name: contact.name })"
         target="_blank"
         rel="noopener noreferrer"
       >
         <i :class="contact.icon" aria-hidden="true" />
       </a>
     </div>
-    <button class="footer_logo" aria-label="返回顶部" type="button" @click="scrollToTop">
+    <button
+      class="footer_logo"
+      :aria-label="$t('nav.returnTop')"
+      type="button"
+      @click="scrollToTop"
+    >
       <svg
         id="Layer_1"
         viewBox="0 0 512 512"
@@ -459,7 +464,7 @@ const contactsRight = computed(() => {
     <div v-for="contact in contactsRight" :key="contact.name" class="contact_link">
       <a
         :href="contact.url"
-        :aria-label="`访问 ${contact.name}`"
+        :aria-label="$t('nav.visitContact', { name: contact.name })"
         target="_blank"
         rel="noopener noreferrer"
       >

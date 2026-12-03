@@ -1,7 +1,6 @@
 package utils
 
 import (
-	"database/sql/driver"
 	"fmt"
 	"time"
 )
@@ -11,18 +10,16 @@ type JSONTime struct {
 	time.Time
 }
 
-const TimeFormat = "2006-01-02 15:04:05"
-
-// MarshalJSON 序列化为 JSON
+// MarshalJSON 序列化为 RFC3339 UTC 时间
 func (t *JSONTime) MarshalJSON() ([]byte, error) {
 	if t.IsZero() {
 		return []byte("null"), nil
 	}
-	formatted := fmt.Sprintf(`"%s"`, t.Format(TimeFormat))
+	formatted := fmt.Sprintf(`"%s"`, t.Time.UTC().Format(time.RFC3339))
 	return []byte(formatted), nil
 }
 
-// UnmarshalJSON 反序列化 JSON
+// UnmarshalJSON 反序列化 RFC3339 时间
 func (t *JSONTime) UnmarshalJSON(data []byte) error {
 	// 处理 null 值
 	if len(data) == 4 && string(data) == "null" {
@@ -42,45 +39,12 @@ func (t *JSONTime) UnmarshalJSON(data []byte) error {
 		return nil
 	}
 
-	// 解析时间
-	parsed, err := time.ParseInLocation(TimeFormat, str, time.Local)
+	parsed, err := time.Parse(time.RFC3339Nano, str)
 	if err != nil {
 		return err
 	}
 	t.Time = parsed
 	return nil
-}
-
-// Value 数据库写入
-func (t *JSONTime) Value() (driver.Value, error) {
-	if t.IsZero() {
-		return nil, nil
-	}
-	return t.Time, nil
-}
-
-// Scan 数据库读取
-func (t *JSONTime) Scan(value interface{}) error {
-	if value == nil {
-		t.Time = time.Time{}
-		return nil
-	}
-
-	switch v := value.(type) {
-	case time.Time:
-		t.Time = v
-		return nil
-	default:
-		return fmt.Errorf("cannot scan type %T into JSONTime", value)
-	}
-}
-
-// String 格式化时间字符串
-func (t *JSONTime) String() string {
-	if t.IsZero() {
-		return ""
-	}
-	return t.Format(TimeFormat)
 }
 
 // Now 返回当前时间

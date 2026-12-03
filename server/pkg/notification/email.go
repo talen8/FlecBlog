@@ -6,6 +6,7 @@ import (
 
 	"flec_blog/config"
 	"flec_blog/pkg/email"
+	"flec_blog/pkg/i18n"
 )
 
 // EmailNotifier 邮件通知器
@@ -70,17 +71,17 @@ func (e *EmailNotifier) generateSubject(msg Message) string {
 	case "comment_reply":
 		senderName := msg.SenderName
 		if senderName == "" {
-			senderName = "匿名用户"
+			senderName = i18n.Text("common.anonymous")
 		}
-		return fmt.Sprintf("[%s] 您收到了来自 %s 的评论回复", siteName, senderName)
+		return fmt.Sprintf("[%s] "+i18n.Text("email.subject.commentReply"), siteName, senderName)
 	case "comment_new":
-		return fmt.Sprintf("[%s] 收到了新的评论通知", siteName)
+		return fmt.Sprintf("[%s] "+i18n.Text("email.subject.commentNew"), siteName)
 	case "feedback_new":
-		return fmt.Sprintf("[%s] 收到了新的反馈投诉", siteName)
+		return fmt.Sprintf("[%s] "+i18n.Text("email.subject.feedbackNew"), siteName)
 	case "friend_apply":
-		return fmt.Sprintf("[%s] 收到了新的友链申请", siteName)
+		return fmt.Sprintf("[%s] "+i18n.Text("email.subject.friendApply"), siteName)
 	default:
-		return fmt.Sprintf("[%s] 新通知", siteName)
+		return fmt.Sprintf("[%s] "+i18n.Text("email.subject.default"), siteName)
 	}
 }
 

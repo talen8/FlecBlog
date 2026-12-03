@@ -9,6 +9,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/logsetup"
 	notifier "flec_blog/pkg/notification"
 	"flec_blog/pkg/panel"
@@ -42,7 +43,7 @@ func (s *NotificationService) NotifyCommentReply(ctx context.Context, senderID, 
 	senderName := s.getUserNickname(ctx, senderID)
 	receiverName := s.getUserNickname(ctx, receiverID)
 
-	title := fmt.Sprintf("在《%s》收到了来自 @%s 的评论回复", pageTitle, senderName)
+	title := fmt.Sprintf(i18n.Text("notify.commentReply.title"), pageTitle, senderName)
 	data := map[string]interface{}{
 		"page_title":        pageTitle,
 		"page_link":         pageLink,
@@ -60,8 +61,8 @@ func (s *NotificationService) NotifyCommentReply(ctx context.Context, senderID, 
 func (s *NotificationService) NotifyCommentToAdmins(ctx context.Context, senderID uint, comment *model.Comment, pageTitle string, excludeUserID *uint, pageLink string) error {
 	senderName := s.getUserNickname(ctx, senderID)
 
-	title := "收到了新的评论通知"
-	content := fmt.Sprintf("%s：%s", senderName, comment.Content)
+	title := i18n.Text("notify.commentNew.title")
+	content := fmt.Sprintf(i18n.Text("notify.commentNew.content"), senderName, comment.Content)
 	link := "/comments"
 	data := map[string]interface{}{
 		"comment_id":      comment.ID,
@@ -78,8 +79,8 @@ func (s *NotificationService) NotifyCommentToAdmins(ctx context.Context, senderI
 func (s *NotificationService) NotifyFeedback(ctx context.Context, feedback *model.Feedback) error {
 	reportTypeText := getReportTypeText(feedback.ReportType)
 
-	title := "收到了新的反馈投诉"
-	content := fmt.Sprintf("工单号：%s，类型：%s", feedback.TicketNo, reportTypeText)
+	title := i18n.Text("notify.feedback.title")
+	content := fmt.Sprintf(i18n.Text("notify.feedback.content"), feedback.TicketNo, reportTypeText)
 	link := fmt.Sprintf("/feedback/%d", feedback.ID)
 	data := map[string]interface{}{
 		"feedback_id":      feedback.ID,
@@ -97,13 +98,13 @@ func (s *NotificationService) NotifyFeedback(ctx context.Context, feedback *mode
 
 // NotifyFriendApply 友链申请通知管理员
 func (s *NotificationService) NotifyFriendApply(ctx context.Context, friendID uint, siteName, siteURL, description, avatar, screenshot string, applicantID *uint) error {
-	applicantName := "匿名用户"
+	applicantName := i18n.Text("common.anonymous")
 	if applicantID != nil {
 		applicantName = s.getUserNickname(ctx, *applicantID)
 	}
 
-	title := "收到了新的友链申请"
-	content := fmt.Sprintf("%s：%s - %s", applicantName, siteName, siteURL)
+	title := i18n.Text("notify.friendApply.title")
+	content := fmt.Sprintf(i18n.Text("notify.friendApply.content"), applicantName, siteName, siteURL)
 	link := "/friends"
 	data := map[string]interface{}{
 		"friend_id":        friendID,
@@ -120,8 +121,8 @@ func (s *NotificationService) NotifyFriendApply(ctx context.Context, friendID ui
 
 // NotifyFriendAbnormal 异常友链通知管理员（仅站内信）
 func (s *NotificationService) NotifyFriendAbnormal(ctx context.Context, friendID uint, siteName string, abnormalCount int) error {
-	title := "收到了异常友链提醒"
-	content := fmt.Sprintf("%s已连续 %d 次检测异常", siteName, abnormalCount)
+	title := i18n.Text("notify.friendAbnormal.title")
+	content := fmt.Sprintf(i18n.Text("notify.friendAbnormal.content"), siteName, abnormalCount)
 	link := "/friends"
 	data := map[string]interface{}{
 		"friend_id":      friendID,
@@ -168,7 +169,7 @@ func (s *NotificationService) NotifyVersionUpdateToSuperAdmins(ctx context.Conte
 		return nil
 	}
 
-	content := fmt.Sprintf("当前版本 %s，发现新版本 %s", currentVersion, latestVersion)
+	content := fmt.Sprintf(i18n.Text("notify.version.content"), currentVersion, latestVersion)
 
 	data := map[string]interface{}{
 		"alert_type":      model.AlertTypeVersionUpdate,
@@ -179,7 +180,7 @@ func (s *NotificationService) NotifyVersionUpdateToSuperAdmins(ctx context.Conte
 		"release_url":     releaseURL,
 	}
 
-	return s.sendInApp(ctx, model.TypeSystemAlert, "发现新版本", content, releaseURL, data, nil, nil, superAdminIDs)
+	return s.sendInApp(ctx, model.TypeSystemAlert, i18n.Text("notify.version.title"), content, releaseURL, data, nil, nil, superAdminIDs)
 }
 
 // HasVersionUpdateNotification 检查指定版本是否已经通知过
@@ -503,37 +504,37 @@ func (s *NotificationService) toDTO(un *model.UserNotification) dto.Notification
 func (s *NotificationService) getUserNickname(ctx context.Context, userID uint) string {
 	user, err := s.repo.GetUserByID(ctx, userID)
 	if err != nil || user == nil || user.Nickname == "" {
-		return "匿名用户"
+		return i18n.Text("common.anonymous")
 	}
 	return user.Nickname
 }
 
 // getReportTypeText 获取反馈类型文本
 func getReportTypeText(reportType string) string {
-	typeMap := map[string]string{
-		"copyright":     "版权侵权内容投诉",
-		"inappropriate": "不当内容举报投诉",
-		"summary":       "文章摘要问题反馈",
-		"suggestion":    "功能建议优化反馈",
+	keyMap := map[string]string{
+		"copyright":     "report.type.copyright",
+		"inappropriate": "report.type.inappropriate",
+		"summary":       "report.type.summary",
+		"suggestion":    "report.type.suggestion",
 	}
-	if text, ok := typeMap[reportType]; ok {
-		return text
+	if key, ok := keyMap[reportType]; ok {
+		return i18n.Text(key)
 	}
 	return reportType
 }
 
 // getNotificationTypeText 获取通知类型文本
 func getNotificationTypeText(notifType string) string {
-	typeMap := map[string]string{
-		"comment_reply":   "评论回复",
-		"comment_new":     "新评论",
-		"feedback_new":    "反馈投诉",
-		"friend_apply":    "友链申请",
-		"friend_abnormal": "异常友链",
-		"system_alert":    "系统通知",
+	keyMap := map[string]string{
+		"comment_reply":   "notify.type.commentReply",
+		"comment_new":     "notify.type.commentNew",
+		"feedback_new":    "notify.type.feedbackNew",
+		"friend_apply":    "notify.type.friendApply",
+		"friend_abnormal": "notify.type.friendAbnormal",
+		"system_alert":    "notify.type.systemAlert",
 	}
-	if text, ok := typeMap[notifType]; ok {
-		return text
+	if key, ok := keyMap[notifType]; ok {
+		return i18n.Text(key)
 	}
-	return "通知"
+	return i18n.Text("notify.type.default")
 }

@@ -1,9 +1,11 @@
 <template>
   <el-form :model="form" label-width="140px" class="setting-form">
-    <el-divider content-position="left">GitHub 登录</el-divider>
+    <el-divider content-position="left">{{ t('setting.oauth.divGithub') }}</el-divider>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('github.enabled') }">启用 GitHub</span>
+        <span :class="{ 'field-modified': isFieldModified('github.enabled') }">{{
+          t('setting.oauth.enableGithub')
+        }}</span>
       </template>
       <el-switch
         v-model="form['github.enabled']"
@@ -39,19 +41,23 @@
     </el-form-item>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('github.redirect_url') }">回调地址</span>
+        <span :class="{ 'field-modified': isFieldModified('github.redirect_url') }">{{
+          t('setting.oauth.redirectUrl')
+        }}</span>
       </template>
       <el-input
         v-model="form['github.redirect_url']"
-        placeholder="例如 https://api.your-domain.com/v1/auth/github/callback"
+        :placeholder="t('setting.oauth.redirectUrlPlaceholder', { provider: 'github' })"
         :disabled="loading"
       />
     </el-form-item>
 
-    <el-divider content-position="left">Google 登录</el-divider>
+    <el-divider content-position="left">{{ t('setting.oauth.divGoogle') }}</el-divider>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('google.enabled') }">启用 Google</span>
+        <span :class="{ 'field-modified': isFieldModified('google.enabled') }">{{
+          t('setting.oauth.enableGoogle')
+        }}</span>
       </template>
       <el-switch
         v-model="form['google.enabled']"
@@ -87,19 +93,23 @@
     </el-form-item>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('google.redirect_url') }">回调地址</span>
+        <span :class="{ 'field-modified': isFieldModified('google.redirect_url') }">{{
+          t('setting.oauth.redirectUrl')
+        }}</span>
       </template>
       <el-input
         v-model="form['google.redirect_url']"
-        placeholder="例如 https://api.your-domain.com/v1/auth/google/callback"
+        :placeholder="t('setting.oauth.redirectUrlPlaceholder', { provider: 'google' })"
         :disabled="loading"
       />
     </el-form-item>
 
-    <el-divider content-position="left">QQ 登录</el-divider>
+    <el-divider content-position="left">{{ t('setting.oauth.divQq') }}</el-divider>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('qq.enabled') }">启用 QQ</span>
+        <span :class="{ 'field-modified': isFieldModified('qq.enabled') }">{{
+          t('setting.oauth.enableQq')
+        }}</span>
       </template>
       <el-switch
         v-model="form['qq.enabled']"
@@ -112,7 +122,11 @@
       <template #label>
         <span :class="{ 'field-modified': isFieldModified('qq.client_id') }">AppID</span>
       </template>
-      <el-input v-model="form['qq.client_id']" placeholder="QQ 互联 AppID" :disabled="loading" />
+      <el-input
+        v-model="form['qq.client_id']"
+        :placeholder="t('setting.oauth.qqAppIdPlaceholder')"
+        :disabled="loading"
+      />
     </el-form-item>
     <el-form-item>
       <template #label>
@@ -122,28 +136,30 @@
         v-model="form['qq.client_secret']"
         type="password"
         show-password
-        placeholder="QQ 互联 AppKey"
+        :placeholder="t('setting.oauth.qqAppKeyPlaceholder')"
         :disabled="loading"
         autocomplete="off"
       />
     </el-form-item>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('qq.redirect_url') }">回调地址</span>
+        <span :class="{ 'field-modified': isFieldModified('qq.redirect_url') }">{{
+          t('setting.oauth.redirectUrl')
+        }}</span>
       </template>
       <el-input
         v-model="form['qq.redirect_url']"
-        placeholder="例如 https://api.your-domain.com/v1/auth/qq/callback"
+        :placeholder="t('setting.oauth.redirectUrlPlaceholder', { provider: 'qq' })"
         :disabled="loading"
       />
     </el-form-item>
 
-    <el-divider content-position="left">Microsoft 登录</el-divider>
+    <el-divider content-position="left">{{ t('setting.oauth.divMicrosoft') }}</el-divider>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('microsoft.enabled') }"
-          >启用 Microsoft</span
-        >
+        <span :class="{ 'field-modified': isFieldModified('microsoft.enabled') }">{{
+          t('setting.oauth.enableMicrosoft')
+        }}</span>
       </template>
       <el-switch
         v-model="form['microsoft.enabled']"
@@ -179,21 +195,23 @@
     </el-form-item>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('microsoft.redirect_url') }"
-          >回调地址</span
-        >
+        <span :class="{ 'field-modified': isFieldModified('microsoft.redirect_url') }">{{
+          t('setting.oauth.redirectUrl')
+        }}</span>
       </template>
       <el-input
         v-model="form['microsoft.redirect_url']"
-        placeholder="例如 https://api.your-domain.com/v1/auth/microsoft/callback"
+        :placeholder="t('setting.oauth.redirectUrlPlaceholder', { provider: 'microsoft' })"
         :disabled="loading"
       />
     </el-form-item>
 
-    <el-divider content-position="left">微信小程序登录</el-divider>
+    <el-divider content-position="left">{{ t('setting.oauth.divWechat') }}</el-divider>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('wechat.enabled') }">启用微信</span>
+        <span :class="{ 'field-modified': isFieldModified('wechat.enabled') }">{{
+          t('setting.oauth.enableWechat')
+        }}</span>
       </template>
       <el-switch
         v-model="form['wechat.enabled']"
@@ -206,7 +224,11 @@
       <template #label>
         <span :class="{ 'field-modified': isFieldModified('wechat.appid') }">AppID</span>
       </template>
-      <el-input v-model="form['wechat.appid']" placeholder="微信小程序 AppID" :disabled="loading" />
+      <el-input
+        v-model="form['wechat.appid']"
+        :placeholder="t('setting.oauth.wechatAppIdPlaceholder')"
+        :disabled="loading"
+      />
     </el-form-item>
     <el-form-item>
       <template #label>
@@ -216,16 +238,18 @@
         v-model="form['wechat.secret']"
         type="password"
         show-password
-        placeholder="微信小程序 AppSecret"
+        :placeholder="t('setting.oauth.wechatAppSecretPlaceholder')"
         :disabled="loading"
         autocomplete="off"
       />
     </el-form-item>
 
-    <el-divider content-position="left">OIDC 登录</el-divider>
+    <el-divider content-position="left">{{ t('setting.oauth.divOidc') }}</el-divider>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('oidc.enabled') }">启用 OIDC</span>
+        <span :class="{ 'field-modified': isFieldModified('oidc.enabled') }">{{
+          t('setting.oauth.enableOidc')
+        }}</span>
       </template>
       <el-switch
         v-model="form['oidc.enabled']"
@@ -267,11 +291,13 @@
     </el-form-item>
     <el-form-item>
       <template #label>
-        <span :class="{ 'field-modified': isFieldModified('oidc.redirect_url') }">回调地址</span>
+        <span :class="{ 'field-modified': isFieldModified('oidc.redirect_url') }">{{
+          t('setting.oauth.redirectUrl')
+        }}</span>
       </template>
       <el-input
         v-model="form['oidc.redirect_url']"
-        placeholder="例如 https://api.your-domain.com/v1/auth/oidc/callback"
+        :placeholder="t('setting.oauth.redirectUrlPlaceholder', { provider: 'oidc' })"
         :disabled="loading"
       />
     </el-form-item>
@@ -279,6 +305,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import type { OAuthForm } from '@/types/setting';
 
 defineModel<OAuthForm>('form', { required: true });

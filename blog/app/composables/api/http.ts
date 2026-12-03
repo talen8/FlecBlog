@@ -88,10 +88,10 @@ async function apiRequest<T = any>(
       }
       logoutUser();
     }
+    const msgKey = error?.data?.message_key;
     const msg = error?.data?.message;
-    const isBusinessMessage = Boolean(msg && /[\u4e00-\u9fa5]/.test(msg));
-    if (!isBusinessMessage) console.error('请求失败:', error);
-    error.message = isBusinessMessage ? msg : '请求失败';
+    if (!msgKey && !msg) console.error('请求失败:', error);
+    error.message = msgKey && hasMessage(msgKey) ? $t(msgKey) : msg || $t('error.requestFailed');
     throw error;
   }
 }

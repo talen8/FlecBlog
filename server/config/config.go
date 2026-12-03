@@ -60,6 +60,8 @@ type BasicConfig struct {
 	IPApiURL      string // IP 归属地查询 URL（%s 为 IP）
 	CoverMakerAPI string // 封面制作图片源 API
 	WorkerProxy   string // Cloudflare Worker 代理地址
+	SiteLanguage  string // 站点语言
+	SiteTimezone  string // 站点时区
 }
 
 // NotificationConfig 通知配置（从数据库动态加载）

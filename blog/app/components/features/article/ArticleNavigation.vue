@@ -10,11 +10,11 @@ defineProps<{
 <template>
   <div v-if="prev || next" class="article-nav">
     <a v-if="prev" :href="prev.url" class="nav-item prev">
-      <div class="label">← 上一篇</div>
+      <div class="label">{{ $t('article.prevPost') }}</div>
       <div class="title">{{ prev.title }}</div>
     </a>
     <a v-if="next" :href="next.url" class="nav-item next">
-      <div class="label">下一篇 →</div>
+      <div class="label">{{ $t('article.nextPost') }}</div>
       <div class="title">{{ next.title }}</div>
     </a>
   </div>

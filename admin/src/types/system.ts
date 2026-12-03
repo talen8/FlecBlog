@@ -1,3 +1,5 @@
+export type HealthStatus = 'ok' | 'error' | 'unconfigured';
+
 export interface SystemStatic {
   cpu_core: number;
   cpu_model: string;
@@ -11,9 +13,9 @@ export interface SystemStatic {
   swap_total: number;
   disk_total: number;
   db_tables: number;
-  storage_status: string;
-  email_status: string;
-  panel_status: string;
+  storage_status: HealthStatus | '';
+  email_status: HealthStatus | '';
+  panel_status: HealthStatus | '';
   app_version: string;
 }
 
@@ -28,7 +30,7 @@ export interface SystemDynamic {
   host_uptime: number;
   disk_used: number;
   disk_free: number;
-  db_status: string;
+  db_status: HealthStatus | '';
   db_size: number;
   db_conn_count: number;
   version_latest_version: string;

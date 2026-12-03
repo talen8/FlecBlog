@@ -42,11 +42,11 @@ const goToCategory = () => {
       <div class="post-meta post-meta-mobile">
         <span class="post-meta-item">
           <i class="ri-calendar-line" />
-          <span>发表于 {{ formatFriendly(article.publish_time) }}</span>
+          <span>{{ $t('post.publishedAt') }} {{ formatFriendly(article.publish_time) }}</span>
         </span>
         <span v-if="article.update_time" class="post-meta-item">
           <i class="ri-refresh-line" />
-          <span>更新于 {{ formatFriendly(article.update_time) }}</span>
+          <span>{{ $t('post.updatedAt') }} {{ formatFriendly(article.update_time) }}</span>
         </span>
         <span v-if="article.location" class="post-meta-item">
           <i class="ri-map-pin-line" />
@@ -59,20 +59,20 @@ const goToCategory = () => {
         <ClientOnly>
           <span class="post-meta-item">
             <i class="ri-file-word-line" />
-            <span>总字数: {{ wordCount }}</span>
+            <span>{{ $t('post.wordCount') }} {{ wordCount }}</span>
           </span>
           <span class="post-meta-item">
             <i class="ri-time-line" />
-            <span>阅读时长: {{ readingTime }}分钟</span>
+            <span>{{ $t('post.readingTime', { n: readingTime }) }}</span>
           </span>
         </ClientOnly>
         <span class="post-meta-item">
           <i class="ri-eye-line" />
-          <span>浏览量: {{ article.view_count }}</span>
+          <span>{{ $t('post.views') }} {{ article.view_count }}</span>
         </span>
         <span class="post-meta-item clickable" @click="scrollToElement('.comment-input')">
           <i class="ri-message-3-line" />
-          <span>评论数: {{ commentCount }}</span>
+          <span>{{ $t('post.comments') }} {{ commentCount }}</span>
         </span>
       </div>
 
@@ -81,11 +81,11 @@ const goToCategory = () => {
         <div class="post-meta">
           <span class="post-meta-item">
             <i class="ri-calendar-line" />
-            <span>发表于 {{ formatFriendly(article.publish_time) }}</span>
+            <span>{{ $t('post.publishedAt') }} {{ formatFriendly(article.publish_time) }}</span>
           </span>
           <span v-if="article.update_time" class="post-meta-item">
             <i class="ri-refresh-line" />
-            <span>更新于 {{ formatFriendly(article.update_time) }}</span>
+            <span>{{ $t('post.updatedAt') }} {{ formatFriendly(article.update_time) }}</span>
           </span>
           <span v-if="article.location" class="post-meta-item">
             <i class="ri-map-pin-line" />
@@ -100,20 +100,20 @@ const goToCategory = () => {
           <ClientOnly>
             <span class="post-meta-item">
               <i class="ri-file-word-line" />
-              <span>总字数: {{ wordCount }}</span>
+              <span>{{ $t('post.wordCount') }} {{ wordCount }}</span>
             </span>
             <span class="post-meta-item">
               <i class="ri-time-line" />
-              <span>阅读时长: {{ readingTime }}分钟</span>
+              <span>{{ $t('post.readingTime', { n: readingTime }) }}</span>
             </span>
           </ClientOnly>
           <span class="post-meta-item">
             <i class="ri-eye-line" />
-            <span>浏览量: {{ article.view_count }}</span>
+            <span>{{ $t('post.views') }} {{ article.view_count }}</span>
           </span>
           <span class="post-meta-item clickable" @click="scrollToElement('.comment-input')">
             <i class="ri-message-3-line" />
-            <span>评论数: {{ commentCount }}</span>
+            <span>{{ $t('post.comments') }} {{ commentCount }}</span>
           </span>
         </div>
       </div>

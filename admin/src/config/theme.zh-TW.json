@@ -1,0 +1,584 @@
+{
+  "$menus": {
+    "aggregate": {
+      "label": "聚合選單",
+      "maxDepth": 2,
+      "defaults": []
+    },
+    "navigation": {
+      "label": "導航選單",
+      "maxDepth": 2,
+      "defaults": [
+        {
+          "title": "首頁",
+          "url": "/",
+          "icon": "ri-home-line",
+          "sort": 1,
+          "is_enabled": true
+        }
+      ]
+    },
+    "footer": {
+      "label": "頁尾選單",
+      "maxDepth": 2,
+      "defaults": []
+    }
+  },
+  "$pages": [
+    "/archive",
+    "/categories",
+    "/tags",
+    "/friend",
+    "/fcircle",
+    "/moment",
+    "/message",
+    "/about",
+    "/feedback",
+    "/subscribe",
+    "/statistics",
+    "/ask",
+    "/cookies",
+    "/privacy",
+    "/copyright",
+    "/profile",
+    "/notifications"
+  ],
+  "外观与主题": {
+    "theme_color": {
+      "type": "string",
+      "title": "主題色",
+      "format": "color",
+      "default": "#49B1F5"
+    },
+    "background_image": {
+      "type": "string",
+      "title": "背景圖片",
+      "format": "upload",
+      "placeholder": "支援貼上圖片URL或上傳",
+      "default": ""
+    },
+    "theme_light_start": {
+      "type": "string",
+      "title": "日間開始時間",
+      "format": "time",
+      "default": "06:00:00"
+    },
+    "theme_dark_start": {
+      "type": "string",
+      "title": "夜間開始時間",
+      "format": "time",
+      "default": "18:00:00"
+    },
+    "font": {
+      "type": "string",
+      "title": "字型配置",
+      "placeholder": "字型檔案URL|字型名稱（https://hanzi.bluu.pl/fonts/986/result.css|LXGW WenKai）",
+      "default": ""
+    }
+  },
+  "页面配置": {
+    "typing_texts": {
+      "type": "array",
+      "title": "打字機文字",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "value",
+          "type": "text",
+          "placeholder": "打字機文字"
+        }
+      ]
+    },
+    "home_layout": {
+      "type": "string",
+      "title": "首頁佈局",
+      "enum": [
+        {
+          "label": "瀑布流",
+          "value": "waterfall"
+        },
+        {
+          "label": "單欄",
+          "value": "single_column"
+        }
+      ],
+      "default": "waterfall"
+    },
+    "sidebar_social": {
+      "type": "array",
+      "title": "側邊社交",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "平台名稱"
+        },
+        {
+          "key": "icon",
+          "type": "text",
+          "placeholder": "圖示類名"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "連結地址"
+        }
+      ]
+    },
+    "footer_social": {
+      "type": "array",
+      "title": "頁尾社交",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "平台名稱"
+        },
+        {
+          "key": "icon",
+          "type": "text",
+          "placeholder": "圖示類名",
+          "width": 2
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "連結地址",
+          "width": 2
+        },
+        {
+          "key": "position",
+          "type": "select",
+          "placeholder": "位置",
+          "options": [
+            {
+              "label": "左",
+              "value": "left"
+            },
+            {
+              "label": "右",
+              "value": "right"
+            }
+          ]
+        }
+      ]
+    },
+    "moments_size": {
+      "type": "integer",
+      "title": "動態數量",
+      "default": 30,
+      "min": 1,
+      "max": 100
+    },
+    "music_server": {
+      "type": "string",
+      "title": "音樂平台",
+      "enum": [
+        {
+          "label": "網易雲音樂",
+          "value": "netease"
+        },
+        {
+          "label": "QQ音樂",
+          "value": "tencent"
+        }
+      ],
+      "default": "netease"
+    },
+    "music_id": {
+      "type": "string",
+      "title": "歌單 ID",
+      "placeholder": "網易雲 / QQ 音樂的歌單 ID",
+      "default": ""
+    },
+    "announcement": {
+      "type": "string",
+      "title": "公告",
+      "format": "textarea",
+      "default": ""
+    },
+    "message_content": {
+      "type": "string",
+      "title": "留言信",
+      "format": "textarea",
+      "default": ""
+    },
+    "slogan": {
+      "type": "string",
+      "title": "友鏈描述",
+      "default": ""
+    },
+    "screenshot": {
+      "type": "string",
+      "title": "友鏈截圖",
+      "format": "image",
+      "width": 213,
+      "default": ""
+    },
+    "donation_methods": {
+      "type": "array",
+      "title": "讚賞方式",
+      "default": [],
+      "max": 3,
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "讚賞方式"
+        },
+        {
+          "key": "qrcode",
+          "type": "upload",
+          "placeholder": "讚賞二維碼"
+        }
+      ]
+    },
+    "wechat_qrcode": {
+      "type": "string",
+      "title": "公眾號二維碼",
+      "format": "image",
+      "default": ""
+    },
+    "wechat_name": {
+      "type": "string",
+      "title": "公眾號名稱",
+      "default": ""
+    },
+    "footer_links": {
+      "type": "array",
+      "title": "頁尾連結",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "名稱"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "連結地址"
+        }
+      ]
+    },
+    "copyright_license": {
+      "type": "string",
+      "title": "版權協議",
+      "enum": [
+        {
+          "label": "CC BY 4.0（署名）",
+          "value": "cc-by"
+        },
+        {
+          "label": "CC BY-SA 4.0（署名-相同方式共享）",
+          "value": "cc-by-sa"
+        },
+        {
+          "label": "CC BY-ND 4.0（署名-禁止演繹）",
+          "value": "cc-by-nd"
+        },
+        {
+          "label": "CC BY-NC 4.0（署名-非商業性使用）",
+          "value": "cc-by-nc"
+        },
+        {
+          "label": "CC BY-NC-SA 4.0（署名-非商業性使用-相同方式共享）",
+          "value": "cc-by-nc-sa"
+        },
+        {
+          "label": "CC BY-NC-ND 4.0（署名-非商業性使用-禁止演繹）",
+          "value": "cc-by-nc-nd"
+        },
+        {
+          "label": "CC0 1.0（公有領域貢獻）",
+          "value": "cc0"
+        }
+      ],
+      "default": "cc-by-nc-sa"
+    }
+  },
+  "关于页面": {
+    "author_photo": {
+      "type": "string",
+      "title": "部落客照片",
+      "format": "image",
+      "width": 80,
+      "default": ""
+    },
+    "about_describe": {
+      "type": "string",
+      "title": "個人描述",
+      "format": "textarea",
+      "default": ""
+    },
+    "about_describe_tips": {
+      "type": "string",
+      "title": "描述提示",
+      "default": ""
+    },
+    "about_exhibition": {
+      "type": "string",
+      "title": "展覽圖片",
+      "format": "image",
+      "width": 580,
+      "height": 60,
+      "default": ""
+    },
+    "about_profile": {
+      "type": "array",
+      "title": "個人資料",
+      "min": 6,
+      "max": 6,
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "label",
+          "type": "text",
+          "placeholder": "標籤"
+        },
+        {
+          "key": "value",
+          "type": "text",
+          "placeholder": "值"
+        },
+        {
+          "key": "color",
+          "type": "color",
+          "placeholder": "顏色"
+        }
+      ]
+    },
+    "about_personality": {
+      "type": "string",
+      "title": "性格型別",
+      "enum": [
+        {
+          "label": "INTJ-A (建築師-自信型)",
+          "value": "INTJ-A"
+        },
+        {
+          "label": "INTJ-T (建築師-波動型)",
+          "value": "INTJ-T"
+        },
+        {
+          "label": "INTP-A (邏輯學家-自信型)",
+          "value": "INTP-A"
+        },
+        {
+          "label": "INTP-T (邏輯學家-波動型)",
+          "value": "INTP-T"
+        },
+        {
+          "label": "ENTJ-A (指揮官-自信型)",
+          "value": "ENTJ-A"
+        },
+        {
+          "label": "ENTJ-T (指揮官-波動型)",
+          "value": "ENTJ-T"
+        },
+        {
+          "label": "ENTP-A (辯論家-自信型)",
+          "value": "ENTP-A"
+        },
+        {
+          "label": "ENTP-T (辯論家-波動型)",
+          "value": "ENTP-T"
+        },
+        {
+          "label": "INFJ-A (提倡者-自信型)",
+          "value": "INFJ-A"
+        },
+        {
+          "label": "INFJ-T (提倡者-波動型)",
+          "value": "INFJ-T"
+        },
+        {
+          "label": "INFP-A (調停者-自信型)",
+          "value": "INFP-A"
+        },
+        {
+          "label": "INFP-T (調停者-波動型)",
+          "value": "INFP-T"
+        },
+        {
+          "label": "ENFJ-A (主人公-自信型)",
+          "value": "ENFJ-A"
+        },
+        {
+          "label": "ENFJ-T (主人公-波動型)",
+          "value": "ENFJ-T"
+        },
+        {
+          "label": "ENFP-A (競選者-自信型)",
+          "value": "ENFP-A"
+        },
+        {
+          "label": "ENFP-T (競選者-波動型)",
+          "value": "ENFP-T"
+        },
+        {
+          "label": "ISTJ-A (物流師-自信型)",
+          "value": "ISTJ-A"
+        },
+        {
+          "label": "ISTJ-T (物流師-波動型)",
+          "value": "ISTJ-T"
+        },
+        {
+          "label": "ISFJ-A (守衛者-自信型)",
+          "value": "ISFJ-A"
+        },
+        {
+          "label": "ISFJ-T (守衛者-波動型)",
+          "value": "ISFJ-T"
+        },
+        {
+          "label": "ESTJ-A (總經理-自信型)",
+          "value": "ESTJ-A"
+        },
+        {
+          "label": "ESTJ-T (總經理-波動型)",
+          "value": "ESTJ-T"
+        },
+        {
+          "label": "ESFJ-A (執政官-自信型)",
+          "value": "ESFJ-A"
+        },
+        {
+          "label": "ESFJ-T (執政官-波動型)",
+          "value": "ESFJ-T"
+        },
+        {
+          "label": "ISTP-A (鑑賞家-自信型)",
+          "value": "ISTP-A"
+        },
+        {
+          "label": "ISTP-T (鑑賞家-波動型)",
+          "value": "ISTP-T"
+        },
+        {
+          "label": "ISFP-A (探險家-自信型)",
+          "value": "ISFP-A"
+        },
+        {
+          "label": "ISFP-T (探險家-波動型)",
+          "value": "ISFP-T"
+        },
+        {
+          "label": "ESTP-A (企業家-自信型)",
+          "value": "ESTP-A"
+        },
+        {
+          "label": "ESTP-T (企業家-波動型)",
+          "value": "ESTP-T"
+        },
+        {
+          "label": "ESFP-A (表演者-自信型)",
+          "value": "ESFP-A"
+        },
+        {
+          "label": "ESFP-T (表演者-波動型)",
+          "value": "ESFP-T"
+        }
+      ],
+      "default": "INTJ-A"
+    },
+    "about_motto_main": {
+      "type": "array",
+      "title": "座右銘",
+      "default": [],
+      "min": 2,
+      "max": 2,
+      "x-item-fields": [
+        {
+          "key": "value",
+          "type": "text",
+          "placeholder": "座右銘內容"
+        }
+      ]
+    },
+    "about_motto_sub": {
+      "type": "string",
+      "title": "一言",
+      "default": ""
+    },
+    "about_socialize": {
+      "type": "array",
+      "title": "聯絡方式",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "平台名稱"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "連結地址"
+        }
+      ]
+    },
+    "about_creation": {
+      "type": "array",
+      "title": "創作平台",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "平台名稱"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "連結地址"
+        }
+      ]
+    },
+    "about_versions": {
+      "type": "array",
+      "title": "版本資訊",
+      "min": 3,
+      "max": 3,
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "技術名稱"
+        },
+        {
+          "key": "version",
+          "type": "text",
+          "placeholder": "版本號"
+        }
+      ]
+    },
+    "about_unions": {
+      "type": "array",
+      "title": "站長聯盟",
+      "default": [],
+      "x-item-fields": [
+        {
+          "key": "name",
+          "type": "text",
+          "placeholder": "聯盟名稱"
+        },
+        {
+          "key": "url",
+          "type": "text",
+          "placeholder": "連結地址"
+        }
+      ]
+    },
+    "about_story": {
+      "type": "string",
+      "title": "心路歷程",
+      "format": "textarea",
+      "default": ""
+    }
+  }
+}

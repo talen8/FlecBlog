@@ -5,8 +5,8 @@ definePageMeta({
 
 const { title } = usePageSeo({
   path: '/friend',
-  title: '友链',
-  description: '浏览我的友情链接，发现更多优秀的博客和网站',
+  title: $t('nav.friends'),
+  description: $t('friend.description'),
 });
 
 const { data: allGroups } = await useFriends();
@@ -80,7 +80,7 @@ const isEmpty = computed(() => (allGroups.value ?? []).every(group => group.frie
       >
         <h2 class="section-title">
           <i class="ri-links-line" />
-          失联友链
+          {{ $t('friend.lostLinks') }}
         </h2>
 
         <div class="inactive-list">
@@ -98,12 +98,12 @@ const isEmpty = computed(() => (allGroups.value ?? []).every(group => group.frie
       <!-- 空状态-->
       <div v-if="isEmpty" class="empty-state">
         <i class="ri-links-line" />
-        <p>暂无友链数据</p>
+        <p>{{ $t('common.noFriendLinks') }}</p>
       </div>
     </div>
 
     <!-- 申请友链 -->
-    <h2 id="apply" class="section-title">申请友链</h2>
+    <h2 id="apply" class="section-title">{{ $t('friend.applyTitle') }}</h2>
     <FeaturesFriendGuide />
 
     <!-- 评论区域 -->

@@ -9,7 +9,13 @@ import {
 } from './api/user';
 
 // 用户信息状态
-const userInfo = ref<UserInfo | null>(null);
+export const userInfo = ref<UserInfo | null>(null);
+let userInfoPromise: Promise<void> | null = null;
+
+export const waitUserInfo = async (): Promise<UserInfo | null> => {
+  if (userInfoPromise) await userInfoPromise;
+  return userInfo.value;
+};
 
 /**
  * 用户信息 Composable
@@ -25,13 +31,20 @@ export const useUser = () => {
       return;
     }
 
-    try {
-      const data = await getUserProfile();
-      userInfo.value = data;
-    } catch (error) {
-      console.error('获取用户信息失败:', error);
-      userInfo.value = null;
-    }
+    if (userInfoPromise) return userInfoPromise;
+
+    userInfoPromise = (async () => {
+      try {
+        userInfo.value = await getUserProfile();
+      } catch (error) {
+        console.error('获取用户信息失败:', error);
+        userInfo.value = null;
+      }
+    })().finally(() => {
+      userInfoPromise = null;
+    });
+
+    return userInfoPromise;
   };
 
   // 清除用户信息
@@ -42,7 +55,7 @@ export const useUser = () => {
   return {
     userInfo,
     userAvatar: computed(() => getAvatarUrl(userInfo.value || {})),
-    userNickname: computed(() => userInfo.value?.nickname || '用户'),
+    userNickname: computed(() => userInfo.value?.nickname || $t('common.user')),
     userEmail: computed(() => userInfo.value?.email || ''),
     fetchUserInfo,
     clearUserInfo,

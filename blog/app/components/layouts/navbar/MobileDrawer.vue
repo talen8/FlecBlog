@@ -74,15 +74,15 @@ watch(
           <!-- 站点数据 -->
           <div class="site-data">
             <a href="/archive" @click="close">
-              <div class="headline">文章</div>
+              <div class="headline">{{ $t('nav.articles') }}</div>
               <div class="length-num">{{ siteStats.total_articles }}</div>
             </a>
             <a href="/tags" @click="close">
-              <div class="headline">标签</div>
+              <div class="headline">{{ $t('nav.tags') }}</div>
               <div class="length-num">{{ siteStats.total_tags }}</div>
             </a>
             <a href="/categories" @click="close">
-              <div class="headline">分类</div>
+              <div class="headline">{{ $t('nav.categories') }}</div>
               <div class="length-num">{{ siteStats.total_categories }}</div>
             </a>
           </div>
@@ -403,6 +403,7 @@ watch(
 
         span {
           font-size: 0.9rem;
+          min-width: 0;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;

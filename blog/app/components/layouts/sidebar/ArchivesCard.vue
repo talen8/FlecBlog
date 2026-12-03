@@ -12,7 +12,7 @@ const displayArchives = computed(() => {
     list.push({
       year: '',
       month: '',
-      displayText: '在此之前',
+      displayText: $t('nav.beforeThis'),
       count: earlierCount,
       isEarlier: true,
     });
@@ -25,7 +25,7 @@ const displayArchives = computed(() => {
   <div class="card-widget card-archives">
     <div class="item-headline" :class="{ 'is-expanded': isExpanded }">
       <i class="ri-archive-fill" />
-      <span>归档</span>
+      <span>{{ $t('nav.archive') }}</span>
       <i
         class="collapse-icon ri-arrow-left-s-fill"
         :class="{ 'is-expanded': isExpanded }"

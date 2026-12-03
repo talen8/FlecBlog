@@ -98,9 +98,13 @@ export function useComments() {
   const comments = useState<Comment[]>('comments', () => []);
   const currentTargetType = useState<CommentTargetType | null>('comments-targetType', () => null);
   const currentTargetKey = useState<string | number | null>('comments-targetKey', () => null);
+  const loadedTarget = useState<string>('comments-loadedTarget', () => '');
 
   const fetchComments = async (targetType: CommentTargetType, targetKey: string | number) => {
     if (!targetType || !targetKey) return;
+
+    const targetId = `${targetType}:${targetKey}`;
+    if (loadedTarget.value === targetId) return;
 
     currentTargetType.value = targetType;
     currentTargetKey.value = targetKey;
@@ -111,6 +115,7 @@ export function useComments() {
         target_key: targetKey,
       });
       comments.value = data.list || [];
+      loadedTarget.value = targetId;
     } catch (error) {
       console.error('获取评论失败:', error);
       comments.value = [];
@@ -166,6 +171,7 @@ export function useComments() {
       comments.value = [];
       currentTargetType.value = null;
       currentTargetKey.value = null;
+      loadedTarget.value = '';
     },
     flattenComments,
   };

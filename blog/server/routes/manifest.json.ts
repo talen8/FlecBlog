@@ -7,7 +7,7 @@ export default defineEventHandler(async event => {
     const manifest = {
       name: basic.title || 'FlecBlog',
       short_name: basic.title?.substring(0, 12) || 'Flec',
-      description: basic.description || 'Flec个人博客',
+      description: basic.description || 'FlecBlog',
       theme_color: '#f7f7f7',
       background_color: '#ffffff',
       display: 'standalone',

@@ -14,23 +14,16 @@ export interface UploadResponse {
 /**
  * 上传文件
  * @param file 要上传的文件
- * @param type 文件类型（默认为'image'）
+ * @param type 上传用途 code（默认为 generic）
  * @returns Promise<UploadResponse>
  */
-export async function uploadFile(file: File, type = 'image'): Promise<UploadResponse> {
+export function uploadFile(file: File, type = 'generic'): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('type', type);
-  try {
-    return await request.post('/admin/files', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  } catch (error: unknown) {
-    const err = error as { response?: { data?: { message?: string } }; message?: string };
-    const serverMessage = err.response?.data?.message;
-    const errorMessage = serverMessage || err.message || '上传失败';
-    throw new Error(errorMessage);
-  }
+  return request.post('/admin/files', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
 }
 
 /**

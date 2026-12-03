@@ -18,6 +18,7 @@ import (
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/utils"
@@ -261,7 +262,7 @@ func (s *ArticleService) GetBySlug(ctx context.Context, slug string) (*dto.Artic
 	}
 
 	// 查询上一篇文章
-	if prevArticle, err := s.articleRepo.GetPrevArticle(article.PublishTime); err == nil {
+	if prevArticle, err := s.articleRepo.GetPrevArticle(article.ID, article.PublishTime); err == nil && prevArticle != nil {
 		response.Prev = &struct {
 			Title string `json:"title"`
 			URL   string `json:"url"`
@@ -272,7 +273,7 @@ func (s *ArticleService) GetBySlug(ctx context.Context, slug string) (*dto.Artic
 	}
 
 	// 查询下一篇文章
-	if nextArticle, err := s.articleRepo.GetNextArticle(article.PublishTime); err == nil {
+	if nextArticle, err := s.articleRepo.GetNextArticle(article.ID, article.PublishTime); err == nil && nextArticle != nil {
 		response.Next = &struct {
 			Title string `json:"title"`
 			URL   string `json:"url"`
@@ -459,10 +460,8 @@ func (s *ArticleService) Create(ctx context.Context, req *dto.CreateArticleReque
 		_ = s.fileService.MarkAsUsed(req.Cover)
 	}
 
-	// 标记内容中的图片、视频、音频为使用中
-	s.markContentImagesAsUsed(req.Content)
-	s.markContentVideosAsUsed(req.Content)
-	s.markContentAudiosAsUsed(req.Content)
+	// 标记内容中的文件为使用中
+	s.markContentFilesAsUsed(req.Content)
 
 	// 如果是发布状态，异步发送订阅推送
 	if article.IsPublish && s.subscriberService != nil {
@@ -631,15 +630,24 @@ func (s *ArticleService) Delete(ctx context.Context, id uint) error {
 		_ = s.fileService.MarkAsUnused(article.Cover)
 	}
 
-	// 标记内容中的图片、视频、音频为未使用
-	s.markContentImagesAsUnused(article.Content)
-	s.markContentVideosAsUnused(article.Content)
-	s.markContentAudiosAsUnused(article.Content)
+	// 标记内容中的文件为未使用
+	s.markContentFilesAsUnused(article.Content)
 
 	return s.articleRepo.Delete(id)
 }
 
 // ============ 辅助方法 ============
+
+// 正文解析用的正则，包级预编译避免重复编译
+var (
+	mdImageRe     = regexp.MustCompile(`!\[[^\]]*\]\(([^)]+)\)`)
+	htmlImageRe   = regexp.MustCompile(`<img[^>]+src=["']([^"']+)["'][^>]*>`)
+	photoBlockRe  = regexp.MustCompile(`(?s):::photo\s*\n(.*?)\n:::endphoto`)
+	videoBlockRe  = regexp.MustCompile(`(?s):::video\s+(.*?)\s*:::`)
+	audioBlockRe  = regexp.MustCompile(`(?s):::audio\s+(.*?)\s*:::`)
+	fileBlockRe   = regexp.MustCompile(`(?s):::file\s+(.*?)\s*:::`)
+	exportImageRe = regexp.MustCompile(`!\[.*?\]\((https?://[^)]+)\)`)
+)
 
 // extractContentImages 从 Markdown/HTML 内容中提取所有图片 URL
 func extractContentImages(content string) []string {
@@ -647,7 +655,6 @@ func extractContentImages(content string) []string {
 	seen := make(map[string]bool)
 
 	// 提取 Markdown 图片: ![alt](url)
-	mdImageRe := regexp.MustCompile(`!\[[^\]]*\]\(([^)]+)\)`)
 	matches := mdImageRe.FindAllStringSubmatch(content, -1)
 	for _, match := range matches {
 		if len(match) > 1 {
@@ -660,7 +667,6 @@ func extractContentImages(content string) []string {
 	}
 
 	// 提取 HTML img 标签: <img src="url" />
-	htmlImageRe := regexp.MustCompile(`<img[^>]+src=["']([^"']+)["'][^>]*>`)
 	matches = htmlImageRe.FindAllStringSubmatch(content, -1)
 	for _, match := range matches {
 		if len(match) > 1 {
@@ -673,7 +679,6 @@ func extractContentImages(content string) []string {
 	}
 
 	// 提取 :::photo :::endphoto 块中的图片 URL
-	photoBlockRe := regexp.MustCompile(`(?s):::photo\s*\n(.*?)\n:::endphoto`)
 	photoMatches := photoBlockRe.FindAllStringSubmatch(content, -1)
 	for _, match := range photoMatches {
 		if len(match) > 1 {
@@ -705,182 +710,100 @@ func extractContentImages(content string) []string {
 	return urls
 }
 
-// extractContentVideos 从 Markdown 内容中提取所有视频 URL
-func extractContentVideos(content string) []string {
-	var urls []string
-	seen := make(map[string]bool)
+// extractContentFiles 从 Markdown/HTML 内容中提取所有文件 URL（图片、视频、音频、附件）
+func extractContentFiles(content string) []string {
+	urls := extractContentImages(content)
+	seen := make(map[string]bool, len(urls))
+	for _, url := range urls {
+		seen[url] = true
+	}
+	add := func(raw string) {
+		url := strings.TrimSpace(raw)
+		if url == "" || seen[url] {
+			return
+		}
+		seen[url] = true
+		urls = append(urls, url)
+	}
+	isLink := func(s string) bool {
+		return strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://")
+	}
 
-	// 提取 :::video ... ::: 块中的视频 URL
-	videoBlockRe := regexp.MustCompile(`(?s):::video\s+(.*?)\s*:::`)
-	matches := videoBlockRe.FindAllStringSubmatch(content, -1)
-	for _, match := range matches {
-		if len(match) > 1 {
-			videoContent := strings.TrimSpace(match[1])
-			// 检查是否包含平台信息（bilibili/youtube 等）或直接是 URL
-			parts := strings.SplitN(videoContent, " ", 2)
-			if len(parts) == 2 {
-				// 第二部分是 URL 或视频 ID
-				potentialUrl := strings.TrimSpace(parts[1])
-				// 跳过平台名称（第一个单词是平台如 bilibili/youtube）
-				if strings.HasPrefix(potentialUrl, "http://") || strings.HasPrefix(potentialUrl, "https://") {
-					if potentialUrl != "" && !seen[potentialUrl] {
-						seen[potentialUrl] = true
-						urls = append(urls, potentialUrl)
-					}
-				}
-			} else if len(parts) == 1 {
-				// 整个内容可能是 URL
-				potentialUrl := strings.TrimSpace(parts[0])
-				if strings.HasPrefix(potentialUrl, "http://") || strings.HasPrefix(potentialUrl, "https://") {
-					if potentialUrl != "" && !seen[potentialUrl] {
-						seen[potentialUrl] = true
-						urls = append(urls, potentialUrl)
-					}
-				}
+	// :::video 平台+地址 或 直接地址，取最后一个参数作为候选
+	for _, match := range videoBlockRe.FindAllStringSubmatch(content, -1) {
+		if len(match) < 2 {
+			continue
+		}
+		parts := strings.SplitN(strings.TrimSpace(match[1]), " ", 2)
+		if candidate := strings.TrimSpace(parts[len(parts)-1]); isLink(candidate) {
+			add(candidate)
+		}
+	}
+
+	// :::audio 标题 地址 :::，从后往前取第一个 http(s) 地址
+	for _, match := range audioBlockRe.FindAllStringSubmatch(content, -1) {
+		if len(match) < 2 {
+			continue
+		}
+		parts := strings.Fields(match[1])
+		for i := len(parts) - 1; i >= 0; i-- {
+			if isLink(parts[i]) {
+				add(parts[i])
+				break
 			}
+		}
+	}
+
+	// :::file 地址 [名称...] :::，地址为首个参数
+	for _, match := range fileBlockRe.FindAllStringSubmatch(content, -1) {
+		if len(match) < 2 {
+			continue
+		}
+		if parts := strings.Fields(match[1]); len(parts) > 0 {
+			add(parts[0])
 		}
 	}
 
 	return urls
 }
 
-// extractContentAudios 从 Markdown 内容中提取所有音频 URL
-func extractContentAudios(content string) []string {
-	var urls []string
-	seen := make(map[string]bool)
-
-	// 提取 :::audio title url ::: 块中的音频 URL
-	audioBlockRe := regexp.MustCompile(`(?s):::audio\s+(.*?)\s*:::`)
-	matches := audioBlockRe.FindAllStringSubmatch(content, -1)
-	for _, match := range matches {
-		if len(match) > 1 {
-			audioContent := strings.TrimSpace(match[1])
-			// 格式是 "标题 URL"，找最后一个部分作为 URL
-			parts := strings.Split(audioContent, " ")
-			for i := len(parts) - 1; i >= 0; i-- {
-				potentialUrl := strings.TrimSpace(parts[i])
-				if strings.HasPrefix(potentialUrl, "http://") || strings.HasPrefix(potentialUrl, "https://") {
-					if potentialUrl != "" && !seen[potentialUrl] {
-						seen[potentialUrl] = true
-						urls = append(urls, potentialUrl)
-					}
-					break
-				}
-			}
-		}
-	}
-
-	return urls
-}
-
-// markContentImagesAsUsed 标记内容中的图片为已使用
-func (s *ArticleService) markContentImagesAsUsed(content string) {
+// markContentFilesAsUsed 标记内容中的所有文件为已使用
+func (s *ArticleService) markContentFilesAsUsed(content string) {
 	if s.fileService == nil {
 		return
 	}
-	for _, url := range extractContentImages(content) {
+	for _, url := range extractContentFiles(content) {
 		_ = s.fileService.MarkAsUsed(url)
 	}
 }
 
-// markContentVideosAsUsed 标记内容中的视频为已使用
-func (s *ArticleService) markContentVideosAsUsed(content string) {
+// markContentFilesAsUnused 标记内容中的所有文件为未使用
+func (s *ArticleService) markContentFilesAsUnused(content string) {
 	if s.fileService == nil {
 		return
 	}
-	for _, url := range extractContentVideos(content) {
-		_ = s.fileService.MarkAsUsed(url)
-	}
-}
-
-// markContentAudiosAsUsed 标记内容中的音频为已使用
-func (s *ArticleService) markContentAudiosAsUsed(content string) {
-	if s.fileService == nil {
-		return
-	}
-	for _, url := range extractContentAudios(content) {
-		_ = s.fileService.MarkAsUsed(url)
-	}
-}
-
-// markContentImagesAsUnused 标记内容中的图片为未使用
-func (s *ArticleService) markContentImagesAsUnused(content string) {
-	if s.fileService == nil {
-		return
-	}
-	for _, url := range extractContentImages(content) {
+	for _, url := range extractContentFiles(content) {
 		_ = s.fileService.MarkAsUnused(url)
 	}
 }
 
-// markContentVideosAsUnused 标记内容中的视频为未使用
-func (s *ArticleService) markContentVideosAsUnused(content string) {
-	if s.fileService == nil {
-		return
-	}
-	for _, url := range extractContentVideos(content) {
-		_ = s.fileService.MarkAsUnused(url)
-	}
-}
-
-// markContentAudiosAsUnused 标记内容中的音频为未使用
-func (s *ArticleService) markContentAudiosAsUnused(content string) {
-	if s.fileService == nil {
-		return
-	}
-	for _, url := range extractContentAudios(content) {
-		_ = s.fileService.MarkAsUnused(url)
-	}
-}
-
-// updateContentFileStatus 对比新旧内容，更新图片、视频、音频文件状态
+// updateContentFileStatus 对比新旧内容，更新所有文件的引用状态
 func (s *ArticleService) updateContentFileStatus(oldContent, newContent string) {
 	if s.fileService == nil {
 		return
 	}
 
-	// 处理图片
-	oldImages := make(map[string]bool)
-	for _, url := range extractContentImages(oldContent) {
-		oldImages[url] = true
+	oldURLs := make(map[string]bool)
+	for _, url := range extractContentFiles(oldContent) {
+		oldURLs[url] = true
 	}
-	for _, url := range extractContentImages(newContent) {
-		if !oldImages[url] {
+	for _, url := range extractContentFiles(newContent) {
+		if !oldURLs[url] {
 			_ = s.fileService.MarkAsUsed(url)
 		}
-		delete(oldImages, url)
+		delete(oldURLs, url)
 	}
-	for url := range oldImages {
-		_ = s.fileService.MarkAsUnused(url)
-	}
-
-	// 处理视频
-	oldVideos := make(map[string]bool)
-	for _, url := range extractContentVideos(oldContent) {
-		oldVideos[url] = true
-	}
-	for _, url := range extractContentVideos(newContent) {
-		if !oldVideos[url] {
-			_ = s.fileService.MarkAsUsed(url)
-		}
-		delete(oldVideos, url)
-	}
-	for url := range oldVideos {
-		_ = s.fileService.MarkAsUnused(url)
-	}
-
-	// 处理音频
-	oldAudios := make(map[string]bool)
-	for _, url := range extractContentAudios(oldContent) {
-		oldAudios[url] = true
-	}
-	for _, url := range extractContentAudios(newContent) {
-		if !oldAudios[url] {
-			_ = s.fileService.MarkAsUsed(url)
-		}
-		delete(oldAudios, url)
-	}
-	for url := range oldAudios {
+	for url := range oldURLs {
 		_ = s.fileService.MarkAsUnused(url)
 	}
 }
@@ -1114,7 +1037,7 @@ func (s *ArticleService) uploadSingleImage(ctx context.Context, imgURL string, h
 	}
 
 	reader := bytes.NewReader(data)
-	uploadedURL, err := s.fileService.UploadFromReader(reader, filename, mimeType, "文章图片", 0, host)
+	uploadedURL, err := s.fileService.UploadFromReader(reader, filename, mimeType, "article_image", 0, host)
 	if err != nil {
 		return imgURL, fmt.Errorf("上传图片失败: %w", err)
 	}
@@ -1284,7 +1207,7 @@ func parseMarkdownArticle(filename, content string) (*ParsedArticle, error) {
 	}
 
 	if parsed.Title == "" {
-		parsed.Title = "未命名文章"
+		parsed.Title = i18n.Text("article.untitled")
 	}
 
 	parsed.Summary = generateSummary(content, 150)
@@ -1364,14 +1287,7 @@ func extractFilenameFromURL(imgURL string) string {
 	if filename == "" {
 		return ""
 	}
-	// 清理文件名中的非法字符
-	filename = strings.Map(func(r rune) rune {
-		if strings.ContainsRune("<>:\"/\\|?*", r) {
-			return '_'
-		}
-		return r
-	}, filename)
-	return filename
+	return sanitizeFilename(filename)
 }
 
 // DownloadZip 下载文章为压缩包
@@ -1388,6 +1304,13 @@ func (s *ArticleService) DownloadZip(ctx context.Context, id uint) ([]byte, stri
 	}()
 
 	imageMap := make(map[string]string)
+	baseName := sanitizeFilename(article.Title)
+	writeMarkdown := func(content string) {
+		mdContent := s.buildYAMLFrontMatter(article, imageMap) + "\n" + content
+		if w, err := zipWriter.Create(baseName + ".md"); err == nil {
+			_, _ = w.Write([]byte(mdContent))
+		}
+	}
 
 	// 收集所有需要下载的图片 URL（封面 + 内容图片）
 	var imageURLs []string
@@ -1408,14 +1331,9 @@ func (s *ArticleService) DownloadZip(ctx context.Context, id uint) ([]byte, stri
 
 	// 如果没有图片，直接生成 Markdown 文件
 	if len(uniqueURLs) == 0 {
-		frontMatter := s.buildYAMLFrontMatter(article, imageMap)
-		mdContent := frontMatter + "\n" + article.Content
-		filename := s.sanitizeFilename(article.Title) + ".md"
-		if w, err := zipWriter.Create(filename); err == nil && w != nil {
-			_, _ = w.Write([]byte(mdContent))
-		}
+		writeMarkdown(article.Content)
 		_ = zipWriter.Close()
-		return buf.Bytes(), s.sanitizeFilename(article.Title) + ".zip", nil
+		return buf.Bytes(), baseName + ".zip", nil
 	}
 
 	// 并发下载图片（限制并发数为 10）
@@ -1503,15 +1421,10 @@ func (s *ArticleService) DownloadZip(ctx context.Context, id uint) ([]byte, stri
 	}
 
 	// 写入 Markdown 文件
-	frontMatter := s.buildYAMLFrontMatter(article, imageMap)
-	mdContent := frontMatter + "\n" + content
-	filename := s.sanitizeFilename(article.Title) + ".md"
-	if w, err := zipWriter.Create(filename); err == nil && w != nil {
-		_, _ = w.Write([]byte(mdContent))
-	}
+	writeMarkdown(content)
 
 	_ = zipWriter.Close()
-	return buf.Bytes(), s.sanitizeFilename(article.Title) + ".zip", nil
+	return buf.Bytes(), baseName + ".zip", nil
 }
 
 // buildYAMLFrontMatter 构建 YAML Front Matter
@@ -1550,10 +1463,10 @@ func (s *ArticleService) buildYAMLFrontMatter(article *model.Article, imageMap m
 		}
 	}
 	if article.PublishTime != nil {
-		fmt.Fprintf(&b, "date: %s\n", article.PublishTime.Format("2006-01-02 15:04:05"))
+		fmt.Fprintf(&b, "date: %s\n", article.PublishTime.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"))
 	}
 	if article.UpdateTime != nil {
-		fmt.Fprintf(&b, "updated: %s\n", article.UpdateTime.Format("2006-01-02 15:04:05"))
+		fmt.Fprintf(&b, "updated: %s\n", article.UpdateTime.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"))
 	}
 
 	b.WriteString("---\n")
@@ -1562,8 +1475,7 @@ func (s *ArticleService) buildYAMLFrontMatter(article *model.Article, imageMap m
 
 // extractImageURLs 提取 Markdown 中的图片 URL
 func (s *ArticleService) extractImageURLs(content string) []string {
-	re := regexp.MustCompile(`!\[.*?\]\((https?://[^)]+)\)`)
-	matches := re.FindAllStringSubmatch(content, -1)
+	matches := exportImageRe.FindAllStringSubmatch(content, -1)
 
 	seen := make(map[string]bool)
 	urls := make([]string, 0, len(matches))
@@ -1577,7 +1489,7 @@ func (s *ArticleService) extractImageURLs(content string) []string {
 }
 
 // sanitizeFilename 清理文件名
-func (s *ArticleService) sanitizeFilename(name string) string {
+func sanitizeFilename(name string) string {
 	result := strings.Map(func(r rune) rune {
 		if strings.ContainsRune("<>:\"/\\|?*", r) {
 			return '_'

@@ -2,12 +2,13 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/utils"
 )
 
 // TagService 标签服务
@@ -58,7 +59,7 @@ func (s *TagService) GetBySlug(ctx context.Context, slug string) (*dto.TagForWeb
 
 	count, err := s.articleRepo.CountByTag(tag.ID, true)
 	if err != nil || count == 0 {
-		return nil, errors.New("标签不存在")
+		return nil, errcode.TagNotFound
 	}
 
 	return &dto.TagForWebResponse{
@@ -89,8 +90,8 @@ func (s *TagService) List(ctx context.Context, page, pageSize int) ([]dto.TagRes
 			Slug:        tag.Slug,
 			Description: tag.Description,
 			Count:       int(count),
-			CreatedAt:   tag.CreatedAt.Format("2006-01-02 15:04:05"),
-			UpdatedAt:   tag.UpdatedAt.Format("2006-01-02 15:04:05"),
+			CreatedAt:   tag.CreatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
+			UpdatedAt:   tag.UpdatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
 		})
 	}
 	return result, total, nil
@@ -103,7 +104,7 @@ func (s *TagService) Create(ctx context.Context, tag *model.Tag) error {
 
 	// 检查slug是否已存在
 	if _, err := s.repo.GetBySlug(ctx, tag.Slug); err == nil {
-		return errors.New("标签已存在")
+		return errcode.TagExists
 	}
 
 	return s.repo.Create(ctx, tag)
@@ -116,7 +117,7 @@ func (s *TagService) Update(ctx context.Context, id uint, tag *model.Tag) error 
 		tag.Slug = tag.Name
 		// 检查名称冲突
 		if existingTag, err := s.repo.GetBySlug(ctx, tag.Slug); err == nil && existingTag.ID != id {
-			return errors.New("标签名称已存在")
+			return errcode.TagExists
 		}
 	}
 

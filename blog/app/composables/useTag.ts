@@ -19,12 +19,16 @@ export function useTag(slug: MaybeRefOrGetter<string>) {
 export function useTags() {
   const tags = useState<Tag[]>('tags', () => []);
 
-  useAsyncData('tags-fetch', async () => {
-    if (tags.value.length > 0) return tags.value;
-    const { list } = await getTags();
-    tags.value = list ?? [];
-    return tags.value;
-  });
+  useAsyncData(
+    'tags-fetch',
+    async () => {
+      if (tags.value.length > 0) return tags.value;
+      const { list } = await getTags();
+      tags.value = list ?? [];
+      return tags.value;
+    },
+    { dedupe: 'defer' }
+  );
 
   return { tags };
 }

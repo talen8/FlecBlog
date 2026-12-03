@@ -6,6 +6,7 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
+	"flec_blog/pkg/utils"
 
 	"gorm.io/gorm"
 )
@@ -27,12 +28,18 @@ func (r *StatsRepository) CreateVisitLog(log *model.Visit) error {
 	return r.db.Create(log).Error
 }
 
+// visitDayRange 返回相对今天偏移 offset 天的站点时区日区间 [start, end)
+func visitDayRange(offset int) (time.Time, time.Time) {
+	start := utils.StartOfDay(utils.SiteNow()).AddDate(0, 0, offset)
+	return start, start.AddDate(0, 0, 1)
+}
+
 // GetTodayPV 获取今日浏览量
 func (r *StatsRepository) GetTodayPV() (int64, error) {
 	var count int64
-	today := time.Now().Format("2006-01-02")
+	start, end := visitDayRange(0)
 	err := r.db.Model(&model.Visit{}).
-		Where("visit_date = ?", today).
+		Where("created_at >= ? AND created_at < ?", start, end).
 		Count(&count).Error
 	return count, err
 }
@@ -40,9 +47,9 @@ func (r *StatsRepository) GetTodayPV() (int64, error) {
 // GetTodayUV 获取今日访客量（独立访客数）
 func (r *StatsRepository) GetTodayUV() (int64, error) {
 	var count int64
-	today := time.Now().Format("2006-01-02")
+	start, end := visitDayRange(0)
 	err := r.db.Model(&model.Visit{}).
-		Where("visit_date = ?", today).
+		Where("created_at >= ? AND created_at < ?", start, end).
 		Distinct("visitor_id").
 		Count(&count).Error
 	return count, err
@@ -51,9 +58,9 @@ func (r *StatsRepository) GetTodayUV() (int64, error) {
 // GetYesterdayPV 获取昨日浏览量
 func (r *StatsRepository) GetYesterdayPV() (int64, error) {
 	var count int64
-	yesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
+	start, end := visitDayRange(-1)
 	err := r.db.Model(&model.Visit{}).
-		Where("visit_date = ?", yesterday).
+		Where("created_at >= ? AND created_at < ?", start, end).
 		Count(&count).Error
 	return count, err
 }
@@ -61,9 +68,9 @@ func (r *StatsRepository) GetYesterdayPV() (int64, error) {
 // GetYesterdayUV 获取昨日访客量
 func (r *StatsRepository) GetYesterdayUV() (int64, error) {
 	var count int64
-	yesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
+	start, end := visitDayRange(-1)
 	err := r.db.Model(&model.Visit{}).
-		Where("visit_date = ?", yesterday).
+		Where("created_at >= ? AND created_at < ?", start, end).
 		Distinct("visitor_id").
 		Count(&count).Error
 	return count, err
@@ -72,10 +79,9 @@ func (r *StatsRepository) GetYesterdayUV() (int64, error) {
 // GetMonthPV 获取本月浏览量
 func (r *StatsRepository) GetMonthPV() (int64, error) {
 	var count int64
-	now := time.Now()
-	firstDayOfMonth := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()).Format("2006-01-02")
+	firstDayOfMonth := utils.StartOfMonth(utils.SiteNow())
 	err := r.db.Model(&model.Visit{}).
-		Where("visit_date >= ?", firstDayOfMonth).
+		Where("created_at >= ?", firstDayOfMonth).
 		Count(&count).Error
 	return count, err
 }
@@ -152,9 +158,9 @@ func (r *StatsRepository) GetTotalVisibleComments() (int64, error) {
 // GetTodayComments 获取今日评论数
 func (r *StatsRepository) GetTodayComments() (int64, error) {
 	var count int64
-	today := time.Now().Format("2006-01-02")
+	start := utils.StartOfDay(utils.SiteNow())
 	err := r.db.Model(&model.Comment{}).
-		Where("DATE(created_at) = ? AND deleted_at IS NULL", today).
+		Where("created_at >= ? AND created_at < ? AND deleted_at IS NULL", start, start.AddDate(0, 0, 1)).
 		Count(&count).Error
 	return count, err
 }
@@ -162,9 +168,9 @@ func (r *StatsRepository) GetTodayComments() (int64, error) {
 // GetYesterdayComments 获取昨日评论数
 func (r *StatsRepository) GetYesterdayComments() (int64, error) {
 	var count int64
-	yesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
+	start := utils.StartOfDay(utils.SiteNow()).AddDate(0, 0, -1)
 	err := r.db.Model(&model.Comment{}).
-		Where("DATE(created_at) = ? AND deleted_at IS NULL", yesterday).
+		Where("created_at >= ? AND created_at < ? AND deleted_at IS NULL", start, start.AddDate(0, 0, 1)).
 		Count(&count).Error
 	return count, err
 }
@@ -181,9 +187,9 @@ func (r *StatsRepository) GetTotalUsers() (int64, error) {
 // GetTodayUsers 获取今日注册用户数
 func (r *StatsRepository) GetTodayUsers() (int64, error) {
 	var count int64
-	today := time.Now().Format("2006-01-02")
+	start := utils.StartOfDay(utils.SiteNow())
 	err := r.db.Model(&model.User{}).
-		Where("DATE(created_at) = ?", today).
+		Where("created_at >= ? AND created_at < ?", start, start.AddDate(0, 0, 1)).
 		Count(&count).Error
 	return count, err
 }
@@ -191,9 +197,9 @@ func (r *StatsRepository) GetTodayUsers() (int64, error) {
 // GetYesterdayUsers 获取昨日注册用户数
 func (r *StatsRepository) GetYesterdayUsers() (int64, error) {
 	var count int64
-	yesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
+	start := utils.StartOfDay(utils.SiteNow()).AddDate(0, 0, -1)
 	err := r.db.Model(&model.User{}).
-		Where("DATE(created_at) = ?", yesterday).
+		Where("created_at >= ? AND created_at < ?", start, start.AddDate(0, 0, 1)).
 		Count(&count).Error
 	return count, err
 }
@@ -220,9 +226,10 @@ func (r *StatsRepository) GetTrendData(startDate, endDate time.Time, groupType s
 		dateFormat = "YYYY-MM-DD"
 	}
 
+	tz := utils.SiteLocation().String()
 	err := r.db.Model(&model.Visit{}).
-		Select("TO_CHAR(visit_date, ?) as date, COUNT(*) as pv_count, COUNT(DISTINCT visitor_id) as uv_count", dateFormat).
-		Where("visit_date >= ? AND visit_date <= ?", startDate, endDate).
+		Select("TO_CHAR(created_at AT TIME ZONE ?, ?) as date, COUNT(*) as pv_count, COUNT(DISTINCT visitor_id) as uv_count", tz, dateFormat).
+		Where("created_at >= ? AND created_at < ?", startDate, endDate.AddDate(0, 0, 1)).
 		Group("date").
 		Order("date ASC").
 		Scan(&dbResults).Error
@@ -306,31 +313,32 @@ func (r *StatsRepository) GetPublishedTagCount() (int64, error) {
 func (r *StatsRepository) GetArticleContribution(year *int, month *int) ([]dto.ArticleContribution, error) {
 	results := make([]dto.ArticleContribution, 0)
 
+	tz := utils.SiteLocation().String()
 	query := r.db.Model(&model.Article{}).
-		Select("TO_CHAR(DATE(publish_time), 'YYYY-MM-DD') as date, COUNT(*) as count").
+		Select("TO_CHAR(publish_time AT TIME ZONE ?, 'YYYY-MM-DD') as date, COUNT(*) as count", tz).
 		Where("is_publish = ?", true)
 
 	// 根据参数构建查询条件
 	switch {
 	case year != nil && month != nil:
 		// 查询指定年月的数据
-		startDate := time.Date(*year, time.Month(*month), 1, 0, 0, 0, 0, time.UTC)
-		endDate := startDate.AddDate(0, 1, 0).Add(-time.Second) // 月末最后一秒
-		query = query.Where("publish_time >= ? AND publish_time <= ?", startDate, endDate)
+		startDate := time.Date(*year, time.Month(*month), 1, 0, 0, 0, 0, utils.SiteLocation())
+		endDate := startDate.AddDate(0, 1, 0) // 下月一号零点
+		query = query.Where("publish_time >= ? AND publish_time < ?", startDate, endDate)
 	case year != nil:
 		// 查询指定年份全年的数据
-		startDate := time.Date(*year, 1, 1, 0, 0, 0, 0, time.UTC)
-		endDate := time.Date(*year, 12, 31, 23, 59, 59, 0, time.UTC)
-		query = query.Where("publish_time >= ? AND publish_time <= ?", startDate, endDate)
+		startDate := time.Date(*year, 1, 1, 0, 0, 0, 0, utils.SiteLocation())
+		endDate := time.Date(*year+1, 1, 1, 0, 0, 0, 0, utils.SiteLocation())
+		query = query.Where("publish_time >= ? AND publish_time < ?", startDate, endDate)
 	default:
 		// 默认查询过去一年的数据
-		oneYearAgo := time.Now().AddDate(-1, 0, 0)
+		oneYearAgo := utils.SiteNow().AddDate(-1, 0, 0)
 		query = query.Where("publish_time >= ?", oneYearAgo)
 	}
 
 	// 执行查询
 	err := query.
-		Group("DATE(publish_time)").
+		Group("date").
 		Order("date ASC").
 		Scan(&results).Error
 
@@ -382,8 +390,9 @@ func (r *StatsRepository) GetArchives() ([]dto.ArchiveItem, error) {
 	results := make([]dto.ArchiveItem, 0)
 
 	// 查询已发布文章按年月分组统计
+	tz := utils.SiteLocation().String()
 	err := r.db.Model(&model.Article{}).
-		Select("TO_CHAR(publish_time, 'YYYY') as year, TO_CHAR(publish_time, 'MM') as month, COUNT(*) as count").
+		Select("TO_CHAR(publish_time AT TIME ZONE ?, 'YYYY') as year, TO_CHAR(publish_time AT TIME ZONE ?, 'MM') as month, COUNT(*) as count", tz, tz).
 		Where("is_publish = ? AND publish_time IS NOT NULL", true).
 		Group("year, month").
 		Order("year DESC, month DESC").
@@ -446,12 +455,7 @@ func (r *StatsRepository) GetVisitLogs(req *dto.GetVisitLogsRequest) ([]model.Vi
 	}
 
 	// 时间范围筛选
-	if req.StartTime != "" {
-		query = query.Where("created_at >= ?", req.StartTime)
-	}
-	if req.EndTime != "" {
-		query = query.Where("created_at <= ?", req.EndTime+" 23:59:59")
-	}
+	query = query.Scopes(dateRange("created_at", req.StartTime, req.EndTime))
 
 	// 获取总数
 	if err := query.Count(&total).Error; err != nil {

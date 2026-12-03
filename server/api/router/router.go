@@ -9,6 +9,7 @@ import (
 	"flec_blog/internal/service"
 	"flec_blog/pkg/database"
 	"flec_blog/pkg/email"
+	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/mcp"
 	"flec_blog/pkg/notification"
 	"flec_blog/pkg/scheduler"
@@ -96,6 +97,14 @@ func InitRouter(db *database.Database, conf *config.Config) (*gin.Engine, *sched
 
 	// 初始化并启动定时任务调度器
 	s := initScheduler(fileService, userService, verificationService, rssFeedService, friendService)
+
+	// 站点时区变更后异步重建调度器，避免等待运行中的任务阻塞配置保存
+	settingService.SetOnTimezoneChange(func() {
+		go func() {
+			defer logsetup.Recover("重建调度器")
+			s.ReloadTimezone()
+		}()
+	})
 
 	// 初始化控制器
 	userController := v1.NewUserController(userService, verificationService, settingService, conf)

@@ -9,13 +9,16 @@ import (
 	"io"
 	"mime/multipart"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"flec_blog/config"
+	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/upload/storage"
+	"flec_blog/pkg/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -24,8 +27,35 @@ import (
 // 类型定义和常量
 // ============================================
 
-// Type 上传类型
+// Type 上传用途
 type Type string
+
+// uploadTypes 受支持的上传用途 code
+var uploadTypes = []Type{
+	"generic",
+	"article_cover",
+	"article_image",
+	"article_video",
+	"article_audio",
+	"article_attachment",
+	"moment_image",
+	"moment_video",
+	"moment_audio",
+	"comment_image",
+	"feedback",
+	"friend_link_a",
+	"friend_link_s",
+	"user_avatar",
+	"blog_icon",
+	"owner_avatar",
+	"theme_image",
+	"menu_icon",
+}
+
+// IsValid 判断上传用途是否为受支持的 code
+func (t Type) IsValid() bool {
+	return slices.Contains(uploadTypes, t)
+}
 
 // AllowedFileTypes 支持的文件类型
 var AllowedFileTypes = []string{
@@ -278,7 +308,7 @@ func (m *Manager) HandleUpload(req *Request, host string) (*Response, error) {
 
 	return &Response{
 		Success:  true,
-		Message:  "文件上传成功",
+		Message:  i18n.Text("upload.success"),
 		FileInfo: fileInfo,
 	}, nil
 }
@@ -326,7 +356,7 @@ func (m *Manager) SaveFileData(data []byte, fileHash string, originalName string
 		FileHash:     fileHash,
 		UploadType:   uploadType,
 		UserID:       userID,
-		UploadTime:   time.Now(),
+		UploadTime:   time.Now().UTC(),
 		FileURL:      m.storage.GetURL(filePath, host),
 	}
 	fileInfo.applyStorageMeta(meta)
@@ -373,7 +403,7 @@ func (m *Manager) generateFilePath(uploadType Type, userID uint, originalName st
 
 // GenerateFilePath 生成文件路径
 func GenerateFilePath(uploadType Type, userID uint, originalName string, pattern string) string {
-	now := time.Now()
+	now := utils.SiteNow()
 	ext := filepath.Ext(originalName)
 	filename := strings.TrimSuffix(originalName, ext)
 	timestamp := now.Format("20060102150405")
@@ -447,7 +477,7 @@ func (m *Manager) createFileInfo(req *Request, filePath string, fileHash string,
 		UploadType:   req.UploadType,
 		StorageType:  m.config.Upload.StorageType,
 		UserID:       req.UserID,
-		UploadTime:   time.Now(),
+		UploadTime:   time.Now().UTC(),
 		FileURL:      m.storage.GetURL(filePath, host),
 	}
 }

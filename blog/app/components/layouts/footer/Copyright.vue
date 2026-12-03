@@ -7,8 +7,9 @@ const { themeConfig } = useTheme();
  * 起始年取系统配置的建站日期，未配置时退化为只显示当前年
  */
 const copyrightYear = computed(() => {
-  const currentYear = new Date().getFullYear();
-  const establishedYear = new Date(basicConfig.value.established ?? '').getUTCFullYear();
+  const currentYear = siteNow().year();
+  const established = basicConfig.value.established;
+  const establishedYear = established ? toSiteTime(established).year() : NaN;
   const startYear = Number.isFinite(establishedYear) ? establishedYear : currentYear;
 
   return startYear >= currentYear ? `${currentYear}` : `${startYear} - ${currentYear}`;
@@ -43,7 +44,7 @@ const isExternalLink = (url: string) => {
         <a
           :href="basicConfig.home_url || '#'"
           target="_blank"
-          :aria-label="`作者 ${basicConfig.author}`"
+          :aria-label="$t('nav.byAuthor', { author: basicConfig.author ?? '' })"
           rel="noopener noreferrer"
           >{{ basicConfig.author }}</a
         >
@@ -53,7 +54,7 @@ const isExternalLink = (url: string) => {
           v-if="basicConfig.icp"
           href="https://beian.miit.gov.cn/"
           target="_blank"
-          :aria-label="`${basicConfig.icp} 备案信息`"
+          :aria-label="$t('nav.icpInfo', { icp: basicConfig.icp ?? '' })"
           rel="noopener noreferrer"
           >{{ basicConfig.icp }}</a
         >
@@ -61,7 +62,7 @@ const isExternalLink = (url: string) => {
           v-if="basicConfig.police_record"
           href="https://beian.mps.gov.cn/"
           target="_blank"
-          :aria-label="`${basicConfig.police_record} 公安备案信息`"
+          :aria-label="$t('nav.policeInfo', { police: basicConfig.police_record ?? '' })"
           rel="noopener noreferrer"
           >{{ basicConfig.police_record }}</a
         >

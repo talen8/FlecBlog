@@ -6,6 +6,7 @@ import (
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
 
 	"github.com/gin-gonic/gin"
@@ -36,6 +37,7 @@ func NewCommentController(commentService *service.CommentService) *CommentContro
 //	@Param			page_size	query		int		false	"每页数量（不传则返回全部）"
 //	@Success		200			{object}	response.Response{data=response.PageResult}
 //	@Failure		400			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/comments [get]
 func (c *CommentController) ListForWeb(ctx *gin.Context) {
 	var req dto.CommentQueryForWebRequest
@@ -46,7 +48,7 @@ func (c *CommentController) ListForWeb(ctx *gin.Context) {
 
 	comments, total, err := c.commentService.ListForWeb(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -63,6 +65,9 @@ func (c *CommentController) ListForWeb(ctx *gin.Context) {
 //	@Param			request	body		dto.CreateCommentRequest	true	"评论信息"
 //	@Success		201		{object}	response.Response{data=dto.CommentResponse}
 //	@Failure		400		{object}	response.Response
+//	@Failure		404		{object}	response.Response
+//	@Failure		409		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/comments [post]
 func (c *CommentController) Create(ctx *gin.Context) {
 	var req dto.CreateCommentRequest
@@ -84,13 +89,13 @@ func (c *CommentController) Create(ctx *gin.Context) {
 
 	// 游客评论需要验证游客信息
 	if uid == 0 && (req.Email == "" || req.Nickname == "") {
-		response.ValidateFailed(ctx, "游客评论需要提供昵称和邮箱")
+		response.Error(ctx, errcode.GuestCommentIdentityRequired)
 		return
 	}
 
 	comment, err := c.commentService.Create(ctx.Request.Context(), &req, uid)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -112,6 +117,7 @@ func (c *CommentController) Create(ctx *gin.Context) {
 //	@Failure		401		{object}	response.Response
 //	@Failure		403		{object}	response.Response
 //	@Failure		404		{object}	response.Response
+//	@Failure		500		{object}	response.Response
 //	@Router			/comments/{id} [put]
 func (c *CommentController) Update(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -129,7 +135,7 @@ func (c *CommentController) Update(ctx *gin.Context) {
 	userID := ctx.GetUint("user_id")
 	comment, err := c.commentService.Update(ctx.Request.Context(), uint(id), &req, userID)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -150,6 +156,7 @@ func (c *CommentController) Update(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/comments/{id} [delete]
 func (c *CommentController) DeleteForWeb(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -160,7 +167,7 @@ func (c *CommentController) DeleteForWeb(ctx *gin.Context) {
 
 	userID := ctx.GetUint("user_id")
 	if err := c.commentService.DeleteForWeb(ctx.Request.Context(), uint(id), userID); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -189,6 +196,7 @@ func (c *CommentController) DeleteForWeb(ctx *gin.Context) {
 //	@Failure		400			{object}	response.Response
 //	@Failure		401			{object}	response.Response
 //	@Failure		403			{object}	response.Response
+//	@Failure		500			{object}	response.Response
 //	@Router			/admin/comments [get]
 func (c *CommentController) List(ctx *gin.Context) {
 	var req dto.CommentQueryRequest
@@ -199,7 +207,7 @@ func (c *CommentController) List(ctx *gin.Context) {
 
 	comments, total, err := c.commentService.List(ctx.Request.Context(), &req)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -220,6 +228,7 @@ func (c *CommentController) List(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/comments/{id}/toggle-status [put]
 func (c *CommentController) ToggleStatus(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -229,7 +238,7 @@ func (c *CommentController) ToggleStatus(ctx *gin.Context) {
 	}
 
 	if err := c.commentService.ToggleStatus(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -250,6 +259,7 @@ func (c *CommentController) ToggleStatus(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/comments/{id}/toggle-pinned [put]
 func (c *CommentController) TogglePinned(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -259,7 +269,7 @@ func (c *CommentController) TogglePinned(ctx *gin.Context) {
 	}
 
 	if err := c.commentService.TogglePinned(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -280,6 +290,7 @@ func (c *CommentController) TogglePinned(ctx *gin.Context) {
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
 //	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/comments/{id} [delete]
 func (c *CommentController) Delete(ctx *gin.Context) {
 	id, err := strconv.ParseUint(ctx.Param("id"), 10, 32)
@@ -289,7 +300,7 @@ func (c *CommentController) Delete(ctx *gin.Context) {
 	}
 
 	if err := c.commentService.Delete(ctx.Request.Context(), uint(id)); err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -309,6 +320,8 @@ func (c *CommentController) Delete(ctx *gin.Context) {
 //	@Failure		400	{object}	response.Response
 //	@Failure		401	{object}	response.Response
 //	@Failure		403	{object}	response.Response
+//	@Failure		404	{object}	response.Response
+//	@Failure		500	{object}	response.Response
 //	@Router			/admin/comments [post]
 func (c *CommentController) CreateForAdmin(ctx *gin.Context) {
 	var req dto.CreateCommentRequest
@@ -322,7 +335,7 @@ func (c *CommentController) CreateForAdmin(ctx *gin.Context) {
 
 	comment, err := c.commentService.Create(ctx.Request.Context(), &req, userID)
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 
@@ -345,6 +358,7 @@ func (c *CommentController) CreateForAdmin(ctx *gin.Context) {
 //	@Failure		400				{object}	response.Response
 //	@Failure		401				{object}	response.Response
 //	@Failure		403				{object}	response.Response
+//	@Failure		500				{object}	response.Response
 //	@Router			/admin/comments/import [post]
 func (c *CommentController) ImportComments(ctx *gin.Context) {
 	// 解析表单数据
@@ -357,7 +371,7 @@ func (c *CommentController) ImportComments(ctx *gin.Context) {
 	// 获取上传的文件
 	file, header, err := ctx.Request.FormFile("file")
 	if err != nil {
-		response.ValidateFailed(ctx, "请选择要导入的文件")
+		response.Error(ctx, errcode.ImportFileRequired)
 		return
 	}
 	defer func() {
@@ -367,21 +381,21 @@ func (c *CommentController) ImportComments(ctx *gin.Context) {
 	// 检查文件大小（10MB限制）
 	const maxFileSize = 10 << 20
 	if header.Size > maxFileSize {
-		response.ValidateFailed(ctx, "文件大小不能超过10MB")
+		response.Error(ctx, errcode.ImportFileTooLarge)
 		return
 	}
 
 	// 检查文件类型（支持 .json 和 .artrans 格式）
 	filename := header.Filename
 	if len(filename) <= 5 || (filename[len(filename)-5:] != ".json" && filename[len(filename)-8:] != ".artrans") {
-		response.ValidateFailed(ctx, "只支持JSON格式的文件")
+		response.Error(ctx, errcode.ImportFileTypeUnsupported)
 		return
 	}
 
 	// 读取文件内容
 	fileBytes, err := io.ReadAll(file)
 	if err != nil {
-		response.Failed(ctx, "文件读取失败")
+		response.Error(ctx, errcode.FileReadFailed)
 		return
 	}
 
@@ -391,12 +405,12 @@ func (c *CommentController) ImportComments(ctx *gin.Context) {
 	case "artalk":
 		result, err = c.commentService.ImportFromArtalk(ctx.Request.Context(), fileBytes)
 	default:
-		response.ValidateFailed(ctx, "暂不支持该导入类型")
+		response.Error(ctx, errcode.ImportTypeUnsupported)
 		return
 	}
 
 	if err != nil {
-		response.Failed(ctx, err.Error())
+		response.Error(ctx, err)
 		return
 	}
 

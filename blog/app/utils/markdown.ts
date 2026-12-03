@@ -167,7 +167,7 @@ function renderTabs(tabsData: Array<{ name: string; content: string }>, params: 
  * @param params - [标题, open(可选)]
  */
 function renderFold(content: string, params: string[]): string {
-  const title = params[0] || '点击展开';
+  const title = params[0] || $t('common.clickExpand');
   const open = params[1] === 'true' || params[1] === 'open';
   const foldId = `fold-${simpleHash(title + content.slice(0, 50))}`;
   const openClass = open ? 'open' : '';
@@ -188,7 +188,7 @@ function renderLinkCard(params: string[]): string {
 
   // 判断是否为外部链接
   const isExternal = link.startsWith('http://') || link.startsWith('https://');
-  const linkType = isExternal ? '引用站外链接' : '站内链接';
+  const linkType = isExternal ? $t('markdown.linkExternal') : $t('markdown.linkInternal');
   const linkTypeClass = isExternal ? 'external' : 'internal';
 
   return `<div class="custom-link-card ${linkTypeClass}">
@@ -223,7 +223,7 @@ function renderAudio(params: string[]): string {
   const audioId = `audio-${simpleHash(audioUrl + title)}`;
 
   return `<div class="custom-audio" data-audio-id="${audioId}">
-  <div class="custom-audio-type">播放音频</div>
+  <div class="custom-audio-type">${$t('markdown.audioType')}</div>
   <div class="custom-audio-main">
     <div class="custom-audio-icon">
       <i class="ri-music-line"></i>
@@ -261,7 +261,7 @@ function renderMusic(params: string[]): string {
   const embedUrl = `${metingApiUrl}?server=${server}&type=song&id=${musicId}`;
 
   return `<div class="custom-audio" data-audio-id="${audioId}" data-music-id="${musicId}">
-  <div class="custom-audio-type">播放在线音乐</div>
+  <div class="custom-audio-type">${$t('markdown.musicType')}</div>
   <div class="custom-audio-main">
     <div class="custom-audio-icon">
       <i class="ri-music-line"></i>
@@ -270,7 +270,7 @@ function renderMusic(params: string[]): string {
       </button>
     </div>
     <div class="custom-audio-content">
-      <div class="custom-audio-info" data-music-info="${audioId}">加载中...</div>
+      <div class="custom-audio-info" data-music-info="${audioId}">${$t('common.loadingEllipsis')}</div>
       <div class="custom-audio-controls">
         <div class="custom-audio-progress" onclick="seekMusic('${audioId}', event)">
           <div class="custom-audio-progress-bar"></div>
@@ -409,10 +409,12 @@ function renderFile(params: string[]): string {
 
   const name = params.slice(1).join(' ') || resolveFileName(url);
   const ext = resolveFileExt(url);
-  const meta = ext ? `${ext.toUpperCase()} · 点击下载` : '点击下载';
+  const meta = ext
+    ? $t('markdown.downloadMeta', { ext: ext.toUpperCase() })
+    : $t('common.clickDownload');
 
   return `<div class="custom-file-card" data-file-ext="${md.utils.escapeHtml(ext)}">
-    <div class="custom-file-type">文章附件</div>
+    <div class="custom-file-type">${$t('markdown.fileType')}</div>
     <a href="${md.utils.escapeHtml(url)}" class="custom-file-main" download="${md.utils.escapeHtml(name)}" target="_blank" rel="noopener noreferrer">
       <div class="custom-file-icon">
         <i class="${resolveFileIcon(ext)}"></i>
@@ -553,7 +555,7 @@ md.renderer.rules.fence = (tokens, idx) => {
   const escapedCode = md.utils.escapeHtml(code.replace(/\n$/, ''));
 
   // 返回完整结构
-  return `<div class="code-block-container" data-code-content="${escapedCode}"><div class="code-toolbar"><button class="code-fold-btn" onclick="this.closest('.code-block-container').classList.toggle('collapsed')" title="折叠/展开"><i class="ri-arrow-down-s-line"></i></button><span class="code-lang">${displayLang}</span><button class="code-copy-btn" onclick="copyCodeBlock(this)" title="复制代码"><i class="ri-file-copy-fill"></i></button></div><pre><code>${numberedLines}</code></pre></div>`;
+  return `<div class="code-block-container" data-code-content="${escapedCode}"><div class="code-toolbar"><button class="code-fold-btn" onclick="this.closest('.code-block-container').classList.toggle('collapsed')" title="${$t('markdown.fold')}"><i class="ri-arrow-down-s-line"></i></button><span class="code-lang">${displayLang}</span><button class="code-copy-btn" onclick="copyCodeBlock(this)" title="${$t('markdown.copyCode')}"><i class="ri-file-copy-fill"></i></button></div><pre><code>${numberedLines}</code></pre></div>`;
 };
 
 // 使用 anchor 插件生成标题 ID
@@ -1108,6 +1110,33 @@ export interface TocItem {
 }
 
 /**
+ * 剔除围栏代码块，避免块内以 # 开头的注释被当作标题
+ * @param markdown - 原始 Markdown 文本
+ * @returns 剔除代码块后的文本
+ */
+function stripFencedCodeBlocks(markdown: string): string {
+  const lines = markdown.split(/\r?\n/);
+  const kept: string[] = [];
+  let fenceMarker = '';
+
+  for (const line of lines) {
+    const fence = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fence) {
+      const marker = fence[1]?.[0] ?? '';
+      if (!fenceMarker) {
+        fenceMarker = marker;
+      } else if (marker === fenceMarker) {
+        fenceMarker = '';
+      }
+      continue;
+    }
+    if (!fenceMarker) kept.push(line);
+  }
+
+  return kept.join('\n');
+}
+
+/**
  * 提取文章目录（自动过滤代码块和自定义块内的标题）
  * @param markdown - Markdown 文本
  * @returns 目录项数组
@@ -1116,10 +1145,7 @@ export function extractToc(markdown: string): TocItem[] {
   if (!markdown) return [];
 
   // 移除代码块
-  let cleanedMarkdown = markdown
-    .replace(/```[\s\S]*?```/g, '')
-    .replace(/~~~[\s\S]*?~~~\s*/g, '')
-    .replace(/^( {4}|\t).+$/gm, '');
+  let cleanedMarkdown = stripFencedCodeBlocks(markdown).replace(/^( {4}|\t).+$/gm, '');
 
   // 处理单行自定义块
   cleanedMarkdown = cleanedMarkdown.replace(/^:::link\s+.*?:::$/gm, '');
@@ -1135,7 +1161,7 @@ export function extractToc(markdown: string): TocItem[] {
 
   const headings: TocItem[] = [];
 
-  for (const line of cleanedMarkdown.split('\n')) {
+  for (const line of cleanedMarkdown.split(/\r?\n/)) {
     const match = line.match(/^(#{1,6})\s+(.+)$/);
     if (match?.[1] && match[2]) {
       headings.push({
@@ -1175,7 +1201,7 @@ function renderPhotoWall(rows: string[][], lineNum?: number): string {
             imgSrc = imgMatch[2] || img;
           }
 
-          return `<div class="custom-photo-wall-item"><img src="${imgSrc}" alt="${imgAlt || '图片'}" loading="lazy" /></div>`;
+          return `<div class="custom-photo-wall-item"><img src="${imgSrc}" alt="${imgAlt || $t('common.image')}" loading="lazy" /></div>`;
         })
         .join('');
 
@@ -1391,7 +1417,7 @@ export function toggleMusicPlay(audioId: string, _server: string, _musicId: stri
         if (data && data.length > 0) {
           const info = data[0];
           if (musicInfoEl) {
-            musicInfoEl.textContent = `${info.name || '未知歌曲'} - ${info.artist || info.author || '未知艺术家'}`;
+            musicInfoEl.textContent = `${info.name || $t('common.unknownSong')} - ${info.artist || info.author || $t('common.unknownArtist')}`;
           }
 
           audio = container.querySelector('audio') as HTMLAudioElement;
@@ -1427,7 +1453,7 @@ export function toggleMusicPlay(audioId: string, _server: string, _musicId: stri
       .catch(err => {
         console.error('Failed to load music:', err);
         if (musicInfoEl) {
-          musicInfoEl.textContent = '加载失败';
+          musicInfoEl.textContent = $t('markdown.loadFailed');
         }
       });
     return;
@@ -1598,7 +1624,7 @@ function initMusicCard(container: Element): void {
       if (data && data.length > 0) {
         const info = data[0];
         if (musicInfoEl) {
-          musicInfoEl.textContent = `${info.name || '未知歌曲'} - ${info.artist || info.author || '未知艺术家'}`;
+          musicInfoEl.textContent = `${info.name || $t('common.unknownSong')} - ${info.artist || info.author || $t('common.unknownArtist')}`;
         }
         const existingAudio = container.querySelector('audio');
         if (!existingAudio && info.url) {
@@ -1613,7 +1639,7 @@ function initMusicCard(container: Element): void {
     })
     .catch(() => {
       if (musicInfoEl) {
-        musicInfoEl.textContent = '加载失败';
+        musicInfoEl.textContent = $t('markdown.loadFailed');
       }
     });
 }

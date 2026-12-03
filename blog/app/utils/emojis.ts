@@ -16,7 +16,7 @@ export async function loadEmojiGroups(emojisUrl: string): Promise<EmojiGroup[]> 
   groupsPromise = (async () => {
     try {
       const response = await fetch(emojisUrl, { cache: 'no-cache' });
-      if (!response.ok) throw new Error('加载表情包失败');
+      if (!response.ok) throw new Error($t('comment.emojiLoadFailed'));
       groupsCache = (await response.json()) as EmojiGroup[];
       return groupsCache;
     } catch (error) {

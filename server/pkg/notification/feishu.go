@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"flec_blog/config"
+	"flec_blog/pkg/i18n"
 )
 
 // FeishuChannel 飞书自定义机器人渠道
@@ -82,15 +83,16 @@ func (f *FeishuChannel) buildCard(msg Message) *feishuCard {
 
 // commentCard 评论通知卡片
 func (f *FeishuChannel) commentCard(msg Message) *feishuCard {
-	content := fmt.Sprintf("来源：%s\n评论者：%s\n评论内容：%s",
-		getString(msg.Data, "page_title"),
-		msg.SenderName,
-		getString(msg.Data, "comment_content"),
-	)
-	return newFeishuCard("📬 收到了新的评论通知", "blue", []any{
+	sep := i18n.Text("channel.fieldSeparator")
+	content := strings.Join([]string{
+		i18n.Text("channel.field.source") + sep + getString(msg.Data, "page_title"),
+		i18n.Text("channel.field.commenter") + sep + msg.SenderName,
+		i18n.Text("channel.field.commentContent") + sep + getString(msg.Data, "comment_content"),
+	}, "\n")
+	return newFeishuCard(i18n.Text("channel.comment.title"), "blue", []any{
 		newFeishuMarkdownElement(content),
-		newFeishuButtonElement("查看", "primary", f.cfg.Basic.BlogURL+getString(msg.Data, "page_link")),
-		newFeishuButtonElement("详情", "default", f.cfg.Basic.AdminURL+"/comments"),
+		newFeishuButtonElement(i18n.Text("channel.field.view"), "primary", f.cfg.Basic.BlogURL+getString(msg.Data, "page_link")),
+		newFeishuButtonElement(i18n.Text("channel.field.detail"), "default", f.cfg.Basic.AdminURL+"/comments"),
 	})
 }
 
@@ -100,23 +102,30 @@ func (f *FeishuChannel) friendApplyCard(msg Message) *feishuCard {
 	link := getString(msg.Data, "site_url")
 	logo := getString(msg.Data, "site_logo")
 	screenshot := getString(msg.Data, "site_screenshot")
-	content := fmt.Sprintf("名称：%s\n地址：[%s](%s)\n描述：%s\n头像：[%s](%s)\n截图：[%s](%s)",
-		name, link, link, getString(msg.Data, "site_description"), logo, logo, screenshot, screenshot)
-	return newFeishuCard("🔗 收到了新的友链申请", "green", []any{
+	sep := i18n.Text("channel.fieldSeparator")
+	content := strings.Join([]string{
+		i18n.Text("channel.field.name") + sep + name,
+		i18n.Text("channel.field.url") + sep + feishuLink(link),
+		i18n.Text("channel.field.description") + sep + getString(msg.Data, "site_description"),
+		i18n.Text("channel.field.avatar") + sep + feishuLink(logo),
+		i18n.Text("channel.field.screenshot") + sep + feishuLink(screenshot),
+	}, "\n")
+	return newFeishuCard(i18n.Text("channel.friendApply.title"), "green", []any{
 		newFeishuMarkdownElement(content),
-		newFeishuButtonElement("详情", "primary", f.cfg.Basic.AdminURL+"/friends"),
+		newFeishuButtonElement(i18n.Text("channel.field.detail"), "primary", f.cfg.Basic.AdminURL+"/friends"),
 	})
 }
 
 // feedbackCard 反馈投诉卡片
 func (f *FeishuChannel) feedbackCard(msg Message) *feishuCard {
-	content := fmt.Sprintf("工单号：%s\n举报类型：%s",
-		getString(msg.Data, "ticket_no"),
-		getString(msg.Data, "report_type_text"),
-	)
-	return newFeishuCard("📝 收到了新的反馈投诉", "orange", []any{
+	sep := i18n.Text("channel.fieldSeparator")
+	content := strings.Join([]string{
+		i18n.Text("channel.field.ticketNo") + sep + getString(msg.Data, "ticket_no"),
+		i18n.Text("channel.field.reportType") + sep + getString(msg.Data, "report_type_text"),
+	}, "\n")
+	return newFeishuCard(i18n.Text("channel.feedback.title"), "orange", []any{
 		newFeishuMarkdownElement(content),
-		newFeishuButtonElement("详情", "primary",
+		newFeishuButtonElement(i18n.Text("channel.field.detail"), "primary",
 			fmt.Sprintf("%s/feedback/%d", f.cfg.Basic.AdminURL, getUint(msg.Data, "feedback_id"))),
 	})
 }
@@ -126,14 +135,14 @@ func (f *FeishuChannel) rssFeedCard(msg Message) *feishuCard {
 	articles, unread := rssDigest(msg)
 
 	var content strings.Builder
-	fmt.Fprintf(&content, "未读文章：%d 篇\n\n", unread)
+	fmt.Fprintf(&content, i18n.Text("channel.rss.unread")+"\n\n", unread)
 	for i, article := range articles {
 		fmt.Fprintf(&content, "%d. 《[%s](%s)》 %s\n\n", i+1, article.Title, article.Link, article.FriendName)
 	}
 
-	return newFeishuCard("📰 RSS订阅日报", "purple", []any{
+	return newFeishuCard(i18n.Text("channel.rss.title"), "purple", []any{
 		newFeishuMarkdownElement(content.String()),
-		newFeishuButtonElement("查看详情", "primary", f.cfg.Basic.AdminURL+"/rssfeed"),
+		newFeishuButtonElement(i18n.Text("channel.field.viewDetail"), "primary", f.cfg.Basic.AdminURL+"/rssfeed"),
 	})
 }
 
@@ -141,11 +150,11 @@ func (f *FeishuChannel) rssFeedCard(msg Message) *feishuCard {
 func (f *FeishuChannel) fallbackCard(msg Message) *feishuCard {
 	title := msg.Title
 	if title == "" {
-		title = "📢 站点通知"
+		title = i18n.Text("channel.fallback.title")
 	}
 	content := msg.Content
 	if msg.Link != "" {
-		content += fmt.Sprintf("\n\n[查看详情](%s)", msg.Link)
+		content += fmt.Sprintf("\n\n[%s](%s)", i18n.Text("channel.field.viewDetail"), msg.Link)
 	}
 	return newFeishuCard(title, "blue", []any{newFeishuMarkdownElement(content)})
 }
@@ -204,6 +213,11 @@ func defaultCardBody(elements []any) *feishuCardBody {
 // newFeishuMarkdownElement 创建 markdown 元素
 func newFeishuMarkdownElement(content string) *feishuMarkdownElement {
 	return &feishuMarkdownElement{Tag: "markdown", Content: content}
+}
+
+// feishuLink 拼 markdown 链接，链接文字与地址相同
+func feishuLink(url string) string {
+	return fmt.Sprintf("[%s](%s)", url, url)
 }
 
 // newFeishuButtonElement 创建带跳转链接的 button 元素

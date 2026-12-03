@@ -4,7 +4,7 @@
       <div v-if="visible" class="picprose-overlay" @click="handleClose">
         <div class="picprose-editor" @click.stop>
           <header class="editor-header">
-            <span class="app-title">制作封面</span>
+            <span class="app-title">{{ t('coverMaker.title') }}</span>
             <div class="header-right">
               <el-dropdown
                 trigger="click"
@@ -13,11 +13,15 @@
                 @click="handleExportCommand('apply')"
                 :popper-class="'export-dropdown'"
               >
-                应用
+                {{ t('coverMaker.apply') }}
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item command="apply-export">应用并导出</el-dropdown-item>
-                    <el-dropdown-item command="export-only">仅导出</el-dropdown-item>
+                    <el-dropdown-item command="apply-export">{{
+                      t('coverMaker.applyAndExport')
+                    }}</el-dropdown-item>
+                    <el-dropdown-item command="export-only">{{
+                      t('coverMaker.exportOnly')
+                    }}</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -32,7 +36,7 @@
                   <el-tab-pane label="Unsplash" name="unsplash" />
                   <el-tab-pane label="Pixabay" name="pixabay" />
                   <el-tab-pane label="Pexels" name="pexels" />
-                  <el-tab-pane label="上传" name="upload" />
+                  <el-tab-pane :label="t('coverMaker.upload')" name="upload" />
                 </el-tabs>
               </div>
 
@@ -43,7 +47,7 @@
                       <el-icon class="is-loading">
                         <Loading />
                       </el-icon>
-                      <span>加载中...</span>
+                      <span>{{ t('coverMaker.loading') }}</span>
                     </div>
                     <div v-else class="photos-list">
                       <div
@@ -60,7 +64,7 @@
                       <el-icon class="is-loading">
                         <Loading />
                       </el-icon>
-                      <span>加载更多...</span>
+                      <span>{{ t('coverMaker.loadingMore') }}</span>
                     </div>
                   </div>
                 </template>
@@ -77,7 +81,7 @@
                         <el-icon class="upload-icon">
                           <Plus />
                         </el-icon>
-                        <span>拖拽或点击上传</span>
+                        <span>{{ t('coverMaker.dragOrClickUpload') }}</span>
                       </div>
                     </el-upload>
                   </div>
@@ -87,7 +91,7 @@
               <div v-if="imageSource !== 'upload'" class="toolbar-bottom">
                 <el-input
                   v-model="searchQuery"
-                  placeholder="搜索图片..."
+                  :placeholder="t('coverMaker.searchPlaceholder')"
                   @keyup.enter="searchPhotos"
                   clearable
                 >
@@ -104,7 +108,7 @@
                   <el-icon class="empty-icon">
                     <Picture />
                   </el-icon>
-                  <p>上传图片开始创作</p>
+                  <p>{{ t('coverMaker.emptyState') }}</p>
                 </div>
                 <div v-else class="image-canvas" ref="canvasRef" :style="canvasStyle">
                   <img :src="imageUrl" alt="" class="base-image" />
@@ -151,7 +155,7 @@
 
             <aside class="properties-panel">
               <div class="property-group">
-                <label>遮罩层浓度</label>
+                <label>{{ t('coverMaker.overlayOpacity') }}</label>
                 <div style="display: flex; align-items: center; gap: 12px">
                   <el-slider
                     v-model="overlayOpacity"
@@ -166,26 +170,35 @@
                 </div>
               </div>
               <div class="property-group">
-                <label>标题</label>
-                <el-input v-model="textElements.title.text" placeholder="请输入标题" />
+                <label>{{ t('coverMaker.titleField') }}</label>
+                <el-input
+                  v-model="textElements.title.text"
+                  :placeholder="t('coverMaker.titlePlaceholder')"
+                />
               </div>
               <div class="property-group">
-                <label>副标题</label>
-                <el-input v-model="textElements.subtitle.text" placeholder="请输入副标题" />
+                <label>{{ t('coverMaker.subtitleField') }}</label>
+                <el-input
+                  v-model="textElements.subtitle.text"
+                  :placeholder="t('coverMaker.subtitlePlaceholder')"
+                />
               </div>
               <div class="property-group">
-                <label>作者</label>
-                <el-input v-model="textElements.author.text" placeholder="请输入作者名称" />
+                <label>{{ t('coverMaker.authorField') }}</label>
+                <el-input
+                  v-model="textElements.author.text"
+                  :placeholder="t('coverMaker.authorPlaceholder')"
+                />
               </div>
               <div class="property-group">
-                <label>头像</label>
+                <label>{{ t('coverMaker.avatarField') }}</label>
                 <el-upload
                   action="#"
                   :show-file-list="false"
                   :before-upload="handleAvatarUpload"
                   accept="image/*"
                 >
-                  <el-button type="primary">选择图片</el-button>
+                  <el-button type="primary">{{ t('coverMaker.selectImage') }}</el-button>
                 </el-upload>
               </div>
             </aside>
@@ -201,6 +214,7 @@ import { ref, computed, watch, nextTick, onUnmounted } from 'vue';
 import { ElMessage } from 'element-plus';
 import { Close, Plus, Picture, Search, Loading } from '@element-plus/icons-vue';
 import { getSettingGroup } from '@/api/sysconfig';
+import { t } from '@/utils/i18n';
 
 interface TextElement {
   text: string;
@@ -486,10 +500,10 @@ async function searchPhotos() {
       hasMorePhotos.value = photos.length >= perPage.value;
       selectPhoto(photos[0]);
     } else {
-      ElMessage.warning('没有找到相关图片');
+      ElMessage.warning(t('coverMaker.noPhotosFound'));
     }
   } catch (_error) {
-    ElMessage.error('搜索图片失败');
+    ElMessage.error(t('coverMaker.searchFailed'));
   } finally {
     loadingPhotos.value = false;
   }
@@ -516,7 +530,7 @@ async function loadMorePhotos() {
       hasMorePhotos.value = photos.length >= perPage.value;
     }
   } catch (_error) {
-    ElMessage.error('加载更多图片失败');
+    ElMessage.error(t('coverMaker.loadMoreFailed'));
   } finally {
     loadingMore.value = false;
   }
@@ -541,7 +555,7 @@ function handleImageUpload(file: any) {
 
 async function generateImageDataUrl() {
   if (!canvasRef.value || !imageLoaded.value) {
-    ElMessage.warning('请先上传图片');
+    ElMessage.warning(t('coverMaker.imageRequired'));
     return null;
   }
   try {
@@ -657,7 +671,7 @@ async function generateImageDataUrl() {
     }
     return canvas.toDataURL('image/png', 0.95);
   } catch (_error) {
-    ElMessage.error('生成图片失败');
+    ElMessage.error(t('coverMaker.generateFailed'));
     return null;
   }
 }
@@ -668,22 +682,20 @@ const handleExportCommand = async (command: 'apply' | 'apply-export' | 'export-o
   if (command === 'apply') {
     emit('save', dataUrl);
     handleClose();
-    ElMessage.success('封面已应用到文章');
   } else if (command === 'apply-export') {
     emit('save', dataUrl);
     handleClose();
-    ElMessage.success('封面已应用到文章');
     const link = document.createElement('a');
     link.href = dataUrl;
     link.download = `cover-${Date.now()}.png`;
     link.click();
-    ElMessage.success('图片已导出');
+    ElMessage.success(t('coverMaker.imageExported'));
   } else if (command === 'export-only') {
     const link = document.createElement('a');
     link.href = dataUrl;
     link.download = `cover-${Date.now()}.png`;
     link.click();
-    ElMessage.success('图片已导出');
+    ElMessage.success(t('coverMaker.imageExported'));
   }
 };
 

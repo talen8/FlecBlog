@@ -12,6 +12,23 @@
       </div>
     </div>
     <div class="right">
+      <el-dropdown trigger="click" @command="setLanguage">
+        <button type="button" class="language-btn" :title="t('layout.switchLanguage')">
+          <i class="ri-translate-2"></i>
+        </button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-for="meta in LANGUAGES"
+              :key="meta.code"
+              :command="meta.code"
+              :disabled="currentLanguage.code === meta.code"
+            >
+              {{ t(meta.labelKey) }}
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <NotificationBell />
       <el-dropdown trigger="click">
         <span class="user-info">
@@ -27,7 +44,7 @@
             </el-dropdown-item>
             <el-dropdown-item divided @click="handleLogout">
               <el-icon><SwitchButton /></el-icon>
-              <span>退出登录</span>
+              <span>{{ t('layout.logout') }}</span>
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -44,8 +61,10 @@ import { User, SwitchButton, ArrowDown } from '@element-plus/icons-vue';
 import NotificationBell from '@/components/common/NotificationBell.vue';
 import { logout as logoutApi } from '@/api/user';
 import { clearAuthState, getUserInfo } from '@/utils/auth';
+import { getLanguage, LANGUAGES, setLanguage, t } from '@/utils/i18n';
 
 const router = useRouter();
+const currentLanguage = getLanguage();
 const DEFAULT_AVATAR = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
 const nickname = computed(() => getUserInfo()?.nickname || 'Admin');
 const userAvatar = computed(() => getUserInfo()?.avatar || DEFAULT_AVATAR);
@@ -71,10 +90,10 @@ const handleOpenMobileSidebar = () => {
 
 const handleLogout = async () => {
   try {
-    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+    await ElMessageBox.confirm(t('layout.logoutConfirm'), t('layout.logoutTitle'), {
       type: 'warning',
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+      confirmButtonText: t('common.confirm'),
+      cancelButtonText: t('common.cancel'),
     });
 
     try {
@@ -84,7 +103,7 @@ const handleLogout = async () => {
     }
 
     clearAuthState();
-    ElMessage.success('已退出登录');
+    ElMessage.success(t('layout.loggedOut'));
     router.push('/login');
   } catch {}
 };
@@ -148,6 +167,26 @@ const handleLogout = async () => {
   .right {
     display: flex;
     align-items: center;
+
+    .language-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin-right: 8px;
+      border: none;
+      background: transparent;
+      color: #606266;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+
+      &:hover {
+        background-color: #f5f7fa;
+      }
+    }
 
     .user-info {
       display: flex;

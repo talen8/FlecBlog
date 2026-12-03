@@ -4,7 +4,6 @@ import (
 	"flec_blog/internal/model"
 	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/response"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
@@ -18,7 +17,7 @@ func RequireRoles(roles ...model.UserRole) gin.HandlerFunc {
 		// 从上下文中获取用户
 		user, exists := c.Get("user")
 		if !exists {
-			response.Error(c, errcode.NewError(http.StatusUnauthorized, "未找到用户信息"))
+			response.Error(c, errcode.Unauthorized)
 			c.Abort()
 			return
 		}
@@ -26,7 +25,7 @@ func RequireRoles(roles ...model.UserRole) gin.HandlerFunc {
 		// 将接口类型转换为User类型
 		currentUser, ok := user.(*model.User)
 		if !ok {
-			response.Error(c, errcode.NewError(http.StatusInternalServerError, "用户信息类型错误"))
+			response.Error(c, errcode.ServerError)
 			c.Abort()
 			return
 		}
@@ -47,7 +46,7 @@ func RequireRoles(roles ...model.UserRole) gin.HandlerFunc {
 		}
 
 		if !hasRole {
-			response.Error(c, errcode.NewError(http.StatusForbidden, "权限不足，需要管理员权限"))
+			response.Error(c, errcode.PermissionDenied)
 			c.Abort()
 			return
 		}

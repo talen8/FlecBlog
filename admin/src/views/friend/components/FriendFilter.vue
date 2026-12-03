@@ -1,9 +1,18 @@
 <template>
-  <filter-panel v-model="filterForm" title="筛选条件" @reset="handleReset" @close="$emit('close')">
+  <filter-panel
+    v-model="filterForm"
+    :title="t('friend.filterTitle')"
+    @reset="handleReset"
+    @close="$emit('close')"
+  >
     <!-- 第一行：关键词、友链类型、失效状态、审核状态、访问状态、RSS状态、包含截图 -->
     <el-col :span="4">
-      <el-form-item label="关键词">
-        <el-input v-model="filterForm.keyword" placeholder="搜索名称、链接、描述" clearable>
+      <el-form-item :label="t('friend.keyword')">
+        <el-input
+          v-model="filterForm.keyword"
+          :placeholder="t('friend.searchKeywordPlaceholder')"
+          clearable
+        >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -12,10 +21,10 @@
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="友链类型">
+      <el-form-item :label="t('friend.friendType')">
         <el-select
           v-model="filterForm.type_id"
-          placeholder="选择类型"
+          :placeholder="t('friend.selectType')"
           clearable
           style="width: 100%"
         >
@@ -30,74 +39,74 @@
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="失效状态">
+      <el-form-item :label="t('friend.invalidStatus')">
         <el-select
           v-model="filterForm.is_invalid"
-          placeholder="选择失效状态"
+          :placeholder="t('friend.selectInvalidStatus')"
           clearable
           style="width: 100%"
         >
-          <el-option label="已失效" :value="true" />
-          <el-option label="正常" :value="false" />
+          <el-option :label="t('friend.invalidated')" :value="true" />
+          <el-option :label="t('friend.statusNormal')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="审核状态">
+      <el-form-item :label="t('friend.reviewStatus')">
         <el-select
           v-model="filterForm.is_pending"
-          placeholder="选择审核状态"
+          :placeholder="t('friend.selectReviewStatus')"
           clearable
           style="width: 100%"
         >
-          <el-option label="待审核" :value="true" />
-          <el-option label="已通过" :value="false" />
+          <el-option :label="t('friend.tagPending')" :value="true" />
+          <el-option :label="t('friend.approved')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="4">
-      <el-form-item label="访问状态">
+      <el-form-item :label="t('friend.visitStatus')">
         <el-select
           v-model="filterForm.accessible_status"
-          placeholder="选择访问状态"
+          :placeholder="t('friend.selectVisitStatus')"
           clearable
           style="width: 100%"
         >
-          <el-option label="正常" value="normal" />
-          <el-option label="异常" value="abnormal" />
-          <el-option label="忽略检查" value="ignored" />
+          <el-option :label="t('friend.statusNormal')" value="normal" />
+          <el-option :label="t('friend.statusAbnormal')" value="abnormal" />
+          <el-option :label="t('friend.statusIgnored')" value="ignored" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="RSS状态">
+      <el-form-item :label="t('friend.rssStatus')">
         <el-select
           v-model="filterForm.rss_status"
-          placeholder="选择RSS状态"
+          :placeholder="t('friend.selectRssStatus')"
           clearable
           style="width: 100%"
         >
-          <el-option label="无订阅" value="no_rss" />
-          <el-option label="正常订阅" value="normal" />
-          <el-option label="三个月未更新" value="warning" />
-          <el-option label="六个月未更新" value="danger" />
+          <el-option :label="t('friend.rssNone')" value="no_rss" />
+          <el-option :label="t('friend.rssNormal')" value="normal" />
+          <el-option :label="t('friend.rssWarning')" value="warning" />
+          <el-option :label="t('friend.rssDanger')" value="danger" />
         </el-select>
       </el-form-item>
     </el-col>
 
     <el-col :span="3">
-      <el-form-item label="包含截图">
+      <el-form-item :label="t('friend.hasScreenshot')">
         <el-select
           v-model="filterForm.has_screenshot"
-          placeholder="是否添加网站截图"
+          :placeholder="t('friend.hasScreenshotPlaceholder')"
           clearable
           style="width: 100%"
         >
-          <el-option label="有截图" :value="true" />
-          <el-option label="无截图" :value="false" />
+          <el-option :label="t('friend.withScreenshot')" :value="true" />
+          <el-option :label="t('friend.withoutScreenshot')" :value="false" />
         </el-select>
       </el-form-item>
     </el-col>
@@ -111,6 +120,7 @@ import FilterPanel from '@/components/common/FilterPanel.vue';
 import type { FriendQuery } from '@/types/friend';
 import type { FriendType } from '@/types/friend';
 import { getFriendTypes } from '@/api/friend';
+import { t } from '@/utils/i18n';
 
 /**
  * 防抖函数

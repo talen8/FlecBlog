@@ -15,14 +15,14 @@ const errorMsg = ref('');
 const loadEmojis = async () => {
   const emojisUrl = basicConfig.value.emojis;
   if (!emojisUrl) {
-    errorMsg.value = '未配置表情包';
+    errorMsg.value = $t('comment.emojiNotConfigured');
     loading.value = false;
     return;
   }
 
   const groups = await loadEmojiGroups(emojisUrl);
   if (groups.length === 0) {
-    errorMsg.value = '加载表情包失败';
+    errorMsg.value = $t('comment.emojiLoadFailed');
   } else {
     emojiGroups.value = groups;
   }
@@ -41,7 +41,7 @@ onMounted(loadEmojis);
   <div class="emoji-picker">
     <div v-if="loading" class="emoji-state">
       <i class="ri-loader-4-line rotating" />
-      <span>加载中...</span>
+      <span>{{ $t('common.loadingEllipsis') }}</span>
     </div>
 
     <div v-else-if="errorMsg" class="emoji-state">

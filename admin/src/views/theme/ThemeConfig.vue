@@ -2,7 +2,7 @@
   <div class="theme-config">
     <el-card shadow="never">
       <div class="toolbar">
-        <h2>主题配置</h2>
+        <h2>{{ t('theme.title') }}</h2>
         <div class="actions">
           <el-button
             type="primary"
@@ -10,17 +10,17 @@
             :disabled="loading || !canEditTheme || !themeConfig"
             @click="handleSave"
           >
-            保存配置
+            {{ t('theme.saveConfig') }}
           </el-button>
           <el-button :disabled="loading || !themeConfig" @click="() => loadThemeConfig()">
-            重置
+            {{ t('common.reset') }}
           </el-button>
         </div>
       </div>
 
       <el-alert
         v-if="!canEditTheme"
-        title="仅超级管理员可修改主题配置"
+        :title="t('theme.superAdminOnly')"
         type="warning"
         show-icon
         :closable="false"
@@ -34,14 +34,14 @@
           <el-tab-pane
             v-for="group in schemaGroups"
             :key="group.name"
-            :label="group.label || '配置项'"
+            :label="groupLabel(group)"
             :name="groupTabName(group)"
           >
             <el-form label-position="top" :disabled="formDisabled">
               <el-form-item v-for="(field, key) in group.fields" :key="key">
                 <template #label>
                   <span :class="{ 'field-modified': isFieldModified(String(key)) }">{{
-                    field.title || String(key)
+                    fieldTitle(field) || String(key)
                   }}</span>
                   <div v-if="field.description" class="field-desc">
                     {{ field.description }}
@@ -61,14 +61,16 @@
                 <el-select
                   v-else-if="field.type === 'string' && field.enum"
                   v-model="configValues[String(key)]"
-                  :placeholder="field.placeholder || '请选择'"
+                  :placeholder="
+                    fieldPlaceholder(field.placeholder) || t('theme.placeholder.select')
+                  "
                   clearable
                   filterable
                 >
                   <el-option
                     v-for="opt in field.enum"
                     :key="typeof opt === 'object' ? opt.value : String(opt)"
-                    :label="typeof opt === 'object' ? opt.label : String(opt)"
+                    :label="enumLabel(opt)"
                     :value="typeof opt === 'object' ? opt.value : opt"
                   />
                 </el-select>
@@ -83,14 +85,14 @@
                   v-model="configValues[String(key)]"
                   type="date"
                   value-format="YYYY-MM-DD"
-                  placeholder="选择日期"
+                  :placeholder="t('theme.placeholder.selectDate')"
                 />
 
                 <el-time-picker
                   v-else-if="field.format === 'time'"
                   v-model="configValues[String(key)]"
                   value-format="HH:mm:ss"
-                  placeholder="选择时间"
+                  :placeholder="t('theme.placeholder.selectTime')"
                 />
 
                 <el-date-picker
@@ -98,14 +100,14 @@
                   v-model="configValues[String(key)]"
                   type="datetime"
                   value-format="YYYY-MM-DDTHH:mm:ss"
-                  placeholder="选择日期时间"
+                  :placeholder="t('theme.placeholder.selectDateTime')"
                 />
 
                 <ImageUploader
                   v-else-if="field.format === 'image'"
                   :ref="(el: unknown) => setImageUploaderRef(String(key), el)"
                   v-model="configValues[String(key)]"
-                  upload-type="主题图片"
+                  upload-type="theme_image"
                   :width="(field.width || 120) + 'px'"
                   :height="(field.height || 120) + 'px'"
                   :disabled="formDisabled"
@@ -114,7 +116,11 @@
                 <el-input
                   v-else-if="field.format === 'upload'"
                   v-model="configValues[String(key)]"
-                  :placeholder="field.placeholder || field.description || '文件URL'"
+                  :placeholder="
+                    fieldPlaceholder(field.placeholder) ||
+                    field.description ||
+                    t('theme.placeholder.fileUrl')
+                  "
                 >
                   <template #append>
                     <el-upload
@@ -138,7 +144,7 @@
                   v-model="configValues[String(key)]"
                   :fields="buildItemFields(field['x-item-fields'])"
                   :default-item="buildDefaultItem(field['x-item-fields'])"
-                  upload-type="主题图片"
+                  upload-type="theme_image"
                   :disabled="formDisabled"
                 />
 
@@ -147,20 +153,20 @@
                   v-model="configValues[String(key)]"
                   type="textarea"
                   :rows="4"
-                  :placeholder="field.placeholder || ''"
+                  :placeholder="fieldPlaceholder(field.placeholder) || ''"
                 />
 
                 <el-input
                   v-else
                   v-model="configValues[String(key)]"
-                  :placeholder="field.placeholder || ''"
+                  :placeholder="fieldPlaceholder(field.placeholder) || ''"
                   clearable
                 />
               </el-form-item>
             </el-form>
           </el-tab-pane>
 
-          <el-tab-pane label="菜单管理" name="menus">
+          <el-tab-pane :label="t('theme.menuTab')" name="menus">
             <ThemeMenu
               :schema="themeSchema"
               :menus="themeConfig.menus"
@@ -169,7 +175,7 @@
             />
           </el-tab-pane>
 
-          <el-tab-pane label="页面管理" name="pages">
+          <el-tab-pane :label="t('theme.pageTab')" name="pages">
             <ThemePage
               :schema="themeSchema"
               :pages="themeConfig.pages"
@@ -180,7 +186,7 @@
         </el-tabs>
       </template>
 
-      <el-empty v-else description="暂无主题配置" />
+      <el-empty v-else :description="t('theme.empty')" />
     </el-card>
   </div>
 </template>
@@ -197,9 +203,25 @@ import ThemeMenu from './components/ThemeMenu.vue';
 import ThemePage from './components/ThemePage.vue';
 import { getThemeConfig, updateThemeConfig } from '@/api/theme';
 import { uploadFile } from '@/api/file';
-import themeSchema from '@/config/theme.json';
 import type { ThemeConfigResponse, SchemaField, SchemaGroup } from '@/types/theme';
 import { isSuperAdmin } from '@/utils/auth';
+import { getLanguage, t } from '@/utils/i18n';
+
+/** 按语言代码加载主题 schema，新增语言需加 theme.<code>.json */
+const themeSchemas = import.meta.glob<Record<string, unknown>>('@/config/theme.*.json', {
+  eager: true,
+  import: 'default',
+});
+const themeSchema = themeSchemas[`/src/config/theme.${getLanguage().code}.json`];
+
+const groupLabel = (group: SchemaGroup): string => group.label || t('theme.configItem');
+
+const fieldTitle = (field: SchemaField): string => field.title || '';
+
+const fieldPlaceholder = (placeholder?: string): string | undefined => placeholder;
+
+const enumLabel = (opt: string | { label: string; value: string }): string =>
+  typeof opt === 'object' ? opt.label : String(opt);
 
 const route = useRoute();
 const activeTab = ref(
@@ -270,7 +292,18 @@ const buildItemFields = (itemFields: Array<string | Record<string, unknown>>): F
       placeholder: key,
     }));
   }
-  return itemFields as unknown as FieldConfig[];
+  return (itemFields as Array<Record<string, unknown>>).map(raw => {
+    const field = raw as unknown as FieldConfig & {
+      options?: Array<{ label: string; value: string }>;
+    };
+    return {
+      ...field,
+      placeholder: fieldPlaceholder(field.placeholder),
+      ...(field.options
+        ? { options: field.options.map(opt => ({ ...opt, label: enumLabel(opt) })) }
+        : {}),
+    };
+  });
 };
 
 const buildDefaultItem = (
@@ -308,7 +341,7 @@ const collectDefaults = (obj: Record<string, unknown>, out: Record<string, unkno
 const handleSimpleUpload = (key: string, opts: UploadRequestOptions): Promise<void> => {
   const file = opts.file as File;
   if (!file.type.startsWith('image/')) {
-    ElMessage.error('请选择图片文件');
+    ElMessage.error(t('theme.selectImageFile'));
     return Promise.resolve();
   }
   if (pendingPreviews.value[key]) {
@@ -340,7 +373,7 @@ const loadThemeConfig = async () => {
     configValues.value = mergedConfig;
     originalConfigValues.value = { ...mergedConfig };
   } catch (error) {
-    ElMessage.error((error as Error)?.message || '获取主题配置失败');
+    ElMessage.error((error as Error)?.message || t('theme.loadFailed'));
   } finally {
     loading.value = false;
   }
@@ -348,7 +381,7 @@ const loadThemeConfig = async () => {
 
 const handleSave = async () => {
   if (!canEditTheme.value) {
-    ElMessage.warning('仅超级管理员可修改主题配置');
+    ElMessage.warning(t('theme.superAdminOnly'));
     return;
   }
   if (!themeConfig.value) return;
@@ -357,10 +390,10 @@ const handleSave = async () => {
   try {
     for (const [key, file] of Object.entries(pendingUploadFiles.value)) {
       try {
-        const result = await uploadFile(file, '主题图片');
+        const result = await uploadFile(file, 'theme_image');
         configValues.value[key] = result.file_url;
       } catch (_e) {
-        ElMessage.error(`「${file.name}」上传失败`);
+        ElMessage.error(t('theme.uploadFileFailed', { name: file.name }));
         return;
       }
     }
@@ -380,7 +413,7 @@ const handleSave = async () => {
       const results = await Promise.allSettled(uploadPromises);
       const failed = results.filter(r => r.status === 'rejected');
       if (failed.length > 0) {
-        ElMessage.error(`${failed.length} 个图片上传失败，请重试`);
+        ElMessage.error(t('theme.uploadImagesFailed', { count: failed.length }));
         return;
       }
     }
@@ -393,9 +426,9 @@ const handleSave = async () => {
     };
     configValues.value = { ...(updatedConfig as Record<string, unknown>) };
     originalConfigValues.value = { ...(updatedConfig as Record<string, unknown>) };
-    ElMessage.success('主题配置保存成功');
+    ElMessage.success(t('theme.saveSuccess'));
   } catch (error) {
-    ElMessage.error((error as Error)?.message || '主题配置保存失败');
+    ElMessage.error((error as Error)?.message || t('theme.saveFailed'));
   } finally {
     saving.value = false;
   }

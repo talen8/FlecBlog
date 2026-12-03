@@ -6,7 +6,9 @@
 export interface ApiResponse<T = any> {
   code: number;
   message: string;
-  data: T;
+  message_key?: string;
+  request_id?: string;
+  data?: T;
 }
 
 /**

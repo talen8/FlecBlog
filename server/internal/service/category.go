@@ -2,12 +2,13 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
+	"flec_blog/pkg/utils"
 )
 
 // CategoryService 分类服务
@@ -59,7 +60,7 @@ func (s *CategoryService) GetBySlug(ctx context.Context, slug string) (*dto.Cate
 
 	count, err := s.articleRepo.CountByCategory(category.ID, true)
 	if err != nil || count == 0 {
-		return nil, errors.New("分类不存在")
+		return nil, errcode.CategoryNotFound
 	}
 
 	return &dto.CategoryForWebResponse{
@@ -92,8 +93,8 @@ func (s *CategoryService) List(ctx context.Context, page, pageSize int) ([]dto.C
 			Description: category.Description,
 			Count:       int(count),
 			Sort:        category.Sort,
-			CreatedAt:   category.CreatedAt.Format("2006-01-02 15:04:05"),
-			UpdatedAt:   category.UpdatedAt.Format("2006-01-02 15:04:05"),
+			CreatedAt:   category.CreatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
+			UpdatedAt:   category.UpdatedAt.In(utils.SiteLocation()).Format("2006-01-02 15:04:05"),
 		})
 	}
 	return result, total, nil
@@ -106,7 +107,7 @@ func (s *CategoryService) Create(ctx context.Context, category *model.Category) 
 
 	// 检查slug是否已存在
 	if _, err := s.repo.GetBySlug(ctx, category.Slug); err == nil {
-		return errors.New("分类已存在")
+		return errcode.CategoryExists
 	}
 
 	return s.repo.Create(ctx, category)
@@ -119,7 +120,7 @@ func (s *CategoryService) Update(ctx context.Context, id uint, category *model.C
 		category.Slug = category.Name
 		// 检查名称冲突
 		if existingCategory, err := s.repo.GetBySlug(ctx, category.Slug); err == nil && existingCategory.ID != id {
-			return errors.New("分类名称已存在")
+			return errcode.CategoryExists
 		}
 	}
 

@@ -2,13 +2,13 @@ package service
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"time"
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/utils"
 )
 
@@ -89,7 +89,7 @@ func (s *FriendService) UpdateType(ctx context.Context, id uint, req *dto.Update
 	// 检查类型是否存在
 	existingType, err := s.repo.GetTypeByID(ctx, id)
 	if err != nil {
-		return errors.New("友链类型不存在")
+		return errcode.FriendTypeNotFound
 	}
 
 	// 更新字段
@@ -108,7 +108,7 @@ func (s *FriendService) DeleteType(ctx context.Context, id uint) error {
 	// 检查类型是否存在
 	_, err := s.repo.GetTypeByID(ctx, id)
 	if err != nil {
-		return errors.New("友链类型不存在")
+		return errcode.FriendTypeNotFound
 	}
 
 	// 注意：由于外键设置了 ON DELETE SET NULL，删除类型时，关联的友链的 type_id 会被设置为 NULL
@@ -240,7 +240,7 @@ func (s *FriendService) Create(ctx context.Context, req *dto.CreateFriendRequest
 	if req.TypeID != nil {
 		_, err := s.repo.GetTypeByID(ctx, *req.TypeID)
 		if err != nil {
-			return nil, errors.New("指定的友链类型不存在")
+			return nil, errcode.FriendTypeNotFound
 		}
 	}
 
@@ -281,14 +281,14 @@ func (s *FriendService) Update(ctx context.Context, id uint, req *dto.UpdateFrie
 	// 检查友链是否存在
 	existingFriend, err := s.repo.Get(ctx, id)
 	if err != nil {
-		return errors.New("友链不存在")
+		return errcode.FriendNotFound
 	}
 
 	// 如果指定了类型，验证类型是否存在
 	if req.TypeID != nil {
 		_, err := s.repo.GetTypeByID(ctx, *req.TypeID)
 		if err != nil {
-			return errors.New("指定的友链类型不存在")
+			return errcode.FriendTypeNotFound
 		}
 	}
 
@@ -365,7 +365,7 @@ func (s *FriendService) Delete(ctx context.Context, id uint) error {
 	// 检查友链是否存在
 	friend, err := s.repo.Get(ctx, id)
 	if err != nil {
-		return errors.New("友链不存在")
+		return errcode.FriendNotFound
 	}
 
 	if err := s.repo.Delete(ctx, id); err != nil {

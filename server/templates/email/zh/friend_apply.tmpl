@@ -70,7 +70,7 @@ body {
       {{end}}
       <p><strong>网站名称：</strong>{{index .Data "site_name"}}</p>
       <p><strong>网站地址：</strong><a href="{{index .Data `site_url`}}">{{index .Data `site_url`}}</a></p>
-      <p><strong>网站描述：</strong>{{index .Data "description"}}</p>
+      <p><strong>网站描述：</strong>{{index .Data "site_description"}}</p>
     </div>
     <a href="{{.SiteURL}}/admin/friends" class="button">查看申请</a>
   </div>

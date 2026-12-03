@@ -1,5 +1,13 @@
 package dto
 
+type HealthStatus string
+
+const (
+	HealthOK           HealthStatus = "ok"
+	HealthError        HealthStatus = "error"
+	HealthUnconfigured HealthStatus = "unconfigured"
+)
+
 // SystemStaticInfo 系统静态信息
 type SystemStaticInfo struct {
 	CPUCore  int    `json:"cpu_core"`
@@ -16,28 +24,28 @@ type SystemStaticInfo struct {
 	DiskTotal   uint64 `json:"disk_total"`
 	DbTables    int64  `json:"db_tables"`
 
-	StorageStatus string `json:"storage_status"`
-	EmailStatus   string `json:"email_status"`
-	PanelStatus   string `json:"panel_status"`
+	StorageStatus HealthStatus `json:"storage_status"`
+	EmailStatus   HealthStatus `json:"email_status"`
+	PanelStatus   HealthStatus `json:"panel_status"`
 
 	AppVersion string `json:"app_version"`
 }
 
 // SystemDynamicInfo 系统动态信息
 type SystemDynamicInfo struct {
-	CPUUsage        float64 `json:"cpu_usage"`
-	Load1           float64 `json:"load_1"`
-	Load5           float64 `json:"load_5"`
-	Load15          float64 `json:"load_15"`
-	MemoryUsed      uint64  `json:"memory_used"`
-	MemoryAvailable uint64  `json:"memory_available"`
-	SwapUsed        uint64  `json:"swap_used"`
-	HostUptime      int64   `json:"host_uptime"`
-	DiskUsed        uint64  `json:"disk_used"`
-	DiskFree        uint64  `json:"disk_free"`
-	DbStatus        string  `json:"db_status"`
-	DbSize          int64   `json:"db_size"`
-	DbConnCount     int     `json:"db_conn_count"`
+	CPUUsage        float64      `json:"cpu_usage"`
+	Load1           float64      `json:"load_1"`
+	Load5           float64      `json:"load_5"`
+	Load15          float64      `json:"load_15"`
+	MemoryUsed      uint64       `json:"memory_used"`
+	MemoryAvailable uint64       `json:"memory_available"`
+	SwapUsed        uint64       `json:"swap_used"`
+	HostUptime      int64        `json:"host_uptime"`
+	DiskUsed        uint64       `json:"disk_used"`
+	DiskFree        uint64       `json:"disk_free"`
+	DbStatus        HealthStatus `json:"db_status"`
+	DbSize          int64        `json:"db_size"`
+	DbConnCount     int          `json:"db_conn_count"`
 
 	VersionLatestVersion  string `json:"version_latest_version"`
 	VersionLastCheckError string `json:"version_last_check_error"`

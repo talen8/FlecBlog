@@ -19,12 +19,16 @@ export function useCategory(slug: MaybeRefOrGetter<string>) {
 export function useCategories() {
   const categories = useState<Category[]>('categories', () => []);
 
-  useAsyncData('categories-fetch', async () => {
-    if (categories.value.length > 0) return categories.value;
-    const { list } = await getCategories();
-    categories.value = list ?? [];
-    return categories.value;
-  });
+  useAsyncData(
+    'categories-fetch',
+    async () => {
+      if (categories.value.length > 0) return categories.value;
+      const { list } = await getCategories();
+      categories.value = list ?? [];
+      return categories.value;
+    },
+    { dedupe: 'defer' }
+  );
 
   return { categories };
 }

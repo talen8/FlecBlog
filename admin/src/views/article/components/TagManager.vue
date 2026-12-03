@@ -1,44 +1,59 @@
 <template>
   <el-dialog
     v-model="visible"
-    title="标签管理"
+    :title="t('tag.managerTitle')"
     width="90%"
     style="max-width: 600px"
     :align-center="true"
   >
     <el-table v-loading="loading" :data="list" style="margin: 20px 0" max-height="350">
-      <el-table-column prop="name" label="标签名称" min-width="100" show-overflow-tooltip />
-      <el-table-column prop="description" label="描述" min-width="120" show-overflow-tooltip />
-      <el-table-column prop="count" label="文章数" width="80" align="center" />
-      <el-table-column label="操作" width="100" align="center" fixed="right">
+      <el-table-column prop="name" :label="t('tag.name')" min-width="100" show-overflow-tooltip />
+      <el-table-column
+        prop="description"
+        :label="t('tag.description')"
+        min-width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column prop="count" :label="t('tag.articleCount')" width="80" align="center" />
+      <el-table-column :label="t('tag.actions')" width="110" align="center" fixed="right">
         <template #header>
-          <el-button type="primary" plain size="small" @click="openForm()">新增</el-button>
+          <el-button type="primary" plain size="small" @click="openForm()">{{
+            t('common.create')
+          }}</el-button>
         </template>
         <template #default="{ row }">
-          <el-button type="primary" link size="small" @click="openForm(row)">编辑</el-button>
-          <el-button type="danger" link size="small" @click="remove(row)">删除</el-button>
+          <el-button type="primary" link size="small" @click="openForm(row)">{{
+            t('tag.edit')
+          }}</el-button>
+          <el-button type="danger" link size="small" @click="remove(row)">{{
+            t('tag.delete')
+          }}</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <el-dialog
       v-model="formVisible"
-      :title="current.id ? '编辑' : '新增'"
+      :title="current.id ? t('tag.edit') : t('common.create')"
       width="90%"
       style="max-width: 400px"
       append-to-body
     >
       <el-form :model="current" label-width="80px">
-        <el-form-item label="名称" required>
-          <el-input v-model="current.name" placeholder="请输入标签名称" />
+        <el-form-item :label="t('tag.formName')" required>
+          <el-input v-model="current.name" :placeholder="t('tag.namePlaceholder')" />
         </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="current.description" type="textarea" placeholder="请输入描述" />
+        <el-form-item :label="t('tag.description')">
+          <el-input
+            v-model="current.description"
+            type="textarea"
+            :placeholder="t('tag.descriptionPlaceholder')"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" @click="save">确定</el-button>
+        <el-button @click="formVisible = false">{{ t('common.cancel') }}</el-button>
+        <el-button type="primary" @click="save">{{ t('common.confirm') }}</el-button>
       </template>
     </el-dialog>
   </el-dialog>
@@ -49,6 +64,7 @@ import { ref, computed, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getTags, createTag, updateTag, deleteTag } from '@/api/tag';
 import type { Tag } from '@/types/tag';
+import { t } from '@/utils/i18n';
 
 const props = defineProps<{ modelValue: boolean }>();
 
@@ -81,7 +97,7 @@ async function loadData() {
     const res = await getTags();
     list.value = res.list;
   } catch (_error) {
-    ElMessage.error('加载标签列表失败');
+    ElMessage.error(t('tag.loadFailed'));
   } finally {
     loading.value = false;
   }
@@ -99,16 +115,15 @@ function openForm(row?: Tag) {
 
 async function remove(row: Tag) {
   try {
-    await ElMessageBox.confirm('确定要删除这个标签吗？');
+    await ElMessageBox.confirm(t('tag.deleteConfirm'));
     await deleteTag(row.id);
     await loadData();
-    ElMessage.success('删除成功');
   } catch {}
 }
 
 async function save() {
   if (!current.value.name?.trim()) {
-    return ElMessage.warning('请输入标签名称');
+    return ElMessage.warning(t('tag.nameRequired'));
   }
 
   loading.value = true;
@@ -120,9 +135,8 @@ async function save() {
     }
     await loadData();
     formVisible.value = false;
-    ElMessage.success('保存成功');
   } catch (_error) {
-    ElMessage.error('保存失败');
+    ElMessage.error(t('tag.saveFailed'));
   } finally {
     loading.value = false;
   }

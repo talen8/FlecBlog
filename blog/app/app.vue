@@ -39,6 +39,7 @@ onMounted(() => {
 // SEO Meta
 useSeoMeta({
   // Open Graph
+  ogLocale: () => getLanguage().localeTag,
   ogTitle: () => basicConfig.value.title,
   ogDescription: () => basicConfig.value.description,
   ogImage: () => basicConfig.value.favicon,

@@ -12,6 +12,7 @@ import {
   getOAuthBindUrl,
 } from './api/auth';
 import { getUserProfile } from './api/user';
+import { waitUserInfo } from './useUser';
 
 // ============ Token 管理 ============
 
@@ -144,7 +145,7 @@ export function useBindEmail() {
   ): Promise<boolean> => {
     if (!isLoggedIn.value) return false;
 
-    let user = userInfo;
+    let user = userInfo ?? (await waitUserInfo());
     if (!user) {
       try {
         user = await getUserProfile();
