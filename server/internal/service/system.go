@@ -69,6 +69,9 @@ func NewSystemService(db *gorm.DB, uploadManager *upload.Manager, emailClient *e
 
 // StartRegistration 启动时注册到 Panel（非阻塞）
 func (s *SystemService) StartRegistration() {
+	if !panel.Enabled() {
+		return
+	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()

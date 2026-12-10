@@ -69,6 +69,12 @@ func IsOfficialBuild() bool {
 	return apiKey != ""
 }
 
+// Enabled 判断是否启用 Panel 注册
+func Enabled() bool {
+	value := strings.ToLower(strings.TrimSpace(os.Getenv("PANEL_ENABLED")))
+	return value != "false" && value != "0"
+}
+
 // isPlaceholderDomain 判断主机名是否为占位域名（通配规则：任一标签包含 domain 或 example，如 yourdomain.com、example.top）
 func isPlaceholderDomain(host string) bool {
 	for _, label := range strings.Split(host, ".") {
