@@ -25,6 +25,8 @@ tmp/
 .cache/
 flec_blog
 .wrangler/
+panel/public/
+panel/web/src/components.d.ts
 
 # 日志
 logs/

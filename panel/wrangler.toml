@@ -1,6 +1,6 @@
 name = "flec-panel"
-main = "src/app.ts"
-compatibility_date = "2024-05-01"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
 
 [assets]
 directory = "public"
@@ -10,9 +10,6 @@ binding = "ASSETS"
 binding = "DB"
 database_name = "flec-panel-d1"
 database_id = "b39b8f3d-1734-498a-a3aa-ad05b1356ea7"
-
-[triggers]
-crons = ["0 * * * *"]
 
 [[routes]]
 pattern = "panel.flec.top"
