@@ -85,7 +85,10 @@
     >
       <t-form :data="editForm" label-align="top">
         <t-form-item label="状态" name="banned">
-          <t-select v-model="editForm.banned" :options="banOptions" />
+          <t-select
+            v-model="editForm.banned"
+            :options="[{ label: '正常', value: 0 }, { label: '封禁', value: 1 }]"
+          />
         </t-form-item>
         <t-form-item label="备注" name="remark">
           <t-textarea v-model="editForm.remark" :autosize="{ minRows: 3, maxRows: 8 }" />
@@ -97,7 +100,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import type { PrimaryTableCol, SelectOption } from 'tdesign-vue-next'
+import type { PrimaryTableCol } from 'tdesign-vue-next'
 import { getRegistration, listRegistrations, updateRegistration } from '@/api'
 import { notifyError, notifySuccess, runWithFlag, usePagedRows } from '@/composables'
 import type { BanStatus, Registration, SiteUrlHistoryEntry } from '@/types'
@@ -123,22 +126,7 @@ const detail = ref<Registration | null>(null)
 const editVisible = ref(false)
 const saving = ref(false)
 const editingId = ref<number | null>(null)
-const editForm = reactive<{ banned: BanStatus; remark: string }>({ banned: 0, remark: '' })
-
-const banOptions: SelectOption[] = [
-  { label: '正常', value: 0 },
-  { label: '封禁', value: 1 },
-  { label: '已解封', value: 2 },
-]
-
-function parseJson<T>(raw: string | undefined | null, fallback: T): T {
-  if (!raw) return fallback
-  try {
-    return JSON.parse(raw) as T
-  } catch {
-    return fallback
-  }
-}
+const editForm = reactive<{ banned: 0 | 1; remark: string }>({ banned: 0, remark: '' })
 
 /** 列表中的站点展示：去掉协议与 API 路径后缀 */
 function displaySite(url: string): string {
@@ -147,13 +135,13 @@ function displaySite(url: string): string {
 }
 
 function banLabel(status: BanStatus): string {
-  return banOptions.find((option) => 'value' in option && option.value === status)?.label ?? '正常'
+  return status === 1 ? '封禁' : '正常'
 }
 
 const rows = computed<RegistrationRow[]>(() =>
   registrations.value.map((item) => ({
     ...item,
-    historyCount: parseJson<SiteUrlHistoryEntry[]>(item.site_url_history, []).length,
+    historyCount: item.site_url_history.length,
   }))
 )
 const columns: PrimaryTableCol[] = [
@@ -199,7 +187,7 @@ const historyRows = computed<HistoryRow[]>(() => {
       last_seen: '至今',
     })
   }
-  parseJson<SiteUrlHistoryEntry[]>(item.site_url_history, []).forEach((entry, index) => {
+  item.site_url_history.forEach((entry, index) => {
     result.push({ ...entry, key: `history-${index}` })
   })
   return result
@@ -223,7 +211,7 @@ async function openEdit(id: number) {
   try {
     const item = await getRegistration(id)
     editingId.value = item.id
-    editForm.banned = item.banned
+    editForm.banned = item.banned === 1 ? 1 : 0
     editForm.remark = item.remark || ''
     editVisible.value = true
   } catch (error) {

@@ -3,6 +3,16 @@ import { ApiError, isValidSiteUrl, nowSql, parseJson, updateRow } from '../utils
 
 type RegisterResult = { status: 'ok' } | { client_key: string }
 
+/** 管理端输出：站点历史由 JSON 文本拆成数组 */
+type AdminRegistration = Omit<Registration, 'site_url_history'> & {
+  site_url_history: SiteUrlHistoryEntry[]
+}
+
+/** 将数据库行转为管理端输出：站点历史拆成数组 */
+function toAdminRegistration(row: Registration): AdminRegistration {
+  return { ...row, site_url_history: parseJson<SiteUrlHistoryEntry[]>(row.site_url_history, []) }
+}
+
 /** 计算站点地址变更后的历史：旧地址补 last_seen，新地址补 first_seen/last_seen */
 export function appendSiteUrlHistory(reg: Registration, nextUrl: string, now: string): string {
   const history = parseJson<SiteUrlHistoryEntry[]>(reg.site_url_history, [])
@@ -35,24 +45,30 @@ export async function findByClientKey(env: Env, clientKey: string): Promise<Regi
 }
 
 /** 按 ID 查询部署注册信息 */
-export async function findById(env: Env, id: string): Promise<Registration | null> {
-  return env.DB.prepare('SELECT * FROM registrations WHERE id = ?')
+export async function findById(env: Env, id: string): Promise<AdminRegistration | null> {
+  const row = await env.DB.prepare('SELECT * FROM registrations WHERE id = ?')
     .bind(id)
     .first<Registration>()
+  return row ? toAdminRegistration(row) : null
 }
 
 /** 按最后活跃时间倒序分页列出部署 */
 export async function listRegistrations(
   env: Env,
   query: PageQuery
-): Promise<PageResult<Registration>> {
+): Promise<PageResult<AdminRegistration>> {
   const [page, count] = await Promise.all([
     env.DB.prepare('SELECT * FROM registrations ORDER BY last_seen_at DESC LIMIT ? OFFSET ?')
       .bind(query.limit, query.offset)
       .all<Registration>(),
     env.DB.prepare('SELECT COUNT(*) AS total FROM registrations').first<{ total: number }>(),
   ])
-  return { items: page.results, total: count?.total ?? 0, limit: query.limit, offset: query.offset }
+  return {
+    items: page.results.map(toAdminRegistration),
+    total: count?.total ?? 0,
+    limit: query.limit,
+    offset: query.offset,
+  }
 }
 
 /** 注册或心跳：已有 client_key 走心跳，否则按站点地址复用或新建注册，返回结构保持不变 */
@@ -139,7 +155,7 @@ export async function touchClientActivity(
 export async function updateRegistration(
   env: Env,
   id: string,
-  patch: { banned?: number; remark?: string }
+  patch: { banned?: 0 | 1; remark?: string }
 ): Promise<void> {
   const updated = await updateRow(env, 'registrations', { column: 'id', value: id }, patch)
   if (updated === 0) throw new ApiError(400, 'No fields to update')

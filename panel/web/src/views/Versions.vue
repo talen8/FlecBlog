@@ -25,6 +25,7 @@
         <div class="push-cell">
           <t-switch
             :value="row.enabled"
+            :custom-value="[1, 0]"
             :loading="switchingVersion === row.version"
             :before-change="() => onToggle(row)"
           />
@@ -127,7 +128,7 @@ async function onSync() {
 async function onToggle(row: Version): Promise<boolean> {
   switchingVersion.value = row.version
   try {
-    await updateVersion(row.version, { enabled: !row.enabled })
+    await updateVersion(row.version, { enabled: row.enabled === 1 ? 0 : 1 })
     notifySuccess(row.enabled ? '已取消推送' : '已推送')
     await load()
     return true

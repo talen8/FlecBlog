@@ -1,20 +1,10 @@
-/** 后端返回的版本行（enabled 为 0/1） */
-export interface VersionRow {
-  id: number
-  version: string
-  date: string
-  changes: string
-  enabled: 0 | 1
-  created_at?: string
-}
-
-/** 前端使用的版本（enabled 归一化为 boolean） */
+/** 前端使用的版本（enabled 为 0/1） */
 export interface Version {
   id: number
   version: string
   date: string
   changes: string
-  enabled: boolean
+  enabled: 0 | 1
   created_at?: string
 }
 
@@ -30,12 +20,12 @@ export interface Announcement {
 /** banned: 0 正常 / 1 封禁 / 2 已解封 */
 export type BanStatus = 0 | 1 | 2
 
-/** 部署注册信息，site_url_history 为 JSON 字符串 */
+/** 部署注册信息，site_url_history 为站点地址历史数组 */
 export interface Registration {
   id: number
   client_key: string
   site_url: string
-  site_url_history: string
+  site_url_history: SiteUrlHistoryEntry[]
   version: string
   first_seen_at: string
   last_seen_at: string
@@ -92,11 +82,11 @@ export interface AppSettings {
 export interface VersionUpdatePayload {
   date?: string
   changes?: string
-  enabled?: boolean
+  enabled?: 0 | 1
 }
 
 /** 部署更新请求体 */
 export interface RegistrationUpdatePayload {
-  banned: BanStatus
+  banned: 0 | 1
   remark: string
 }

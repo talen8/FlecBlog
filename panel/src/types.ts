@@ -57,7 +57,7 @@ export interface SiteUrlHistoryEntry {
 export interface VersionPatch {
   date?: string
   changes?: string
-  enabled?: boolean
+  enabled?: 0 | 1
 }
 
 /** 管理端维护的系统设置 */

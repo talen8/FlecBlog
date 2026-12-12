@@ -7,7 +7,6 @@ import type {
   Registration,
   RegistrationUpdatePayload,
   Version,
-  VersionRow,
   VersionUpdatePayload,
 } from '@/types'
 
@@ -80,11 +79,6 @@ export const put = <T>(path: string, body: unknown): Promise<T> =>
 
 export const del = <T>(path: string): Promise<T> => request<T>(path, { method: 'DELETE' })
 
-/** 后端 enabled 为 0/1，归一化为前端使用的 boolean */
-function normalize(row: VersionRow): Version {
-  return { ...row, enabled: row.enabled === 1 || (row.enabled as unknown) === true }
-}
-
 /** 构造分页查询串 */
 function pageParams({ limit, offset }: { limit: number; offset: number }): string {
   return new URLSearchParams({ limit: String(limit), offset: String(offset) }).toString()
@@ -93,8 +87,7 @@ function pageParams({ limit, offset }: { limit: number; offset: number }): strin
 /** 版本列表（管理端，分页，含未推送版本） */
 export async function listVersions(query: PageQuery = {}): Promise<PageResult<Version>> {
   const { limit = 20, offset = 0 } = query
-  const data = await get<PageResult<VersionRow>>(`/admin/versions?${pageParams({ limit, offset })}`)
-  return { ...data, items: (data.items || []).map(normalize) }
+  return get<PageResult<Version>>(`/admin/versions?${pageParams({ limit, offset })}`)
 }
 
 /** 从 GitHub Releases 同步新版本，返回新增数量 */

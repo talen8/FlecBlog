@@ -52,7 +52,7 @@ export async function updateVersion(env: Env, version: string, patch: VersionPat
     {
       date: patch.date,
       changes: patch.changes,
-      enabled: patch.enabled === undefined ? undefined : patch.enabled ? 1 : 0,
+      enabled: patch.enabled,
     }
   )
   if (updated === 0) throw new ApiError(400, 'No fields')

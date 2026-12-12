@@ -91,7 +91,7 @@ registrationsAdmin.get('/:id', async (c) => {
 })
 
 registrationsAdmin.put('/:id', async (c) => {
-  const body = await c.req.json<{ banned?: number; remark?: string }>()
+  const body = await c.req.json<{ banned?: 0 | 1; remark?: string }>()
   await updateRegistration(c.env, c.req.param('id'), body)
   return c.json({ status: 'ok' })
 })
