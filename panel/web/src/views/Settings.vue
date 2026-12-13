@@ -2,16 +2,18 @@
   <section class="page-container">
     <header class="page-header">
       <h1>系统设置</h1>
+      <t-button theme="primary" :loading="saving" @click="onSave">保存</t-button>
     </header>
 
-    <t-card :bordered="false" class="settings-card">
-      <t-loading :loading="loading" size="small">
-        <t-form
-          :data="form"
-          :label-width="140"
-          label-align="right"
-        >
-          <t-form-item label="GitHub 仓库" name="github_repo" tips="Release 在版本管理页手动同步">
+    <t-loading :loading="loading" size="small">
+      <t-form
+        :data="form"
+        :label-width="140"
+        label-align="right"
+        class="settings-form"
+      >
+        <t-card :bordered="false" title="GitHub">
+          <t-form-item label="GitHub 仓库" name="github_repo" tips="用于同步 GitHub Release 的仓库">
             <t-input v-model="form.github_repo" placeholder="owner/repo" autocomplete="off" />
           </t-form-item>
           <t-form-item label="GitHub Token" name="github_token" tips="可选，用于提高 API 速率限制">
@@ -22,13 +24,13 @@
               autocomplete="off"
             />
           </t-form-item>
+        </t-card>
 
-          <t-divider />
-
+        <t-card :bordered="false" title="AI 服务">
           <t-form-item
-            label="AI 接口地址"
+            label="接口地址"
             name="ai_base_url"
-            tips="OpenAI 兼容接口，如 https://api.openai.com/v1"
+            tips="OpenAI 兼容接口地址"
           >
             <t-input
               v-model="form.ai_base_url"
@@ -36,7 +38,7 @@
               autocomplete="off"
             />
           </t-form-item>
-          <t-form-item label="AI 密钥" name="ai_api_key" tips="配置后客户端即可使用 AI 能力">
+          <t-form-item label="密钥" name="ai_api_key" tips="配置后客户端即可使用 AI 能力">
             <t-input
               v-model="form.ai_api_key"
               type="password"
@@ -44,12 +46,12 @@
               autocomplete="off"
             />
           </t-form-item>
-          <t-form-item label="AI 模型" name="ai_model" tips="如 gpt-4o-mini">
+          <t-form-item label="模型" name="ai_model" tips="OpenAI 兼容接口使用的模型名称">
             <t-input v-model="form.ai_model" placeholder="gpt-4o-mini" autocomplete="off" />
           </t-form-item>
+        </t-card>
 
-          <t-divider />
-
+        <t-card :bordered="false" title="Telegram 存储">
           <t-form-item
             label="Bot Token"
             name="telegram_bot_token"
@@ -73,13 +75,9 @@
               autocomplete="off"
             />
           </t-form-item>
-        </t-form>
-      </t-loading>
-
-      <div class="settings-footer">
-        <t-button theme="primary" :loading="saving" @click="onSave">保存</t-button>
-      </div>
-    </t-card>
+        </t-card>
+      </t-form>
+    </t-loading>
   </section>
 </template>
 
@@ -121,11 +119,9 @@ onMounted(load)
 </script>
 
 <style scoped>
-.settings-card {
-  max-width: 640px;
-}
-
-.settings-footer {
-  margin-top: 8px;
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 </style>

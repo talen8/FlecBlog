@@ -59,7 +59,7 @@ const { rows, loading, pagination, load, onPageChange } = usePagedRows<FileItem>
 )
 
 const columns: PrimaryTableCol[] = [
-  { colKey: 'file_name', title: '文件名', width: 240, ellipsis: true },
+  { colKey: 'file_name', title: '文件名', width: 280, ellipsis: true },
   { colKey: 'mime_type', title: '类型', width: 180, ellipsis: true },
   { colKey: 'size', title: '大小', width: 110 },
   { colKey: 'created_at', title: '上传时间', width: 180 },

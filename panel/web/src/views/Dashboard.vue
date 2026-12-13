@@ -41,23 +41,28 @@
 
     <section class="preview-card">
       <header class="preview-card__header">
-        <h2>最新公告</h2>
-        <t-button size="small" variant="outline" @click="router.push('/announcements')">
+        <h2>最新部署</h2>
+        <t-button size="small" variant="outline" @click="router.push('/registrations')">
           查看全部
         </t-button>
       </header>
       <t-table
-        :columns="announcementColumns"
-        :data="recentAnnouncements"
+        :columns="registrationColumns"
+        :data="recentRegistrations"
         :loading="loading"
         row-key="id"
-        empty="暂无公告"
+        empty="暂无部署"
       >
-        <template #content="{ row }">
-          <span class="ellipsis-cell">{{ row.content }}</span>
+        <template #site_url="{ row }">
+          <span :title="row.site_url">{{ row.site_url }}</span>
         </template>
-        <template #created_at="{ row }">
-          {{ formatShanghaiTime(row.created_at) }}
+        <template #banned="{ row }">
+          <t-tag :theme="row.banned === 1 ? 'danger' : 'success'" variant="light">
+            {{ row.banned === 1 ? '封禁' : '正常' }}
+          </t-tag>
+        </template>
+        <template #last_seen_at="{ row }">
+          {{ formatShanghaiTime(row.last_seen_at) }}
         </template>
       </t-table>
     </section>
@@ -70,7 +75,7 @@ import { useRouter } from 'vue-router'
 import type { PrimaryTableCol } from 'tdesign-vue-next'
 import { listAnnouncements, listRegistrations, listUsage, listVersions } from '@/api'
 import { notifyError } from '@/composables'
-import type { Announcement } from '@/types/announcements'
+import type { RegistrationResponse } from '@/types/registrations'
 import type { Version } from '@/types/versions'
 import { formatShanghaiTime } from '@/utils'
 
@@ -79,7 +84,7 @@ defineOptions({ name: 'DashboardView' })
 const router = useRouter()
 
 const recentVersions = ref<Version[]>([])
-const recentAnnouncements = ref<Announcement[]>([])
+const recentRegistrations = ref<RegistrationResponse[]>([])
 const versionCount = ref(0)
 const announcementCount = ref(0)
 const instanceCount = ref(0)
@@ -100,10 +105,11 @@ const versionColumns: PrimaryTableCol[] = [
   { colKey: 'enabled', title: '状态', width: 110 },
 ]
 
-const announcementColumns: PrimaryTableCol[] = [
-  { colKey: 'title', title: '标题', width: 200 },
-  { colKey: 'content', title: '内容', ellipsis: true },
-  { colKey: 'created_at', title: '时间', width: 180 },
+const registrationColumns: PrimaryTableCol[] = [
+  { colKey: 'site_url', title: '站点', ellipsis: true },
+  { colKey: 'version', title: '版本', width: 100 },
+  { colKey: 'banned', title: '状态', width: 100 },
+  { colKey: 'last_seen_at', title: '最后活跃', width: 180 },
 ]
 
 async function load() {
@@ -112,14 +118,14 @@ async function load() {
   try {
     const [versions, announcements, registrations, usage] = await Promise.all([
       listVersions({ limit: 5, offset: 0 }),
-      listAnnouncements({ limit: 3, offset: 0 }),
-      listRegistrations({ limit: 1, offset: 0 }),
+      listAnnouncements({ limit: 1, offset: 0 }),
+      listRegistrations({ limit: 4, offset: 0 }),
       listUsage({ limit: 1 }),
     ])
     recentVersions.value = versions.items
     versionCount.value = versions.total
-    recentAnnouncements.value = announcements.items
     announcementCount.value = announcements.total
+    recentRegistrations.value = registrations.items
     instanceCount.value = registrations.total
     usageCount.value = usage.total
   } catch (error) {
@@ -158,9 +164,5 @@ onMounted(load)
 .preview-card__header h2 {
   margin: 0;
   font-size: 15px;
-}
-
-.ellipsis-cell {
-  max-width: 420px;
 }
 </style>
