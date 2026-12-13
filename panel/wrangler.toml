@@ -1,4 +1,4 @@
-name = "flec-panel"
+name = "flecpanel"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
@@ -11,8 +11,8 @@ command = "npm run build"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "flec-panel-d1"
-database_id = "b39b8f3d-1734-498a-a3aa-ad05b1356ea7"
+database_name = "flecpanel-d1"
+database_id = "4d675bad-f3bd-4781-a342-5165a9a47cd2"
 
 [[routes]]
 pattern = "panel.flec.top"
