@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -21,7 +22,24 @@ const defaultBaseURL = "https://panel.flec.top"
 var apiKey string
 
 // currentClientKey 用于跨实例共享 client_key
-var currentClientKey string
+var (
+	currentClientKey string
+	clientKeyMu      sync.RWMutex
+)
+
+// setCurrentClientKey 更新全局 client_key
+func setCurrentClientKey(key string) {
+	clientKeyMu.Lock()
+	currentClientKey = key
+	clientKeyMu.Unlock()
+}
+
+// getCurrentClientKey 读取全局 client_key
+func getCurrentClientKey() string {
+	clientKeyMu.RLock()
+	defer clientKeyMu.RUnlock()
+	return currentClientKey
+}
 
 // Client Panel API 客户端
 type Client struct {
@@ -48,7 +66,7 @@ func (c *Client) SetClientKey(key string) {
 		c.ExtraHeaders = make(map[string]string)
 	}
 	c.ExtraHeaders["X-Client-Key"] = key
-	currentClientKey = key
+	setCurrentClientKey(key)
 }
 
 // ClientKey 获取当前 client_key
@@ -61,7 +79,7 @@ func (c *Client) ClientKey() string {
 
 // CurrentClientKey 获取全局最新的 client_key
 func CurrentClientKey() string {
-	return currentClientKey
+	return getCurrentClientKey()
 }
 
 // IsOfficialBuild 判断是否为官方构建版本
@@ -157,7 +175,7 @@ func (c *Client) Register(ctx context.Context, siteURL, version string) error {
 	}
 	if result.ClientKey != "" {
 		c.ExtraHeaders["X-Client-Key"] = result.ClientKey
-		currentClientKey = result.ClientKey
+		setCurrentClientKey(result.ClientKey)
 	}
 	return nil
 }
@@ -222,6 +240,12 @@ func (c *Client) setCommonHeaders(req *http.Request) {
 	}
 	for k, v := range c.ExtraHeaders {
 		req.Header.Set(k, v)
+	}
+	// 未显式设置时回退到全局 client_key
+	if req.Header.Get("X-Client-Key") == "" {
+		if key := getCurrentClientKey(); key != "" {
+			req.Header.Set("X-Client-Key", key)
+		}
 	}
 	req.Header.Set("User-Agent", "FlecBlog-PanelClient")
 }
