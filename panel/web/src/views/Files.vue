@@ -14,6 +14,7 @@
       empty="暂无文件"
       table-layout="fixed"
       :pagination="pagination"
+      @filter-change="onFilterChange"
       @page-change="onPageChange"
     >
       <template #size="{ row }">
@@ -21,6 +22,9 @@
       </template>
       <template #created_at="{ row }">
         {{ formatShanghaiTime(row.created_at) }}
+      </template>
+      <template #site_url="{ row }">
+        <span :title="row.site_url">{{ displaySite(row.site_url) }}</span>
       </template>
       <template #url="{ row }">
         <t-link :href="row.url" target="_blank" rel="noopener noreferrer">
@@ -53,19 +57,34 @@ import { formatShanghaiTime } from '@/utils'
 
 defineOptions({ name: 'FilesView' })
 
-const { rows, loading, pagination, load, onPageChange } = usePagedRows<FileItem>(
-  (query) => listFiles(query),
+const { rows, loading, pagination, load, reload, onPageChange } = usePagedRows<FileItem>(
+  (query) => listFiles(query, filters),
   { pageSize: 50 }
 )
+const filters = { mime_type: '', site: '' }
+
+/** 服务端筛选 */
+function onFilterChange(value: Record<string, unknown>) {
+  filters.mime_type = String(value.mime_type ?? '')
+  filters.site = String(value.site_url ?? '')
+  reload()
+}
 
 const columns: PrimaryTableCol[] = [
   { colKey: 'file_name', title: '文件名', width: 280, ellipsis: true },
-  { colKey: 'mime_type', title: '类型', width: 180, ellipsis: true },
+  { colKey: 'mime_type', title: '类型', width: 180, ellipsis: true, filter: { type: 'input' } },
+  { colKey: 'site_url', title: '站点', width: 200, ellipsis: true, filter: { type: 'input' } },
   { colKey: 'size', title: '大小', width: 110 },
   { colKey: 'created_at', title: '上传时间', width: 180 },
   { colKey: 'url', title: '访问地址', ellipsis: true },
   { colKey: 'operations', title: '操作', width: 160, fixed: 'right' },
 ]
+
+/** 站点展示 */
+function displaySite(url: string): string {
+  if (!url) return '—'
+  return url.replace(/^https?:\/\//, '').replace(/\/api\/v\d+.*$/, '')
+}
 
 /** 格式化文件大小 */
 function formatSize(size: number): string {

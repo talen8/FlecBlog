@@ -76,8 +76,11 @@ const put = <T>(path: string, body: unknown): Promise<T> =>
 const del = <T>(path: string): Promise<T> => request<T>(path, { method: 'DELETE' })
 
 /** 分页查询串 */
-function pageParams({ limit, offset }: { limit: number; offset: number }): string {
-  return new URLSearchParams({ limit: String(limit), offset: String(offset) }).toString()
+function pageParams({ limit = 20, offset = 0, sortBy, sortOrder }: PageQuery): string {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+  if (sortBy) params.set('sortBy', sortBy)
+  if (sortOrder) params.set('sortOrder', sortOrder)
+  return params.toString()
 }
 
 /** GET /admin/versions 版本列表 */
@@ -121,11 +124,16 @@ export function deleteAnnouncement(id: number): Promise<{ success: boolean }> {
 }
 
 /** GET /admin/registrations 部署列表 */
-export function listRegistrations(query: PageQuery = {}): Promise<PageResult<RegistrationResponse>> {
-  const { limit = 20, offset = 0 } = query
-  return get<PageResult<RegistrationResponse>>(
-    `/admin/registrations?${pageParams({ limit, offset })}`
-  )
+export function listRegistrations(
+  query: PageQuery = {},
+  filter: { version?: string; banned?: string; site?: string } = {}
+): Promise<PageResult<RegistrationResponse>> {
+  const { limit = 20, offset = 0, sortBy, sortOrder } = query
+  const params = new URLSearchParams(pageParams({ limit, offset, sortBy, sortOrder }))
+  if (filter.version) params.set('version', filter.version)
+  if (filter.banned) params.set('banned', filter.banned)
+  if (filter.site) params.set('site', filter.site)
+  return get<PageResult<RegistrationResponse>>(`/admin/registrations?${params.toString()}`)
 }
 
 /** GET /admin/registrations/:id 部署详情 */
@@ -153,10 +161,15 @@ export function saveSettings(payload: Settings): Promise<{ success: boolean }> {
 }
 
 /** GET /admin/files 文件列表 */
-export function listFiles(query: PageQuery = {}, keyword = ''): Promise<PageResult<FileItem>> {
+export function listFiles(
+  query: PageQuery = {},
+  filter: { keyword?: string; mime_type?: string; site?: string } = {}
+): Promise<PageResult<FileItem>> {
   const { limit = 50, offset = 0 } = query
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
-  if (keyword) params.set('keyword', keyword)
+  if (filter.keyword) params.set('keyword', filter.keyword)
+  if (filter.mime_type) params.set('mime_type', filter.mime_type)
+  if (filter.site) params.set('site', filter.site)
   return get<PageResult<FileItem>>(`/admin/files?${params.toString()}`)
 }
 
@@ -166,7 +179,13 @@ export function deleteFile(id: string): Promise<{ success: boolean }> {
 }
 
 /** GET /admin/usage 调用记录列表 */
-export async function listUsage(query: PageQuery = {}): Promise<PageResult<CallLog>> {
+export async function listUsage(
+  query: PageQuery = {},
+  filter: { site?: string; call_type?: string } = {}
+): Promise<PageResult<CallLog>> {
   const { limit = 50, offset = 0 } = query
-  return get<PageResult<CallLog>>(`/admin/usage?${pageParams({ limit, offset })}`)
+  const params = new URLSearchParams(pageParams({ limit, offset }))
+  if (filter.site) params.set('site', filter.site)
+  if (filter.call_type) params.set('call_type', filter.call_type)
+  return get<PageResult<CallLog>>(`/admin/usage?${params.toString()}`)
 }

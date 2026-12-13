@@ -5,5 +5,7 @@ export interface FileItem {
   mime_type: string
   size: number
   created_at: string
+  client_key: string
+  site_url: string
   url: string
 }

@@ -24,6 +24,8 @@ export function parsePage(c: Context<AppEnv>): PageQuery {
   return {
     limit: Number.isInteger(limit) && limit >= 1 ? Math.min(limit, 100) : 50,
     offset: Number.isInteger(offset) && offset >= 0 ? offset : 0,
+    sortBy: c.req.query('sortBy') || undefined,
+    sortOrder: c.req.query('sortOrder') === 'asc' ? 'asc' : 'desc',
   }
 }
 
@@ -32,11 +34,12 @@ export async function paginate<T>(
   env: Env,
   selectSql: string,
   countSql: string,
-  query: PageQuery
+  query: PageQuery,
+  binds: Array<string | number> = []
 ): Promise<PageResult<T>> {
   const [page, count] = await Promise.all([
-    env.DB.prepare(selectSql).bind(query.limit, query.offset).all<T>(),
-    env.DB.prepare(countSql).first<{ total: number }>(),
+    env.DB.prepare(selectSql).bind(...binds, query.limit, query.offset).all<T>(),
+    env.DB.prepare(countSql).bind(...binds).first<{ total: number }>(),
   ])
   return { items: page.results, total: count?.total ?? 0, limit: query.limit, offset: query.offset }
 }

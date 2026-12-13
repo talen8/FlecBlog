@@ -72,7 +72,7 @@ export function buildPublicUrl(id: string, fileName: string): string {
 }
 
 /** 上传文件到 Telegram 并写入索引，图片走 sendPhoto 自动压缩 */
-export async function uploadToTelegram(env: Env, file: File): Promise<string> {
+export async function uploadToTelegram(env: Env, file: File, clientKey: string): Promise<string> {
   const isImage = file.type.startsWith('image/')
   const maxSize = (isImage ? 10 : 20) * 1024 * 1024
   if (file.size > maxSize) {
@@ -129,9 +129,9 @@ export async function uploadToTelegram(env: Env, file: File): Promise<string> {
   const id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 
   await env.DB.prepare(
-    'INSERT INTO files (id, file_id, file_name, mime_type, size) VALUES (?, ?, ?, ?, ?)'
+    'INSERT INTO files (id, file_id, file_name, mime_type, size, client_key) VALUES (?, ?, ?, ?, ?, ?)'
   )
-    .bind(id, fileId, fileName, mimeType, size)
+    .bind(id, fileId, fileName, mimeType, size, clientKey)
     .run()
 
   return buildPublicUrl(id, fileName)

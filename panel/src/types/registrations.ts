@@ -47,3 +47,10 @@ export interface PatchRegistrationRequest {
   banned?: BanStatus
   remark?: string
 }
+
+/** 部署列表筛选 */
+export interface RegistrationFilter {
+  version?: string
+  banned?: string
+  site?: string
+}

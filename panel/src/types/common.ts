@@ -14,6 +14,8 @@ export interface AppEnv {
 export interface PageQuery {
   limit: number
   offset: number
+  sortBy?: string
+  sortOrder?: 'asc' | 'desc'
 }
 
 /** 分页结果 */

@@ -1,5 +1,5 @@
 import type { Env, PageQuery, PageResult } from '../types/common'
-import type { CallLog, CallType } from '../types/usage'
+import type { CallLog, CallType, UsageFilter } from '../types/usage'
 import { paginate } from '../utils'
 
 /** 调用前缀 */
@@ -30,11 +30,28 @@ export async function recordCall(
 }
 
 /** 调用记录列表 */
-export async function listUsage(env: Env, query: PageQuery): Promise<PageResult<CallLog>> {
+export async function listUsage(
+  env: Env,
+  query: PageQuery,
+  filter: UsageFilter = {}
+): Promise<PageResult<CallLog>> {
+  const conditions: string[] = []
+  const binds: string[] = []
+  if (filter.site) {
+    conditions.push('site_url LIKE ?')
+    binds.push(`%${filter.site}%`)
+  }
+  if (filter.call_type) {
+    conditions.push('call_type = ?')
+    binds.push(filter.call_type)
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
+
   return paginate<CallLog>(
     env,
-    'SELECT id, created_at, site_url, version, client_key, call_type FROM call_logs ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?',
-    'SELECT COUNT(*) AS total FROM call_logs',
-    query
+    `SELECT id, created_at, site_url, version, client_key, call_type FROM call_logs ${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+    `SELECT COUNT(*) AS total FROM call_logs ${where}`,
+    query,
+    binds
   )
 }

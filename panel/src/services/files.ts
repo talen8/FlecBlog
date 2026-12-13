@@ -1,6 +1,6 @@
 import type { Env, PageQuery, PageResult } from '../types/common'
-import type { FileItem } from '../types/files'
-import { ApiError } from '../utils'
+import type { FileFilter, FileItem } from '../types/files'
+import { ApiError, paginate } from '../utils'
 import { buildPublicUrl } from './storage'
 
 /** D1 文件记录 */
@@ -10,34 +10,49 @@ interface FileRow {
   mime_type: string
   size: number
   created_at: string
+  client_key: string
+  site_url: string
 }
 
 /** 文件列表 */
 export async function listFiles(
   env: Env,
   query: PageQuery,
-  keyword: string
+  filter: FileFilter = {}
 ): Promise<PageResult<FileItem>> {
-  const pattern = keyword ? `%${keyword}%` : ''
-  const where = pattern ? 'WHERE file_name LIKE ?' : ''
-  const binds = pattern ? [pattern] : []
+  const conditions: string[] = []
+  const binds: string[] = []
+  if (filter.keyword) {
+    conditions.push('f.file_name LIKE ?')
+    binds.push(`%${filter.keyword}%`)
+  }
+  if (filter.mime_type) {
+    conditions.push('f.mime_type LIKE ?')
+    binds.push(`%${filter.mime_type}%`)
+  }
+  if (filter.site) {
+    conditions.push('r.site_url LIKE ?')
+    binds.push(`%${filter.site}%`)
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
 
-  const [page, count] = await Promise.all([
-    env.DB.prepare(
-      `SELECT id, file_name, mime_type, size, created_at FROM files ${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`
-    )
-      .bind(...binds, query.limit, query.offset)
-      .all<FileRow>(),
-    env.DB.prepare(`SELECT COUNT(*) AS total FROM files ${where}`)
-      .bind(...binds)
-      .first<{ total: number }>(),
-  ])
+  const result = await paginate<FileRow>(
+    env,
+    `SELECT f.id, f.file_name, f.mime_type, f.size, f.created_at, f.client_key,
+            COALESCE(r.site_url, '') AS site_url
+     FROM files f
+     LEFT JOIN registrations r ON r.client_key = f.client_key
+     ${where}
+     ORDER BY f.created_at DESC, f.id DESC LIMIT ? OFFSET ?`,
+    `SELECT COUNT(*) AS total FROM files f
+     LEFT JOIN registrations r ON r.client_key = f.client_key ${where}`,
+    query,
+    binds
+  )
 
   return {
-    items: page.results.map((row) => ({ ...row, url: buildPublicUrl(row.id, row.file_name) })),
-    total: count?.total ?? 0,
-    limit: query.limit,
-    offset: query.offset,
+    ...result,
+    items: result.items.map((row) => ({ ...row, url: buildPublicUrl(row.id, row.file_name) })),
   }
 }
 

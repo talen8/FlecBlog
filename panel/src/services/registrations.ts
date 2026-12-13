@@ -2,6 +2,7 @@ import type { Env, PageQuery, PageResult } from '../types/common'
 import type {
   PatchRegistrationRequest,
   Registration,
+  RegistrationFilter,
   RegistrationResponse,
   RegisterRequest,
   SiteUrlHistoryEntry,
@@ -83,16 +84,38 @@ export async function findById(env: Env, id: string): Promise<RegistrationRespon
   return row ? toRegistrationResponse(row) : null
 }
 
-/** 部署列表 */
+/** 部署列表，支持按版本、首次上线、最后活跃排序 */
 export async function listRegistrations(
   env: Env,
-  query: PageQuery
+  query: PageQuery,
+  filter: RegistrationFilter = {}
 ): Promise<PageResult<RegistrationResponse>> {
+  const sortable = new Set(['first_seen_at', 'last_seen_at'])
+  const sortBy = query.sortBy && sortable.has(query.sortBy) ? query.sortBy : 'last_seen_at'
+  const sortOrder = query.sortOrder === 'asc' ? 'ASC' : 'DESC'
+
+  const conditions: string[] = []
+  const binds: string[] = []
+  if (filter.version) {
+    conditions.push('version = ?')
+    binds.push(filter.version)
+  }
+  if (filter.banned === '0' || filter.banned === '1') {
+    conditions.push('banned = ?')
+    binds.push(filter.banned)
+  }
+  if (filter.site) {
+    conditions.push('site_url LIKE ?')
+    binds.push(`%${filter.site}%`)
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
+
   const result = await paginate<Registration>(
     env,
-    'SELECT * FROM registrations ORDER BY last_seen_at DESC LIMIT ? OFFSET ?',
-    'SELECT COUNT(*) AS total FROM registrations',
-    query
+    `SELECT * FROM registrations ${where} ORDER BY ${sortBy} ${sortOrder} LIMIT ? OFFSET ?`,
+    `SELECT COUNT(*) AS total FROM registrations ${where}`,
+    query,
+    binds
   )
   return { ...result, items: result.items.map(toRegistrationResponse) }
 }

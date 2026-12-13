@@ -10,3 +10,9 @@ export interface CallLog {
   client_key: string
   call_type: CallType
 }
+
+/** 调用记录筛选 */
+export interface UsageFilter {
+  site?: string
+  call_type?: string
+}

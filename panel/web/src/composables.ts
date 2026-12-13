@@ -108,5 +108,11 @@ export function usePagedRows<T>(
     void load()
   }
 
-  return { rows, total, loading, pagination, load, onPageChange }
+  /** 回到第一页重新加载 */
+  function reload() {
+    current.value = 1
+    void load()
+  }
+
+  return { rows, total, loading, pagination, load, reload, onPageChange }
 }

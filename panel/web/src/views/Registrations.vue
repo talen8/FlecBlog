@@ -14,6 +14,8 @@
       empty="暂无部署"
       table-layout="fixed"
       :pagination="pagination"
+      @filter-change="onFilterChange"
+      @sort-change="onSortChange"
       @page-change="onPageChange"
     >
       <template #site_url="{ row }">
@@ -120,12 +122,22 @@ interface HistoryRow extends SiteUrlHistoryEntry {
   key: string
 }
 
-const { rows: registrations, loading, pagination, load, onPageChange } =
-  usePagedRows<RegistrationResponse>((query) => listRegistrations(query))
+interface SortInfo {
+  sortBy: string
+  descending: boolean
+}
+
+const { rows: registrations, loading, pagination, load, reload, onPageChange } =
+  usePagedRows<RegistrationResponse>((query) => listRegistrations({ ...query, ...sort }, filters))
 
 const detailVisible = ref(false)
 const detailLoading = ref(false)
 const detail = ref<RegistrationResponse | null>(null)
+const sort: { sortBy: string; sortOrder: 'asc' | 'desc' } = {
+  sortBy: 'last_seen_at',
+  sortOrder: 'desc',
+}
+const filters = { version: '', banned: '', site: '' }
 
 const editVisible = ref(false)
 const saving = ref(false)
@@ -142,12 +154,41 @@ function banLabel(status: BanStatus): string {
   return status === 1 ? '封禁' : '正常'
 }
 
+/** 服务端排序 */
+function onSortChange(info: SortInfo | SortInfo[]) {
+  const current = Array.isArray(info) ? info[0] : info
+  if (!current) return
+  sort.sortBy = current.sortBy
+  sort.sortOrder = current.descending ? 'desc' : 'asc'
+  reload()
+}
+
+/** 服务端筛选 */
+function onFilterChange(value: Record<string, unknown>) {
+  filters.version = String(value.version ?? '')
+  filters.banned = String(value.banned ?? '')
+  filters.site = String(value.site_url ?? '')
+  reload()
+}
+
 const columns: PrimaryTableCol[] = [
-  { colKey: 'site_url', title: '当前站点', ellipsis: true },
-  { colKey: 'version', title: '版本', width: 100 },
-  { colKey: 'banned', title: '状态', width: 100 },
-  { colKey: 'first_seen_at', title: '首次上线', width: 220 },
-  { colKey: 'last_seen_at', title: '最后活跃', width: 220 },
+  { colKey: 'site_url', title: '当前站点', ellipsis: true, filter: { type: 'input' } },
+  { colKey: 'version', title: '版本', width: 100, filter: { type: 'input' } },
+  {
+    colKey: 'banned',
+    title: '状态',
+    width: 100,
+    filter: {
+      type: 'single',
+      list: [
+        { label: '正常', value: '0' },
+        { label: '封禁', value: '1' },
+      ],
+      showConfirmAndReset: true,
+    },
+  },
+  { colKey: 'first_seen_at', title: '首次上线', width: 220, sorter: true },
+  { colKey: 'last_seen_at', title: '最后活跃', width: 220, sorter: true },
   { colKey: 'remark', title: '备注', width: 250, ellipsis: true },
   { colKey: 'operations', title: '操作', width: 160, fixed: 'right' },
 ]

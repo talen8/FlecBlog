@@ -66,7 +66,13 @@ admin.delete('/announcements/:id', async (c) => {
 
 /** GET /admin/registrations 部署列表 */
 admin.get('/registrations', async (c) => {
-  return c.json(await listRegistrations(c.env, parsePage(c)))
+  return c.json(
+    await listRegistrations(c.env, parsePage(c), {
+      version: c.req.query('version')?.trim() || undefined,
+      banned: c.req.query('banned') || undefined,
+      site: c.req.query('site')?.trim() || undefined,
+    })
+  )
 })
 
 /** GET /admin/registrations/:id 部署详情 */
@@ -85,8 +91,13 @@ admin.put('/registrations/:id', async (c) => {
 
 /** GET /admin/files 文件列表 */
 admin.get('/files', async (c) => {
-  const keyword = c.req.query('keyword')?.trim() ?? ''
-  return c.json(await listFiles(c.env, parsePage(c), keyword))
+  return c.json(
+    await listFiles(c.env, parsePage(c), {
+      keyword: c.req.query('keyword')?.trim() || undefined,
+      mime_type: c.req.query('mime_type')?.trim() || undefined,
+      site: c.req.query('site')?.trim() || undefined,
+    })
+  )
 })
 
 /** DELETE /admin/files/:id 删除文件 */
@@ -106,7 +117,12 @@ admin.put('/settings', async (c) => {
 
 /** GET /admin/usage 调用记录列表 */
 admin.get('/usage', async (c) => {
-  return c.json(await listUsage(c.env, parsePage(c)))
+  return c.json(
+    await listUsage(c.env, parsePage(c), {
+      site: c.req.query('site')?.trim() || undefined,
+      call_type: c.req.query('call_type') || undefined,
+    })
+  )
 })
 
 export default admin

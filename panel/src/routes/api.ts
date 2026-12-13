@@ -54,7 +54,7 @@ api.post('/storage/upload', async (c) => {
     throw new ApiError(400, '缺少文件字段 file')
   }
 
-  return c.json({ url: await uploadToTelegram(c.env, file) })
+  return c.json({ url: await uploadToTelegram(c.env, file, c.req.header('X-Client-Key') || '') })
 })
 
 export default api
