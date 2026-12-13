@@ -76,7 +76,7 @@ import { onMounted, ref } from 'vue'
 import type { FormInstanceFunctions, FormRules, PrimaryTableCol } from 'tdesign-vue-next'
 import { createAnnouncement, deleteAnnouncement, listAnnouncements } from '@/api'
 import { notifyError, notifySuccess, runWithFlag, usePagedRows, validateForm } from '@/composables'
-import type { Announcement } from '@/types'
+import type { Announcement } from '@/types/announcements'
 import { formatShanghaiTime } from '@/utils'
 
 defineOptions({ name: 'AnnouncementsView' })

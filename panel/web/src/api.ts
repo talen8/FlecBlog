@@ -1,17 +1,12 @@
-import type {
-  Announcement,
-  AppSettings,
-  CallLog,
-  PageQuery,
-  PageResult,
-  Registration,
-  RegistrationUpdatePayload,
-  Version,
-  VersionUpdatePayload,
-} from '@/types'
+import type { Announcement, CreateAnnouncementRequest } from '@/types/announcements'
+import type { PageQuery, PageResult } from '@/types/common'
+import type { PatchRegistrationRequest, RegistrationResponse } from '@/types/registrations'
+import type { Settings } from '@/types/settings'
+import type { CallLog } from '@/types/usage'
+import type { PatchVersionRequest, Version } from '@/types/versions'
 
-/** 带 HTTP 状态码的接口错误，message 可直接展示给用户 */
-export class ApiError extends Error {
+/** 接口错误 */
+class ApiError extends Error {
   readonly status: number
 
   constructor(status: number, message: string) {
@@ -21,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-/** 从任意错误中提取可展示的用户文案 */
+/** 提取错误文案 */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   if (error instanceof Error) return error.message
@@ -29,7 +24,7 @@ export function getErrorMessage(error: unknown): string {
   return '未知错误'
 }
 
-/** 统一请求入口：补默认请求头、解析 JSON，失败时抛 ApiError */
+/** 请求入口 */
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
@@ -65,108 +60,98 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T
 }
 
-/** GET / POST / PUT / DELETE 快捷方法，body 自动序列化为 JSON */
-export const get = <T>(path: string): Promise<T> => request<T>(path)
+/** 快捷方法 */
+const get = <T>(path: string): Promise<T> => request<T>(path)
 
-export const post = <T>(path: string, body?: unknown): Promise<T> =>
+const post = <T>(path: string, body?: unknown): Promise<T> =>
   request<T>(path, {
     method: 'POST',
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
-export const put = <T>(path: string, body: unknown): Promise<T> =>
+const put = <T>(path: string, body: unknown): Promise<T> =>
   request<T>(path, { method: 'PUT', body: JSON.stringify(body) })
 
-export const del = <T>(path: string): Promise<T> => request<T>(path, { method: 'DELETE' })
+const del = <T>(path: string): Promise<T> => request<T>(path, { method: 'DELETE' })
 
-/** 构造分页查询串 */
+/** 分页查询串 */
 function pageParams({ limit, offset }: { limit: number; offset: number }): string {
   return new URLSearchParams({ limit: String(limit), offset: String(offset) }).toString()
 }
 
-/** 版本列表（管理端，分页，含未推送版本） */
+/** GET /admin/versions 版本列表 */
 export async function listVersions(query: PageQuery = {}): Promise<PageResult<Version>> {
   const { limit = 20, offset = 0 } = query
   return get<PageResult<Version>>(`/admin/versions?${pageParams({ limit, offset })}`)
 }
 
-/** 从 GitHub Releases 同步新版本，返回新增数量 */
+/** POST /admin/versions/sync 同步版本 */
 export function syncVersions(): Promise<{ success: boolean; count: number }> {
   return post<{ success: boolean; count: number }>('/admin/versions/sync')
 }
 
-/** 更新版本的日期、更新内容或推送状态 */
+/** PUT /admin/versions/:version 更新版本 */
 export function updateVersion(
   version: string,
-  payload: VersionUpdatePayload
+  payload: PatchVersionRequest
 ): Promise<{ success: boolean }> {
   return put<{ success: boolean }>(`/admin/versions/${encodeURIComponent(version)}`, payload)
 }
 
-/** 删除版本 */
+/** DELETE /admin/versions/:version 删除版本 */
 export function deleteVersion(version: string): Promise<{ success: boolean }> {
   return del<{ success: boolean }>(`/admin/versions/${encodeURIComponent(version)}`)
 }
 
-/** 公告列表（管理端，分页，含已过期公告） */
-export async function listAnnouncements(query: PageQuery = {}): Promise<PageResult<Announcement>> {
+/** GET /admin/announcements 公告列表 */
+export function listAnnouncements(query: PageQuery = {}): Promise<PageResult<Announcement>> {
   const { limit = 20, offset = 0 } = query
-  const data = await get<PageResult<Announcement>>(
-    `/admin/announcements?${pageParams({ limit, offset })}`
-  )
-  return { ...data, items: data.items || [] }
+  return get<PageResult<Announcement>>(`/admin/announcements?${pageParams({ limit, offset })}`)
 }
 
-export interface AnnouncementPayload {
-  title: string
-  content: string
-  link?: string
-}
-
-/** 发布公告 */
-export function createAnnouncement(payload: AnnouncementPayload): Promise<{ success: boolean }> {
+/** POST /admin/announcements 发布公告 */
+export function createAnnouncement(payload: CreateAnnouncementRequest): Promise<{ success: boolean }> {
   return post<{ success: boolean }>('/admin/announcements', payload)
 }
 
-/** 删除公告 */
+/** DELETE /admin/announcements/:id 删除公告 */
 export function deleteAnnouncement(id: number): Promise<{ success: boolean }> {
   return del<{ success: boolean }>(`/admin/announcements/${id}`)
 }
 
-/** 部署列表（管理端，分页） */
-export async function listRegistrations(query: PageQuery = {}): Promise<PageResult<Registration>> {
+/** GET /admin/registrations 部署列表 */
+export function listRegistrations(query: PageQuery = {}): Promise<PageResult<RegistrationResponse>> {
   const { limit = 20, offset = 0 } = query
-  const data = await get<PageResult<Registration>>(
+  return get<PageResult<RegistrationResponse>>(
     `/admin/registrations?${pageParams({ limit, offset })}`
   )
-  return { ...data, items: data.items || [] }
 }
 
-/** 按 ID 查询单个部署详情 */
-export function getRegistration(id: number): Promise<Registration> {
-  return get<Registration>(`/admin/registrations/${id}`)
+/** GET /admin/registrations/:id 部署详情 */
+export function getRegistration(id: number): Promise<RegistrationResponse> {
+  return get<RegistrationResponse>(`/admin/registrations/${id}`)
 }
 
-/** 更新封禁状态与备注 */
+/** PUT /admin/registrations/:id 更新部署 */
 export function updateRegistration(
   id: number,
-  payload: RegistrationUpdatePayload
-): Promise<{ status: string }> {
-  return put<{ status: string }>(`/admin/registrations/${id}`, payload)
+  payload: PatchRegistrationRequest
+): Promise<{ success: boolean }> {
+  return put<{ success: boolean }>(`/admin/registrations/${id}`, payload)
 }
 
-/** 读取系统设置，后端保证各字段为字符串 */
-export async function getSettings(): Promise<AppSettings> {
-  const data = await get<{ settings: AppSettings }>('/admin/settings')
+/** GET /admin/settings 读取设置 */
+export async function getSettings(): Promise<Settings> {
+  const data = await get<{ settings: Settings }>('/admin/settings')
   return data.settings
 }
 
-/** 保存系统设置，空字符串表示清空对应项 */
-export function saveSettings(payload: AppSettings): Promise<{ success: boolean }> {
+/** PUT /admin/settings 保存设置 */
+export function saveSettings(payload: Settings): Promise<{ success: boolean }> {
   return put<{ success: boolean }>('/admin/settings', payload)
 }
 
-/** 分页查询接口调用记录 */
+/** GET /admin/usage 调用记录列表 */
 export async function listUsage(query: PageQuery = {}): Promise<PageResult<CallLog>> {
   const { limit = 50, offset = 0 } = query
   return get<PageResult<CallLog>>(`/admin/usage?${pageParams({ limit, offset })}`)

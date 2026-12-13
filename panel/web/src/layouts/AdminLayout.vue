@@ -33,18 +33,19 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { adminRoutes } from '@/routes'
 
 const router = useRouter()
 
-const menu = router.getRoutes()
-  .filter((route) => route.meta.title)
+const menu = adminRoutes
+  .filter((route) => route.meta?.title)
   .map((route) => ({
-    path: route.path,
-    title: String(route.meta.title),
-    icon: String(route.meta.icon ?? ''),
+    path: `/${route.path}`,
+    title: String(route.meta?.title),
+    icon: String(route.meta?.icon ?? ''),
   }))
 
-/** 菜单选中项变化时跳转路由 */
+/** 菜单跳转 */
 function onMenuChange(value: string | number) {
   const path = String(value)
   if (path !== router.currentRoute.value.path) router.push(path)

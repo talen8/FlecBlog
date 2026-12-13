@@ -1,23 +1,23 @@
-import type { Env } from '../types'
-import { ApiError, normalizeBaseUrl } from '../utils'
+import type { Env } from '../types/common'
+import { ApiError } from '../utils'
 import { getSettings } from './settings'
 
-/** 系统设置中的托管存储配置 */
-interface HostedStorageConfig {
+/** 托管存储配置 */
+interface StorageConfig {
   baseUrl: string
   token: string
 }
 
-/** 读取托管存储配置，未配置时返回 null */
-export async function getHostedStorageConfig(env: Env): Promise<HostedStorageConfig | null> {
+/** 读取托管存储配置 */
+export async function getStorageConfig(env: Env): Promise<StorageConfig | null> {
   const { hosted_storage_url, hosted_storage_token } = await getSettings(env)
   if (!hosted_storage_url || !hosted_storage_token) return null
-  return { baseUrl: normalizeBaseUrl(hosted_storage_url), token: hosted_storage_token }
+  return { baseUrl: hosted_storage_url.replace(/\/$/, ''), token: hosted_storage_token }
 }
 
-/** 上传文件到托管存储，返回可访问 URL */
-export async function uploadToHostedStorage(
-  config: HostedStorageConfig,
+/** 上传文件 */
+export async function uploadToStorage(
+  config: StorageConfig,
   file: File
 ): Promise<string> {
   const formData = new FormData()

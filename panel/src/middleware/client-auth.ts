@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory'
-import type { AppEnv } from '../types'
+import type { AppEnv } from '../types/common'
 import { findByClientKey, touchClientActivity } from '../services/registrations'
 import { recordCall, resolveCallType } from '../services/usage'
 

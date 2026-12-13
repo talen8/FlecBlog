@@ -8,7 +8,7 @@
       class="page-table"
       height="calc(100% - 64px)"
       :columns="columns"
-      :data="rows"
+      :data="registrations"
       :loading="loading"
       row-key="id"
       empty="暂无部署"
@@ -24,6 +24,9 @@
       </template>
       <template #last_seen_at="{ row }">
         {{ formatShanghaiTime(row.last_seen_at) }}
+      </template>
+      <template #historyCount="{ row }">
+        {{ row.site_url_history.length }}
       </template>
       <template #remark="{ row }">
         <span>{{ row.remark || '—' }}</span>
@@ -103,32 +106,28 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import type { PrimaryTableCol } from 'tdesign-vue-next'
 import { getRegistration, listRegistrations, updateRegistration } from '@/api'
 import { notifyError, notifySuccess, runWithFlag, usePagedRows } from '@/composables'
-import type { BanStatus, Registration, SiteUrlHistoryEntry } from '@/types'
+import type { BanStatus, RegistrationResponse, SiteUrlHistoryEntry } from '@/types/registrations'
 import { formatShanghaiTime } from '@/utils'
 
 defineOptions({ name: 'RegistrationsView' })
 
-interface RegistrationRow extends Registration {
-  historyCount: number
-}
-
-interface HistoryRow extends SiteUrlHistoryEntry {
+interface HistoryTableRow extends SiteUrlHistoryEntry {
   key: string
 }
 
 const { rows: registrations, loading, pagination, load, onPageChange } =
-  usePagedRows<Registration>((query) => listRegistrations(query))
+  usePagedRows<RegistrationResponse>((query) => listRegistrations(query))
 
 const detailVisible = ref(false)
 const detailLoading = ref(false)
-const detail = ref<Registration | null>(null)
+const detail = ref<RegistrationResponse | null>(null)
 
 const editVisible = ref(false)
 const saving = ref(false)
 const editingId = ref<number | null>(null)
 const editForm = reactive<{ banned: 0 | 1; remark: string }>({ banned: 0, remark: '' })
 
-/** 列表中的站点展示：去掉协议与 API 路径后缀 */
+/** 站点展示 */
 function displaySite(url: string): string {
   if (!url) return '—'
   return url.replace(/^https?:\/\//, '').replace(/\/api\/v\d+.*$/, '')
@@ -138,12 +137,6 @@ function banLabel(status: BanStatus): string {
   return status === 1 ? '封禁' : '正常'
 }
 
-const rows = computed<RegistrationRow[]>(() =>
-  registrations.value.map((item) => ({
-    ...item,
-    historyCount: item.site_url_history.length,
-  }))
-)
 const columns: PrimaryTableCol[] = [
   { colKey: 'site_url', title: '当前站点', width: 150, ellipsis: true },
   { colKey: 'version', title: '版本', width: 80 },
@@ -174,11 +167,11 @@ const detailItems = computed(() => {
   ]
 })
 
-/** 详情中的历史域名：当前域名置顶，历史记录按时间追加 */
-const historyRows = computed<HistoryRow[]>(() => {
+/** 历史域名 */
+const historyRows = computed<HistoryTableRow[]>(() => {
   const item = detail.value
   if (!item) return []
-  const result: HistoryRow[] = []
+  const result: HistoryTableRow[] = []
   if (item.site_url) {
     result.push({
       key: 'current',

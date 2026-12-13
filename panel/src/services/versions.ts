@@ -1,30 +1,9 @@
-import type { Env, PageQuery, PageResult, VersionPatch } from '../types'
-import { ApiError, updateRow } from '../utils'
+import type { Env, PageQuery, PageResult } from '../types/common'
+import type { PatchVersionRequest, SyncVersionsResult, Version } from '../types/versions'
+import { ApiError, paginate } from '../utils'
 import { getSettings } from './settings'
 
-/** 版本信息 */
-interface Version {
-  id: number
-  version: string
-  date: string
-  changes: string
-  enabled: number
-  created_at?: string
-}
-
-interface GitHubRelease {
-  tag_name: string
-  published_at: string
-}
-
-/** 同步结果 */
-interface SyncResult {
-  success: boolean
-  count: number
-  error?: string
-}
-
-/** 已启用的版本列表（/api/versions），按发布日期倒序 */
+/** 已启用版本列表 */
 export async function listEnabledVersions(env: Env, limit: number): Promise<Version[]> {
   const result = await env.DB.prepare(
     'SELECT id, version, date, changes FROM versions WHERE enabled = 1 ORDER BY date DESC LIMIT ?'
@@ -34,28 +13,25 @@ export async function listEnabledVersions(env: Env, limit: number): Promise<Vers
 
 /** 版本列表 */
 export async function listVersions(env: Env, query: PageQuery): Promise<PageResult<Version>> {
-  const [page, count] = await Promise.all([
-    env.DB.prepare('SELECT * FROM versions ORDER BY date DESC LIMIT ? OFFSET ?')
-      .bind(query.limit, query.offset)
-      .all<Version>(),
-    env.DB.prepare('SELECT COUNT(*) AS total FROM versions').first<{ total: number }>(),
-  ])
-  return { items: page.results, total: count?.total ?? 0, limit: query.limit, offset: query.offset }
+  return paginate<Version>(
+    env,
+    'SELECT * FROM versions ORDER BY date DESC LIMIT ? OFFSET ?',
+    'SELECT COUNT(*) AS total FROM versions',
+    query
+  )
 }
 
-/** 更新版本字段 */
-export async function updateVersion(env: Env, version: string, patch: VersionPatch) {
-  const updated = await updateRow(
-    env,
-    'versions',
-    { column: 'version', value: version },
-    {
-      date: patch.date,
-      changes: patch.changes,
-      enabled: patch.enabled,
-    }
+/** 更新版本 */
+export async function updateVersion(env: Env, version: string, patch: PatchVersionRequest) {
+  if (patch.date === undefined && patch.changes === undefined && patch.enabled === undefined) {
+    throw new ApiError(400, 'No fields')
+  }
+
+  await env.DB.prepare(
+    'UPDATE versions SET date = COALESCE(?, date), changes = COALESCE(?, changes), enabled = COALESCE(?, enabled) WHERE version = ?'
   )
-  if (updated === 0) throw new ApiError(400, 'No fields')
+    .bind(patch.date ?? null, patch.changes ?? null, patch.enabled ?? null, version)
+    .run()
 }
 
 /** 删除版本 */
@@ -64,7 +40,7 @@ export async function deleteVersion(env: Env, version: string) {
 }
 
 /** 同步版本 */
-export async function syncGitHubReleases(env: Env): Promise<SyncResult> {
+export async function syncGitHubReleases(env: Env): Promise<SyncVersionsResult> {
   const { github_repo, github_token } = await getSettings(env)
   if (!github_repo) {
     return { success: false, count: 0, error: '请先配置 GitHub 仓库' }
@@ -88,7 +64,7 @@ export async function syncGitHubReleases(env: Env): Promise<SyncResult> {
       return { success: false, count: 0, error: `GitHub API 错误: ${resp.status}` }
     }
 
-    const releases = await resp.json<GitHubRelease[]>()
+    const releases = await resp.json<{ tag_name: string; published_at: string }[]>()
     let count = 0
 
     for (const release of releases) {

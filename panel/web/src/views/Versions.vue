@@ -88,7 +88,7 @@ import { onMounted, reactive, ref } from 'vue'
 import type { FormInstanceFunctions, FormRules, PrimaryTableCol } from 'tdesign-vue-next'
 import { deleteVersion, listVersions, syncVersions, updateVersion } from '@/api'
 import { notifyError, notifySuccess, runWithFlag, usePagedRows, validateForm } from '@/composables'
-import type { Version } from '@/types'
+import type { Version } from '@/types/versions'
 
 defineOptions({ name: 'VersionsView' })
 
@@ -124,7 +124,7 @@ async function onSync() {
   })
 }
 
-/** 切换推送状态；返回 boolean 供 t-switch 的 before-change 决定是否翻转 */
+/** 切换推送状态 */
 async function onToggle(row: Version): Promise<boolean> {
   switchingVersion.value = row.version
   try {

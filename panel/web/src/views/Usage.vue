@@ -41,7 +41,7 @@ import { onMounted } from 'vue'
 import type { PrimaryTableCol } from 'tdesign-vue-next'
 import { listUsage } from '@/api'
 import { usePagedRows } from '@/composables'
-import type { CallLog, CallType } from '@/types'
+import type { CallLog, CallType } from '@/types/usage'
 import { formatShanghaiTime } from '@/utils'
 
 defineOptions({ name: 'UsageView' })

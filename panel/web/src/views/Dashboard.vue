@@ -70,7 +70,8 @@ import { useRouter } from 'vue-router'
 import type { PrimaryTableCol } from 'tdesign-vue-next'
 import { listAnnouncements, listRegistrations, listUsage, listVersions } from '@/api'
 import { notifyError } from '@/composables'
-import type { Announcement, Version } from '@/types'
+import type { Announcement } from '@/types/announcements'
+import type { Version } from '@/types/versions'
 import { formatShanghaiTime } from '@/utils'
 
 defineOptions({ name: 'DashboardView' })

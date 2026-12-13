@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
-import type { AppEnv } from './types'
+import type { AppEnv } from './types/common'
 import { handleError } from './utils'
 import { clientAuth } from './middleware/client-auth'
 import api from './routes/api'
@@ -23,8 +23,7 @@ app.onError(handleError)
 // SPA 兜底
 const serveSpa = (c: Context<AppEnv>) => c.env.ASSETS.fetch(new URL('/index.html', c.req.url))
 
-app.get('/', serveSpa)
-app.get('/*', (c) => {
+app.get('*', (c) => {
   const { path } = c.req
   if (path.startsWith('/admin/') || path.startsWith('/api/')) return c.notFound()
   return serveSpa(c)

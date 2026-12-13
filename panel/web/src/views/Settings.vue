@@ -87,13 +87,13 @@
 import { onMounted, ref } from 'vue'
 import { getSettings, saveSettings } from '@/api'
 import { notifySuccess, runWithFlag } from '@/composables'
-import type { AppSettings } from '@/types'
+import type { Settings } from '@/types/settings'
 
 defineOptions({ name: 'SettingsView' })
 
 const loading = ref(false)
 const saving = ref(false)
-const form = ref<AppSettings>({
+const form = ref<Settings>({
   github_repo: '',
   github_token: '',
   ai_base_url: '',
@@ -111,7 +111,7 @@ async function load() {
 
 async function onSave() {
   await runWithFlag(saving, async () => {
-    // 空字符串表示清空，与后端 PUT 语义保持一致
+    // 空字符串表示清空
     await saveSettings(form.value)
     notifySuccess('设置已保存')
   })

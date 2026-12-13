@@ -1,18 +1,11 @@
-import type { Env, PageQuery, PageResult } from '../types'
+import type { Announcement, CreateAnnouncementRequest } from '../types/announcements'
+import type { Env, PageQuery, PageResult } from '../types/common'
+import { paginate } from '../utils'
 
-/** 公告信息 */
-interface Announcement {
-  id: number
-  title: string
-  content: string
-  link: string | null
-  created_at?: string
-}
-
-/** 客户端接口：仅返回最近 24 小时内的公告 */
+/** 最近公告 */
 export async function listRecent(env: Env): Promise<Announcement[]> {
   const result = await env.DB.prepare(
-    `SELECT id, title, content, link FROM announcements
+    `SELECT id, title, content, link, created_at FROM announcements
      WHERE created_at >= datetime('now', '-1 day')
      ORDER BY created_at DESC`
   ).all<Announcement>()
@@ -24,22 +17,16 @@ export async function listAnnouncements(
   env: Env,
   query: PageQuery
 ): Promise<PageResult<Announcement>> {
-  const [page, count] = await Promise.all([
-    env.DB.prepare(
-      'SELECT id, title, content, link, created_at FROM announcements ORDER BY created_at DESC LIMIT ? OFFSET ?'
-    )
-      .bind(query.limit, query.offset)
-      .all<Announcement>(),
-    env.DB.prepare('SELECT COUNT(*) AS total FROM announcements').first<{ total: number }>(),
-  ])
-  return { items: page.results, total: count?.total ?? 0, limit: query.limit, offset: query.offset }
+  return paginate<Announcement>(
+    env,
+    'SELECT id, title, content, link, created_at FROM announcements ORDER BY created_at DESC LIMIT ? OFFSET ?',
+    'SELECT COUNT(*) AS total FROM announcements',
+    query
+  )
 }
 
 /** 新增公告 */
-export async function createAnnouncement(
-  env: Env,
-  input: { title: string; content: string; link?: string }
-) {
+export async function createAnnouncement(env: Env, input: CreateAnnouncementRequest) {
   await env.DB.prepare('INSERT INTO announcements (title, content, link) VALUES (?, ?, ?)')
     .bind(input.title, input.content, input.link || null)
     .run()

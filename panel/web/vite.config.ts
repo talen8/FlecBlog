@@ -25,7 +25,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // 只代理后台接口；页面在根路径，由 Vite 自己处理
+      // 代理后台接口
       '^/(admin|api)/': {
         target: 'http://127.0.0.1:8787',
       },
