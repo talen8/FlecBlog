@@ -6,7 +6,7 @@
     "dev": "wrangler dev",
     "dev:web": "vite web --config web/vite.config.ts",
     "build": "vite build web --config web/vite.config.ts",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "wrangler deploy",
     "typecheck:worker": "tsc --noEmit -p tsconfig.json",
     "typecheck:web": "vue-tsc --noEmit -p web/tsconfig.json",
     "typecheck": "npm run typecheck:worker && npm run typecheck:web"

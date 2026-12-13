@@ -4,6 +4,7 @@
 .env.*.local
 .env.development
 docker.env
+.dev.vars
 !.env.example
 
 # 依赖目录

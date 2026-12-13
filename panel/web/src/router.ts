@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import AdminLayout from '@/layouts/AdminLayout.vue'
-import { adminRoutes } from '@/routes'
+import { adminRoutes, loginRoute } from '@/routes'
+import { fetchMe } from '@/api'
 
 // 路由元信息字段
 declare module 'vue-router' {
@@ -19,8 +20,20 @@ const router = createRouter({
       component: AdminLayout,
       children: adminRoutes,
     },
+    loginRoute,
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+})
+
+/** 未登录时跳转登录页 */
+router.beforeEach(async (to) => {
+  if (to.name === 'login') return true
+  try {
+    await fetchMe()
+    return true
+  } catch {
+    return { name: 'login' }
+  }
 })
 
 /** 设置页面标题 */

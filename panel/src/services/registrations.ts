@@ -64,7 +64,7 @@ export function appendSiteUrlHistory(reg: Registration, nextUrl: string, now: st
 
 /** 校验官方密钥 */
 function assertApiKey(env: Env, apiKey?: string) {
-  if (env.PANEL_API_KEY && apiKey !== env.PANEL_API_KEY) {
+  if (!env.PANEL_API_KEY || apiKey !== env.PANEL_API_KEY) {
     throw new ApiError(401, 'Unauthorized')
   }
 }

@@ -7,6 +7,7 @@ const RegistrationsView = () => import('@/views/Registrations.vue')
 const FilesView = () => import('@/views/Files.vue')
 const UsageView = () => import('@/views/Usage.vue')
 const SettingsView = () => import('@/views/Settings.vue')
+const LoginView = () => import('@/views/Login.vue')
 
 export const adminRoutes: RouteRecordRaw[] = [
   { path: '', name: 'dashboard', component: DashboardView, meta: { title: '仪表盘', icon: 'dashboard' } },
@@ -37,3 +38,11 @@ export const adminRoutes: RouteRecordRaw[] = [
   },
   { path: 'settings', name: 'settings', component: SettingsView, meta: { title: '系统设置', icon: 'setting' } },
 ]
+
+/** 登录页 */
+export const loginRoute: RouteRecordRaw = {
+  path: '/login',
+  name: 'login',
+  component: LoginView,
+  meta: { title: '登录' },
+}

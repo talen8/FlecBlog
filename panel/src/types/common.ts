@@ -3,6 +3,8 @@ export interface Env {
   DB: D1Database
   ASSETS: Fetcher
   PANEL_API_KEY?: string
+  ADMIN_USERNAME?: string
+  ADMIN_PASSWORD_HASH?: string
 }
 
 /** Hono 上下文 */

@@ -6,6 +6,9 @@ compatibility_date = "2026-12-01"
 directory = "public"
 binding = "ASSETS"
 
+[build]
+command = "npm run build"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "flec-panel-d1"

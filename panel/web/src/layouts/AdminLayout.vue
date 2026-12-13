@@ -23,6 +23,15 @@
           {{ item.title }}
         </t-menu-item>
       </t-menu>
+
+      <div class="aside-footer">
+        <t-button class="logout-button" block variant="text" @click="onLogout">
+          <template #icon>
+            <t-icon name="logout" />
+          </template>
+          退出登录
+        </t-button>
+      </div>
     </aside>
 
     <main class="app-content">
@@ -33,6 +42,8 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { logout } from '@/api'
+import { notifyError } from '@/composables'
 import { adminRoutes } from '@/routes'
 
 const router = useRouter()
@@ -50,6 +61,16 @@ function onMenuChange(value: string | number) {
   const path = String(value)
   if (path !== router.currentRoute.value.path) router.push(path)
 }
+
+/** 退出登录，无论接口成败都回到登录页 */
+async function onLogout() {
+  try {
+    await logout()
+  } catch (error) {
+    notifyError(error)
+  }
+  await router.replace({ name: 'login' })
+}
 </script>
 
 <style scoped>
@@ -61,11 +82,29 @@ function onMenuChange(value: string | number) {
 }
 
 .app-aside {
+  display: flex;
   flex: 0 0 auto;
+  flex-direction: column;
+  border-right: 1px solid var(--td-component-stroke);
 }
 
 .admin-menu {
-  border-right: 1px solid var(--td-component-stroke);
+  flex: 1;
+  min-height: 0;
+}
+
+.logout-button {
+  justify-content: flex-start;
+}
+
+.logout-button .t-icon {
+  font-size: 20px;
+}
+
+.aside-footer {
+  padding: 12px 8px;
+  border-top: 1px solid var(--td-component-stroke);
+  background: var(--td-bg-color-container);
 }
 
 .brand-logo {

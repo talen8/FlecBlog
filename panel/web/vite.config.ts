@@ -26,7 +26,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // 代理后台接口
-      '^/(admin|api)/': {
+      '^/(admin|api|auth)/': {
         target: 'http://127.0.0.1:8787',
       },
     },

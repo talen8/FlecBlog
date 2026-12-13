@@ -51,6 +51,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      const skip = path.startsWith('/auth/') || window.location.pathname.startsWith('/login')
+      if (!skip) window.location.replace('/login')
+    }
+
     const message =
       typeof data === 'object' && data !== null && 'error' in data
         ? String((data as { error?: unknown }).error)
@@ -74,6 +79,21 @@ const put = <T>(path: string, body: unknown): Promise<T> =>
   request<T>(path, { method: 'PUT', body: JSON.stringify(body) })
 
 const del = <T>(path: string): Promise<T> => request<T>(path, { method: 'DELETE' })
+
+/** POST /auth/login 登录 */
+export function login(username: string, password: string): Promise<{ username: string }> {
+  return post('/auth/login', { username, password })
+}
+
+/** POST /auth/logout 退出登录 */
+export function logout(): Promise<{ success: boolean }> {
+  return post('/auth/logout')
+}
+
+/** GET /auth/me 当前登录用户 */
+export function fetchMe(): Promise<{ username: string }> {
+  return get('/auth/me')
+}
 
 /** 分页查询串 */
 function pageParams({ limit = 20, offset = 0, sortBy, sortOrder }: PageQuery): string {
