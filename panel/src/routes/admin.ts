@@ -13,6 +13,7 @@ import {
   updateVersion,
 } from '../services/versions'
 import { createAnnouncement, deleteAnnouncement, listAnnouncements } from '../services/announcements'
+import { deleteFile, listFiles } from '../services/files'
 import { getSettings, saveSettings } from '../services/settings'
 import { listUsage } from '../services/usage'
 
@@ -79,6 +80,18 @@ admin.get('/registrations/:id', async (c) => {
 admin.put('/registrations/:id', async (c) => {
   const body = await c.req.json<PatchRegistrationRequest>()
   await updateRegistration(c.env, c.req.param('id'), body)
+  return c.json({ success: true })
+})
+
+/** GET /admin/files 文件列表 */
+admin.get('/files', async (c) => {
+  const keyword = c.req.query('keyword')?.trim() ?? ''
+  return c.json(await listFiles(c.env, parsePage(c), keyword))
+})
+
+/** DELETE /admin/files/:id 删除文件 */
+admin.delete('/files/:id', async (c) => {
+  await deleteFile(c.env, c.req.param('id'))
   return c.json({ success: true })
 })
 

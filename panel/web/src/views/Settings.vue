@@ -51,25 +51,25 @@
           <t-divider />
 
           <t-form-item
-            label="托管存储地址"
-            name="hosted_storage_url"
-            tips="托管存储服务地址，使用托管存储时必填"
+            label="Bot Token"
+            name="telegram_bot_token"
+            tips="在 @BotFather 创建机器人后获取"
           >
             <t-input
-              v-model="form.hosted_storage_url"
-              placeholder="https://your-storage.example.com"
+              v-model="form.telegram_bot_token"
+              type="password"
+              placeholder="123456:ABC-DEF..."
               autocomplete="off"
             />
           </t-form-item>
           <t-form-item
-            label="托管存储 Token"
-            name="hosted_storage_token"
-            tips="需要 upload 权限，在托管存储后台创建"
+            label="Chat ID"
+            name="telegram_chat_id"
+            tips="频道用户名或数字 ID，机器人需为频道管理员"
           >
             <t-input
-              v-model="form.hosted_storage_token"
-              type="password"
-              placeholder="Bearer Token"
+              v-model="form.telegram_chat_id"
+              placeholder="-1001234567890"
               autocomplete="off"
             />
           </t-form-item>
@@ -99,8 +99,8 @@ const form = ref<Settings>({
   ai_base_url: '',
   ai_api_key: '',
   ai_model: '',
-  hosted_storage_url: '',
-  hosted_storage_token: '',
+  telegram_bot_token: '',
+  telegram_chat_id: '',
 })
 
 async function load() {

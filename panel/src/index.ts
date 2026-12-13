@@ -4,6 +4,7 @@ import { logger } from 'hono/logger'
 import type { AppEnv } from './types/common'
 import { handleError } from './utils'
 import { clientAuth } from './middleware/client-auth'
+import { FILE_HOST, servePublicFile } from './services/storage'
 import api from './routes/api'
 import admin from './routes/admin'
 
@@ -12,6 +13,15 @@ const app = new Hono<AppEnv>()
 // 全局中间件
 app.use('*', cors({ origin: (origin) => origin, credentials: true }))
 app.use('*', logger())
+
+// 独立文件域名只提供根路径公开文件访问
+app.use('*', async (c, next) => {
+  if (new URL(c.req.url).host !== FILE_HOST) return next()
+  const name = c.req.path.slice(1)
+  if (c.req.method !== 'GET' || !name || name.includes('/')) return c.notFound()
+  return servePublicFile(c, name)
+})
+
 app.use('/api/*', clientAuth)
 
 // 客户端接口 / 管理端接口

@@ -1,5 +1,6 @@
 import type { Announcement, CreateAnnouncementRequest } from '@/types/announcements'
 import type { PageQuery, PageResult } from '@/types/common'
+import type { FileItem } from '@/types/files'
 import type { PatchRegistrationRequest, RegistrationResponse } from '@/types/registrations'
 import type { Settings } from '@/types/settings'
 import type { CallLog } from '@/types/usage'
@@ -149,6 +150,19 @@ export async function getSettings(): Promise<Settings> {
 /** PUT /admin/settings 保存设置 */
 export function saveSettings(payload: Settings): Promise<{ success: boolean }> {
   return put<{ success: boolean }>('/admin/settings', payload)
+}
+
+/** GET /admin/files 文件列表 */
+export function listFiles(query: PageQuery = {}, keyword = ''): Promise<PageResult<FileItem>> {
+  const { limit = 50, offset = 0 } = query
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+  if (keyword) params.set('keyword', keyword)
+  return get<PageResult<FileItem>>(`/admin/files?${params.toString()}`)
+}
+
+/** DELETE /admin/files/:id 删除文件 */
+export function deleteFile(id: string): Promise<{ success: boolean }> {
+  return del<{ success: boolean }>(`/admin/files/${encodeURIComponent(id)}`)
 }
 
 /** GET /admin/usage 调用记录列表 */

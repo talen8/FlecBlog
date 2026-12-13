@@ -18,6 +18,7 @@
       :loading="loading"
       row-key="version"
       empty="暂无版本"
+      table-layout="fixed"
       :pagination="pagination"
       @page-change="onPageChange"
     >
@@ -112,8 +113,9 @@ const rules: FormRules = {
 const columns: PrimaryTableCol[] = [
   { colKey: 'version', title: '版本', width: 150 },
   { colKey: 'date', title: '日期', width: 130 },
+  { colKey: 'changes', title: '更新内容', ellipsis: true },
   { colKey: 'enabled', title: '推送状态', width: 170 },
-  { colKey: 'operations', title: '操作', width: 170, fixed: 'right' },
+  { colKey: 'operations', title: '操作', width: 160, fixed: 'right' },
 ]
 
 async function onSync() {

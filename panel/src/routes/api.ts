@@ -7,7 +7,7 @@ import { registerOrHeartbeat } from '../services/registrations'
 import { listEnabledVersions } from '../services/versions'
 import { listRecent } from '../services/announcements'
 import { forwardToUpstream, getAIConfig } from '../services/ai'
-import { getStorageConfig, uploadToStorage } from '../services/storage'
+import { uploadToTelegram } from '../services/storage'
 
 /** 客户端接口 /api */
 const api = new Hono<AppEnv>()
@@ -46,20 +46,15 @@ api.post('/ai', async (c) => {
   })
 })
 
-/** POST /api/storage/upload 上传代理接口 */
+/** POST /api/storage/upload 文件上传接口 */
 api.post('/storage/upload', async (c) => {
-  const config = await getStorageConfig(c.env)
-  if (!config) {
-    throw new ApiError(503, '未配置托管存储服务（hosted_storage_url / hosted_storage_token）')
-  }
-
   const formData = await c.req.formData()
   const file = formData.get('file')
-  if (typeof file !== 'object' || file === null) {
+  if (!(file instanceof File)) {
     throw new ApiError(400, '缺少文件字段 file')
   }
 
-  return c.json({ url: await uploadToStorage(config, file) })
+  return c.json({ url: await uploadToTelegram(c.env, file) })
 })
 
 export default api

@@ -25,8 +25,13 @@
       <template #last_seen_at="{ row }">
         {{ formatShanghaiTime(row.last_seen_at) }}
       </template>
-      <template #historyCount="{ row }">
-        {{ row.site_url_history.length }}
+      <template #banned="{ row }">
+        <t-tag
+          :theme="row.banned === 1 ? 'danger' : 'success'"
+          variant="light"
+        >
+          {{ banLabel(row.banned) }}
+        </t-tag>
       </template>
       <template #remark="{ row }">
         <span>{{ row.remark || '—' }}</span>
@@ -51,28 +56,28 @@
       </template>
     </t-table>
 
-    <t-drawer v-model:visible="detailVisible" placement="right" size="640px" header="部署详情" :footer="false">
+    <t-drawer v-model:visible="detailVisible" placement="right" size="960px" header="部署详情" :footer="false">
       <t-loading :loading="detailLoading" size="small">
         <div v-if="detail" class="detail-body">
-          <t-descriptions bordered :column="2" :items="detailItems" />
+          <dl class="detail-grid">
+            <div v-for="item in detailItems" :key="item.label" class="detail-item">
+              <dt class="detail-label">{{ item.label }}</dt>
+              <dd class="detail-value">{{ item.content }}</dd>
+            </div>
+          </dl>
 
           <section class="detail-section">
             <h3 class="detail-title">域名更换历史</h3>
-            <t-table
-              :columns="historyColumns"
-              :data="historyRows"
-              row-key="key"
-              size="small"
-              empty="暂无历史记录"
-              table-layout="fixed"
-            >
-              <template #first_seen="{ row }">
-                {{ formatShanghaiTime(row.first_seen) }}
-              </template>
-              <template #last_seen="{ row }">
-                {{ formatShanghaiTime(row.last_seen) }}
-              </template>
-            </t-table>
+            <div v-if="historyRows.length" class="history-list">
+              <div v-for="row in historyRows" :key="row.key" class="history-item">
+                <div class="history-url" :title="row.url">{{ row.url }}</div>
+                <div class="history-time">
+                  {{ formatShanghaiTime(row.first_seen) }} ~
+                  {{ row.last_seen === '至今' ? '至今' : formatShanghaiTime(row.last_seen) }}
+                </div>
+              </div>
+            </div>
+            <p v-else class="history-empty">暂无历史记录</p>
           </section>
         </div>
       </t-loading>
@@ -111,7 +116,7 @@ import { formatShanghaiTime } from '@/utils'
 
 defineOptions({ name: 'RegistrationsView' })
 
-interface HistoryTableRow extends SiteUrlHistoryEntry {
+interface HistoryRow extends SiteUrlHistoryEntry {
   key: string
 }
 
@@ -138,19 +143,13 @@ function banLabel(status: BanStatus): string {
 }
 
 const columns: PrimaryTableCol[] = [
-  { colKey: 'site_url', title: '当前站点', width: 150, ellipsis: true },
-  { colKey: 'version', title: '版本', width: 80 },
-  { colKey: 'first_seen_at', title: '首次上线', width: 155 },
-  { colKey: 'last_seen_at', title: '最后活跃', width: 155 },
-  { colKey: 'historyCount', title: '历史域名', width: 70 },
-  { colKey: 'remark', title: '备注', width: 100, ellipsis: true },
-  { colKey: 'operations', title: '操作', width: 110, fixed: 'right' },
-]
-
-const historyColumns: PrimaryTableCol[] = [
-  { colKey: 'url', title: '域名', ellipsis: true },
-  { colKey: 'first_seen', title: '首次出现', width: 150 },
-  { colKey: 'last_seen', title: '最后出现', width: 150 },
+  { colKey: 'site_url', title: '当前站点', ellipsis: true },
+  { colKey: 'version', title: '版本', width: 100 },
+  { colKey: 'banned', title: '状态', width: 100 },
+  { colKey: 'first_seen_at', title: '首次上线', width: 220 },
+  { colKey: 'last_seen_at', title: '最后活跃', width: 220 },
+  { colKey: 'remark', title: '备注', width: 250, ellipsis: true },
+  { colKey: 'operations', title: '操作', width: 160, fixed: 'right' },
 ]
 
 const detailItems = computed(() => {
@@ -168,10 +167,10 @@ const detailItems = computed(() => {
 })
 
 /** 历史域名 */
-const historyRows = computed<HistoryTableRow[]>(() => {
+const historyRows = computed<HistoryRow[]>(() => {
   const item = detail.value
   if (!item) return []
-  const result: HistoryTableRow[] = []
+  const result: HistoryRow[] = []
   if (item.site_url) {
     result.push({
       key: 'current',
@@ -236,6 +235,29 @@ onMounted(load)
   gap: 20px;
 }
 
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.detail-item {
+  min-width: 0;
+}
+
+.detail-label {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--td-text-color-placeholder);
+}
+
+.detail-value {
+  margin: 0;
+  font-size: 14px;
+  word-break: break-all;
+}
+
 .detail-title {
   margin: 0 0 8px;
   font-size: 14px;
@@ -245,5 +267,34 @@ onMounted(load)
 .detail-section {
   display: flex;
   flex-direction: column;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--td-bg-color-container-hover);
+}
+
+.history-url {
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.history-time {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--td-text-color-secondary);
+}
+
+.history-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--td-text-color-placeholder);
 }
 </style>

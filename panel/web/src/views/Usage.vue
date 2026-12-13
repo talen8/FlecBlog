@@ -14,7 +14,6 @@
       empty="暂无使用记录"
       table-layout="fixed"
       :pagination="pagination"
-      :disable-data-page="true"
       @page-change="onPageChange"
     >
       <template #created_at="{ row }">

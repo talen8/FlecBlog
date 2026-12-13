@@ -16,5 +16,10 @@ pattern = "panel.flec.top"
 zone_name = "flec.top"
 custom_domain = true
 
+[[routes]]
+pattern = "sp.flec.top"
+zone_name = "flec.top"
+custom_domain = true
+
 [observability]
 enabled = true

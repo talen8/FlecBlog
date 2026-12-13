@@ -4,6 +4,7 @@ const DashboardView = () => import('@/views/Dashboard.vue')
 const VersionsView = () => import('@/views/Versions.vue')
 const AnnouncementsView = () => import('@/views/Announcements.vue')
 const RegistrationsView = () => import('@/views/Registrations.vue')
+const FilesView = () => import('@/views/Files.vue')
 const UsageView = () => import('@/views/Usage.vue')
 const SettingsView = () => import('@/views/Settings.vue')
 
@@ -21,6 +22,12 @@ export const adminRoutes: RouteRecordRaw[] = [
     name: 'registrations',
     component: RegistrationsView,
     meta: { title: '部署管理', icon: 'user' },
+  },
+  {
+    path: 'files',
+    name: 'files',
+    component: FilesView,
+    meta: { title: '文件管理', icon: 'folder' },
   },
   {
     path: 'usage',

@@ -18,6 +18,7 @@
       :loading="loading"
       row-key="id"
       empty="暂无公告"
+      table-layout="fixed"
       :pagination="pagination"
       @page-change="onPageChange"
     >
@@ -102,7 +103,7 @@ const columns: PrimaryTableCol[] = [
   { colKey: 'content', title: '内容', ellipsis: true },
   { colKey: 'link', title: '链接', width: 220, ellipsis: true },
   { colKey: 'created_at', title: '时间', width: 180 },
-  { colKey: 'operations', title: '操作', width: 100, fixed: 'right' },
+  { colKey: 'operations', title: '操作', width: 160, fixed: 'right' },
 ]
 
 function openCreate() {

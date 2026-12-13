@@ -8,8 +8,8 @@ const SETTING_KEYS: Array<keyof Settings> = [
   'ai_base_url',
   'ai_api_key',
   'ai_model',
-  'hosted_storage_url',
-  'hosted_storage_token',
+  'telegram_bot_token',
+  'telegram_chat_id',
 ]
 
 /** 读取设置 */
