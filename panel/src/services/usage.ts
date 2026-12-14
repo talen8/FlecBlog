@@ -1,5 +1,7 @@
 import type { Env, PageQuery, PageResult } from '../types/common'
+import type { Registration } from '../types/registrations'
 import type { CallLog, CallType, UsageFilter } from '../types/usage'
+import { buildActivityUpdate } from './registrations'
 import { paginate } from '../utils'
 
 /** 调用前缀 */
@@ -11,22 +13,31 @@ const CALL_PREFIXES: Array<{ type: CallType; prefix: string }> = [
 ]
 
 /** 路径归类为调用类型 */
-export function resolveCallType(path: string): CallType | undefined {
+function resolveCallType(path: string): CallType | undefined {
   return CALL_PREFIXES.find(
     ({ prefix }) => path === prefix || path.startsWith(`${prefix}/`)
   )?.type
 }
 
 /** 写入调用记录 */
-export async function recordCall(
+export async function recordClientCall(
   env: Env,
-  input: { clientKey: string; siteUrl: string; version: string; callType: CallType }
+  reg: Registration,
+  siteUrl: string,
+  path: string
 ): Promise<void> {
-  await env.DB.prepare(
-    'INSERT INTO call_logs (client_key, site_url, version, call_type) VALUES (?, ?, ?, ?)'
-  )
-    .bind(input.clientKey, input.siteUrl, input.version, input.callType)
-    .run()
+  const statements = [buildActivityUpdate(env, reg, siteUrl)]
+
+  const callType = resolveCallType(path)
+  if (callType) {
+    statements.push(
+      env.DB.prepare(
+        'INSERT INTO call_logs (client_key, site_url, version, call_type) VALUES (?, ?, ?, ?)'
+      ).bind(reg.client_key, siteUrl, reg.version, callType)
+    )
+  }
+
+  await env.DB.batch(statements)
 }
 
 /** 调用记录列表 */

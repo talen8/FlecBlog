@@ -1,7 +1,7 @@
 import { createMiddleware } from 'hono/factory'
 import type { AppEnv } from '../types/common'
-import { findByClientKey, touchClientActivity } from '../services/registrations'
-import { recordCall, resolveCallType } from '../services/usage'
+import { findByClientKey } from '../services/registrations'
+import { recordClientCall } from '../services/usage'
 
 /** 无需 client_key 的公开接口 */
 const PUBLIC_PATHS = new Set(['/api/register'])
@@ -23,20 +23,10 @@ export const clientAuth = createMiddleware<AppEnv>(async (c, next) => {
   }
 
   const siteUrl = c.req.header('X-Site-Url') || reg.site_url
-  await touchClientActivity(c.env, reg, siteUrl)
-
-  const callType = resolveCallType(c.req.path)
-  if (callType) {
-    try {
-      await recordCall(c.env, {
-        clientKey: reg.client_key,
-        siteUrl,
-        version: reg.version,
-        callType,
-      })
-    } catch (error) {
-      console.error('[panel] 记录接口调用失败', error)
-    }
+  try {
+    await recordClientCall(c.env, reg, siteUrl, c.req.path)
+  } catch (error) {
+    console.error('[panel] 记录接口调用失败', error)
   }
 
   await next()

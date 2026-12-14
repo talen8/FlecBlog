@@ -177,6 +177,22 @@ export async function registerOrHeartbeat(env: Env, input: RegisterRequest) {
   return { client_key: clientKey }
 }
 
+/** 构造活跃信息更新语句 */
+export function buildActivityUpdate(
+  env: Env,
+  reg: Registration,
+  siteUrl?: string,
+  version?: string
+): D1PreparedStatement {
+  const nextUrl = siteUrl && siteUrl !== reg.site_url ? siteUrl : reg.site_url
+  const history =
+    nextUrl !== reg.site_url ? appendSiteUrlHistory(reg, nextUrl, nowSql()) : reg.site_url_history
+
+  return env.DB.prepare(
+    "UPDATE registrations SET last_seen_at = datetime('now'), site_url = ?, site_url_history = ?, version = ? WHERE id = ?"
+  ).bind(nextUrl, history, version ?? reg.version, reg.id)
+}
+
 /** 心跳 */
 export async function touchClientActivity(
   env: Env,
@@ -184,15 +200,7 @@ export async function touchClientActivity(
   siteUrl?: string,
   version?: string
 ): Promise<void> {
-  const nextUrl = siteUrl && siteUrl !== reg.site_url ? siteUrl : reg.site_url
-  const history =
-    nextUrl !== reg.site_url ? appendSiteUrlHistory(reg, nextUrl, nowSql()) : reg.site_url_history
-
-  await env.DB.prepare(
-    "UPDATE registrations SET last_seen_at = datetime('now'), site_url = ?, site_url_history = ?, version = ? WHERE id = ?"
-  )
-    .bind(nextUrl, history, version ?? reg.version, reg.id)
-    .run()
+  await buildActivityUpdate(env, reg, siteUrl, version).run()
 }
 
 /** 编辑封禁与备注 */
