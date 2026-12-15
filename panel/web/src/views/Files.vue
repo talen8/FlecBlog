@@ -35,13 +35,6 @@
         <t-button size="small" variant="text" theme="primary" @click="onCopy(row.url)">
           复制链接
         </t-button>
-        <t-popconfirm
-          theme="danger"
-          :content="`确定删除「${row.file_name}」？`"
-          @confirm="onDelete(row.id)"
-        >
-          <t-button size="small" variant="text" theme="danger">删除</t-button>
-        </t-popconfirm>
       </template>
     </t-table>
   </section>
@@ -50,7 +43,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import type { PrimaryTableCol } from 'tdesign-vue-next'
-import { deleteFile, listFiles } from '@/api'
+import { listFiles } from '@/api'
 import { notifyError, notifySuccess, usePagedRows } from '@/composables'
 import type { FileItem } from '@/types/files'
 import { formatShanghaiTime } from '@/utils'
@@ -100,17 +93,6 @@ async function onCopy(url: string) {
     notifySuccess('链接已复制')
   } catch {
     notifyError('复制失败，请手动复制')
-  }
-}
-
-/** 删除文件索引 */
-async function onDelete(id: string) {
-  try {
-    await deleteFile(id)
-    notifySuccess('文件已删除')
-    await load()
-  } catch (error) {
-    notifyError(error)
   }
 }
 

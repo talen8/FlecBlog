@@ -13,7 +13,7 @@ import {
   updateVersion,
 } from '../services/versions'
 import { createAnnouncement, deleteAnnouncement, listAnnouncements } from '../services/announcements'
-import { deleteFile, listFiles } from '../services/files'
+import { listFiles } from '../services/files'
 import { getSettings, saveSettings } from '../services/settings'
 import { listUsage } from '../services/usage'
 
@@ -98,12 +98,6 @@ admin.get('/files', async (c) => {
       site: c.req.query('site')?.trim() || undefined,
     })
   )
-})
-
-/** DELETE /admin/files/:id 删除文件 */
-admin.delete('/files/:id', async (c) => {
-  await deleteFile(c.env, c.req.param('id'))
-  return c.json({ success: true })
 })
 
 /** GET /admin/settings 读取设置 */

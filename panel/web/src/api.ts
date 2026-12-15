@@ -193,11 +193,6 @@ export function listFiles(
   return get<PageResult<FileItem>>(`/admin/files?${params.toString()}`)
 }
 
-/** DELETE /admin/files/:id 删除文件 */
-export function deleteFile(id: string): Promise<{ success: boolean }> {
-  return del<{ success: boolean }>(`/admin/files/${encodeURIComponent(id)}`)
-}
-
 /** GET /admin/usage 调用记录列表 */
 export async function listUsage(
   query: PageQuery = {},

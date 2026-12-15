@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/url"
 	"path/filepath"
 
 	"flec_blog/pkg/panel"
@@ -55,8 +56,12 @@ func (s *HostedStorage) SaveWithMeta(reader io.Reader, fileName string) (SaveMet
 	return SaveMetadata{URL: resp.URL}, nil
 }
 
-// Delete 实现 Storage 接口 - 删除文件（托管存储无需物理删除）
+// Delete 实现 Storage 接口 - 通知面板删除托管文件索引
 func (s *HostedStorage) Delete(path string) error {
+	if err := s.client.Delete(context.Background(),
+		"/api/storage/delete?url="+url.QueryEscape(path)); err != nil {
+		return fmt.Errorf("面板存储删除失败: %w", err)
+	}
 	return nil
 }
 

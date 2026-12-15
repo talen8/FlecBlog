@@ -269,6 +269,16 @@ func (c *Client) Post(ctx context.Context, path string, body io.Reader, out any)
 	return c.do(req, out)
 }
 
+// Delete 发送 DELETE 请求
+func (c *Client) Delete(ctx context.Context, path string) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, c.BaseURL+path, nil)
+	if err != nil {
+		return err
+	}
+	c.setCommonHeaders(req)
+	return c.do(req, &struct{}{})
+}
+
 // PostMultipart 发送 multipart/form-data 请求
 func (c *Client) PostMultipart(ctx context.Context, path string,
 	fileField string, fileName string, fileReader io.Reader, out any) error {

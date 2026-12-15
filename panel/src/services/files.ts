@@ -56,8 +56,10 @@ export async function listFiles(
   }
 }
 
-/** 删除文件索引 */
-export async function deleteFile(env: Env, id: string) {
-  const result = await env.DB.prepare('DELETE FROM files WHERE id = ?').bind(id).run()
+/** 按站点归属删除文件索引 */
+export async function deleteFileIndex(env: Env, id: string, clientKey: string) {
+  const result = await env.DB.prepare('DELETE FROM files WHERE id = ? AND client_key = ?')
+    .bind(id, clientKey)
+    .run()
   if (!result.meta.changes) throw new ApiError(404, '文件不存在')
 }

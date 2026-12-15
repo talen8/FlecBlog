@@ -71,6 +71,20 @@ export function buildPublicUrl(id: string, fileName: string): string {
   return `${FILE_BASE_URL}/${id}${match ? `.${match[1].toLowerCase()}` : ''}`
 }
 
+/** 从公开访问地址提取文件 id */
+export function parsePublicFileId(value: string): string {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    throw new ApiError(400, '无效的文件地址')
+  }
+  if (url.host !== FILE_HOST) throw new ApiError(400, '无效的文件地址')
+  const id = url.pathname.slice(1).split('.')[0]
+  if (!id) throw new ApiError(400, '无效的文件地址')
+  return id
+}
+
 /** 上传文件到 Telegram 并写入索引，图片走 sendPhoto 自动压缩 */
 export async function uploadToTelegram(env: Env, file: File, clientKey: string): Promise<string> {
   const isImage = file.type.startsWith('image/')
@@ -149,19 +163,28 @@ export async function servePublicFile(c: Context<AppEnv>, name: string): Promise
     .first<FileRecord>()
   if (!record) throw new ApiError(404, '文件不存在')
 
-  const config = await getTelegramConfig(c.env)
-  if (!config) throw new ApiError(503, 'Telegram 存储未配置')
-
   const range = c.req.header('Range')
   const origin = c.req.header('Origin')
   const cacheKey = new Request(
     `${FILE_BASE_URL}/${id}?name=${encodeURIComponent(record.file_name)}`
   )
+  const etag = `"${id}"`
+
+  if (c.req.header('If-None-Match') === etag) {
+    return new Response(null, { status: 304, headers: { 'Cache-Control': 'no-cache, must-revalidate', ETag: etag } })
+  }
 
   if (!range && !origin) {
     const cached = await caches.default.match(cacheKey)
-    if (cached) return cached
+    if (cached) {
+      const hit = new Response(cached.body, cached)
+      hit.headers.set('Cache-Control', 'no-cache, must-revalidate')
+      return hit
+    }
   }
+
+  const config = await getTelegramConfig(c.env)
+  if (!config) throw new ApiError(503, 'Telegram 存储未配置')
 
   let meta: Response
   try {
@@ -200,7 +223,8 @@ export async function servePublicFile(c: Context<AppEnv>, name: string): Promise
     'Content-Disposition',
     `${disposition}; filename*=UTF-8''${encodeURIComponent(record.file_name)}`
   )
-  headers.set('Cache-Control', 'public, max-age=31536000, immutable')
+  headers.set('Cache-Control', 'no-cache, must-revalidate')
+  headers.set('ETag', etag)
   headers.set('Accept-Ranges', 'bytes')
   headers.set('X-Content-Type-Options', 'nosniff')
   headers.set('Access-Control-Allow-Origin', '*')
@@ -216,7 +240,9 @@ export async function servePublicFile(c: Context<AppEnv>, name: string): Promise
   const response = new Response(upstream.body, { status: upstream.status, headers })
 
   if (!range && !origin && upstream.status === 200) {
-    c.executionCtx.waitUntil(caches.default.put(cacheKey, response.clone()))
+    const cacheable = response.clone()
+    cacheable.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
+    c.executionCtx.waitUntil(caches.default.put(cacheKey, cacheable))
   }
 
   return response
