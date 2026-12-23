@@ -127,7 +127,11 @@ func (s *FileService) UploadFromReader(reader io.Reader, originalName, fileType 
 	file.Status = 0 // 默认未使用
 
 	if err := s.fileRepo.Create(file); err != nil {
-		_ = s.uploadManager.DeleteFile(fileInfo.FilePath, fileInfo.StorageType)
+		_ = s.uploadManager.DeleteFile(upload.DeleteTarget{
+			FilePath:    fileInfo.FilePath,
+			StorageType: fileInfo.StorageType,
+			FileURL:     fileInfo.FileURL,
+		})
 		return "", fmt.Errorf("保存记录失败: %w", err)
 	}
 
@@ -267,7 +271,11 @@ func (s *FileService) Delete(ctx context.Context, id uint) error {
 	}
 
 	// 删除物理文件
-	if err := s.uploadManager.DeleteFile(file.FilePath, file.StorageType); err != nil {
+	if err := s.uploadManager.DeleteFile(upload.DeleteTarget{
+		FilePath:    file.FilePath,
+		StorageType: file.StorageType,
+		FileURL:     file.FileURL,
+	}); err != nil {
 		slog.ErrorContext(ctx, "删除物理文件失败",
 			slog.String("path", file.FilePath),
 			slog.String("storage", file.StorageType),
@@ -296,7 +304,11 @@ func (s *FileService) handleUpload(req *upload.Request, host string) (*model.Fil
 	file.Status = 0 // 默认未使用
 
 	if err := s.fileRepo.Create(file); err != nil {
-		_ = s.uploadManager.DeleteFile(result.FileInfo.FilePath, result.FileInfo.StorageType)
+		_ = s.uploadManager.DeleteFile(upload.DeleteTarget{
+			FilePath:    result.FileInfo.FilePath,
+			StorageType: result.FileInfo.StorageType,
+			FileURL:     result.FileInfo.FileURL,
+		})
 		return nil, fmt.Errorf("保存记录失败: %w", err)
 	}
 
@@ -371,7 +383,11 @@ func (s *FileService) DeleteUnusedFiles() error {
 
 	deletedIDs := make([]uint, 0, len(deletableFiles))
 	for _, file := range deletableFiles {
-		if err := s.uploadManager.DeleteFile(file.FilePath, file.StorageType); err != nil {
+		if err := s.uploadManager.DeleteFile(upload.DeleteTarget{
+			FilePath:    file.FilePath,
+			StorageType: file.StorageType,
+			FileURL:     file.FileURL,
+		}); err != nil {
 			slog.Warn("删除未使用文件失败",
 				slog.String("path", file.FilePath),
 				slog.String("storage", file.StorageType),

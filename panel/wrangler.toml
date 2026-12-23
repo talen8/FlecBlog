@@ -1,21 +1,26 @@
-name = "flec-panel"
-main = "src/app.ts"
-compatibility_date = "2024-05-01"
+name = "flecpanel"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
 
 [assets]
 directory = "public"
 binding = "ASSETS"
 
+[build]
+command = "npm run build"
+
 [[d1_databases]]
 binding = "DB"
-database_name = "flec-panel-d1"
-database_id = "b39b8f3d-1734-498a-a3aa-ad05b1356ea7"
-
-[triggers]
-crons = ["0 * * * *"]
+database_name = "flecpanel-d1"
+database_id = "4d675bad-f3bd-4781-a342-5165a9a47cd2"
 
 [[routes]]
 pattern = "panel.flec.top"
+zone_name = "flec.top"
+custom_domain = true
+
+[[routes]]
+pattern = "sp.flec.top"
 zone_name = "flec.top"
 custom_domain = true
 

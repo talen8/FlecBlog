@@ -364,36 +364,46 @@ func (m *Manager) SaveFileData(data []byte, fileHash string, originalName string
 	return fileInfo, nil
 }
 
+// DeleteTarget 待删除文件的定位信息
+type DeleteTarget struct {
+	FilePath    string
+	StorageType string
+	FileURL     string
+}
+
 // DeleteFile 根据存储类型删除文件
-func (m *Manager) DeleteFile(filePath string, storageType string) error {
-	// 托管存储无需清理，仅删除数据库记录即可
-	if storageType == StorageTypePanel {
-		return nil
+func (m *Manager) DeleteFile(target DeleteTarget) error {
+	// 托管存储按访问 URL 删除索引
+	if target.StorageType == StorageTypePanel {
+		if target.StorageType == m.config.Upload.StorageType {
+			return m.storage.Delete(target.FileURL)
+		}
+		return storage.NewHostedStorage().Delete(target.FileURL)
 	}
 
 	// 如果是当前使用的存储类型，直接使用现有实例
-	if storageType == m.config.Upload.StorageType {
-		return m.storage.Delete(filePath)
+	if target.StorageType == m.config.Upload.StorageType {
+		return m.storage.Delete(target.FilePath)
 	}
 
 	// 如果是其他存储类型，创建对应的临时存储实例
 	var targetStorage storage.Storage
 	var err error
 
-	switch storageType {
+	switch target.StorageType {
 	case StorageTypeLocal:
 		targetStorage = storage.NewLocalStorage("/app/data/uploads")
 	case StorageTypeS3, StorageTypeCOS, StorageTypeOSS, StorageTypeKodo, StorageTypeR2, StorageTypeMinio:
 		targetStorage, err = storage.NewS3UnifiedStorage(m.config.Upload)
 	default:
-		return fmt.Errorf("不支持的存储类型: %s", storageType)
+		return fmt.Errorf("不支持的存储类型: %s", target.StorageType)
 	}
 
 	if err != nil {
 		return fmt.Errorf("创建存储实例失败: %w", err)
 	}
 
-	return targetStorage.Delete(filePath)
+	return targetStorage.Delete(target.FilePath)
 }
 
 // generateFilePath 生成文件路径（内部方法）

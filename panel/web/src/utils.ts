@@ -1,0 +1,29 @@
+const DB_UTC_SECOND_PATTERN = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})$/
+const shanghaiFormatter = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** 解析数据库 UTC 时间 */
+function parseDbUtcTime(value: string): Date | null {
+  const match = DB_UTC_SECOND_PATTERN.exec(value)
+  const date = new Date(match ? `${match[1]}T${match[2]}Z` : value)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+/** 格式化为展示时间 */
+export function formatShanghaiTime(value?: string | null): string {
+  if (!value) return '—'
+  const date = parseDbUtcTime(value)
+  if (!date) return value
+  const parts = Object.fromEntries(
+    shanghaiFormatter.formatToParts(date).map((part) => [part.type, part.value])
+  )
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`
+}

@@ -12,11 +12,5 @@
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
-  "include": [
-    "src/app.ts",
-    "src/types.ts",
-    "src/routes/**/*.ts",
-    "src/middleware/**/*.ts",
-    "src/services/**/*.ts"
-  ]
+  "include": ["src/**/*.ts"]
 }

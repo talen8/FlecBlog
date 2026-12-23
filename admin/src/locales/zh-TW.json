@@ -1169,6 +1169,7 @@
   },
   "system": {
     "blogSystem": "部落格系統",
+    "checkFailed": "檢查失敗",
     "checking": "檢查中...",
     "connectionCount": "連線數",
     "cpuArch": "架構",

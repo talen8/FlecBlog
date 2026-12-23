@@ -45,9 +45,6 @@ func NewPanelProvider() *PanelProvider {
 			"X-AI-Mode": "immediate",
 		},
 	}
-	if clientKey := panel.CurrentClientKey(); clientKey != "" {
-		client.SetClientKey(clientKey)
-	}
 	return &PanelProvider{
 		client: client,
 	}

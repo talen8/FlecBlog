@@ -4,16 +4,17 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/url"
 	"path/filepath"
 
 	"flec_blog/pkg/panel"
 )
 
 // ============================================
-// 托管存储实现（经 Panel 转发至托管存储服务）
+// 托管存储实现
 // ============================================
 
-// SaveMetadata 托管存储保存后的元数据（用于回传给调用方落库）
+// SaveMetadata 托管存储保存后的元数据
 type SaveMetadata struct {
 	URL string // 托管存储完整访问 URL
 }
@@ -55,8 +56,12 @@ func (s *HostedStorage) SaveWithMeta(reader io.Reader, fileName string) (SaveMet
 	return SaveMetadata{URL: resp.URL}, nil
 }
 
-// Delete 实现 Storage 接口 - 删除文件（托管存储无需物理删除）
+// Delete 实现 Storage 接口 - 通知面板删除托管文件索引
 func (s *HostedStorage) Delete(path string) error {
+	if err := s.client.Delete(context.Background(),
+		"/api/storage/delete?url="+url.QueryEscape(path)); err != nil {
+		return fmt.Errorf("面板存储删除失败: %w", err)
+	}
 	return nil
 }
 

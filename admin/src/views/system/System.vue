@@ -16,7 +16,7 @@
             </div>
             <div class="version-item">
               <span class="label">{{ t('system.currentVersion') }}</span>
-              <span class="value">{{ staticInfo.app_version || 'dev' }}</span>
+              <span class="value">{{ currentVersion }}</span>
             </div>
             <div class="version-item">
               <span class="label">{{ t('system.latestVersion') }}</span>
@@ -27,6 +27,12 @@
                   </span>
                   <span v-else class="value">{{ latestVersion }}</span>
                 </template>
+                <span
+                  v-else-if="dynamicInfo.version_last_check_error"
+                  class="value error-text"
+                  :title="dynamicInfo.version_last_check_error"
+                  >{{ t('system.checkFailed') }}</span
+                >
                 <span v-else class="value" style="color: #999">{{ t('system.checking') }}</span>
               </span>
             </div>
@@ -333,7 +339,7 @@ const updatingVersions = ref<VersionInfo[]>([]);
 
 const latestVersion = computed(() => dynamicInfo.value.version_latest_version);
 
-const currentVersion = computed(() => staticInfo.value.app_version || 'dev');
+const currentVersion = computed(() => (staticInfo.value.app_version || 'dev').replace(/^v/, ''));
 
 const hasNewVersion = computed(() => {
   if (!latestVersion.value || currentVersion.value === 'dev') return false;
@@ -548,6 +554,10 @@ onUnmounted(() => {
     font-size: 14px;
     line-height: 1.6;
     word-break: break-all;
+  }
+
+  .error-text {
+    color: #f56c6c;
   }
 }
 

@@ -1169,6 +1169,7 @@
   },
   "system": {
     "blogSystem": "Blog system",
+    "checkFailed": "Check failed",
     "checking": "Checking...",
     "connectionCount": "Connections",
     "cpuArch": "Architecture",
