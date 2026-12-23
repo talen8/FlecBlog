@@ -2,7 +2,7 @@ import type { Env, PageQuery, PageResult } from '../types/common'
 import type { Registration } from '../types/registrations'
 import type { CallLog, CallType, UsageFilter } from '../types/usage'
 import { buildActivityUpdate } from './registrations'
-import { paginate } from '../utils'
+import { paginate, siteDisplaySql } from '../utils'
 
 /** 调用前缀 */
 const CALL_PREFIXES: Array<{ type: CallType; prefix: string }> = [
@@ -48,20 +48,27 @@ export async function listUsage(
 ): Promise<PageResult<CallLog>> {
   const conditions: string[] = []
   const binds: string[] = []
+  const siteSql = siteDisplaySql('r')
+  const fromSql = 'FROM call_logs c LEFT JOIN registrations r ON r.client_key = c.client_key'
   if (filter.site) {
-    conditions.push('site_url LIKE ?')
+    conditions.push(`${siteSql} LIKE ?`)
     binds.push(`%${filter.site}%`)
   }
   if (filter.call_type) {
-    conditions.push('call_type = ?')
+    conditions.push('c.call_type = ?')
     binds.push(filter.call_type)
+  }
+  if (filter.client_key) {
+    conditions.push('c.client_key = ?')
+    binds.push(filter.client_key)
   }
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
 
   return paginate<CallLog>(
     env,
-    `SELECT id, created_at, site_url, version, client_key, call_type FROM call_logs ${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
-    `SELECT COUNT(*) AS total FROM call_logs ${where}`,
+    `SELECT c.id, c.created_at, ${siteSql} AS site_url, c.version, c.client_key, c.call_type
+     ${fromSql} ${where} ORDER BY c.created_at DESC, c.id DESC LIMIT ? OFFSET ?`,
+    `SELECT COUNT(*) AS total ${fromSql} ${where}`,
     query,
     binds
   )

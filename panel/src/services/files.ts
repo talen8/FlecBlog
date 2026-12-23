@@ -1,6 +1,6 @@
 import type { Env, PageQuery, PageResult } from '../types/common'
 import type { FileFilter, FileItem } from '../types/files'
-import { ApiError, paginate } from '../utils'
+import { ApiError, paginate, siteDisplaySql } from '../utils'
 import { buildPublicUrl } from './storage'
 
 /** D1 文件记录 */
@@ -30,8 +30,9 @@ export async function listFiles(
     conditions.push('f.mime_type LIKE ?')
     binds.push(`%${filter.mime_type}%`)
   }
+  const siteSql = siteDisplaySql('r')
   if (filter.site) {
-    conditions.push('r.site_url LIKE ?')
+    conditions.push(`${siteSql} LIKE ?`)
     binds.push(`%${filter.site}%`)
   }
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
@@ -39,7 +40,7 @@ export async function listFiles(
   const result = await paginate<FileRow>(
     env,
     `SELECT f.id, f.file_name, f.mime_type, f.size, f.created_at, f.client_key,
-            COALESCE(r.site_url, '') AS site_url
+            ${siteSql} AS site_url
      FROM files f
      LEFT JOIN registrations r ON r.client_key = f.client_key
      ${where}

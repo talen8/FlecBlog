@@ -26,13 +26,14 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE TABLE IF NOT EXISTS registrations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   client_key TEXT NOT NULL UNIQUE,
-  site_url TEXT NOT NULL UNIQUE,
-  site_url_history TEXT NOT NULL DEFAULT '[]',
+  site_url TEXT,
   version TEXT NOT NULL DEFAULT '',
   first_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
   last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
   banned INTEGER NOT NULL DEFAULT 0,
-  remark TEXT NOT NULL DEFAULT ''
+  remark TEXT NOT NULL DEFAULT '',
+  is_official INTEGER NOT NULL DEFAULT 1,
+  api_url TEXT
 );
 
 CREATE TABLE IF NOT EXISTS call_logs (

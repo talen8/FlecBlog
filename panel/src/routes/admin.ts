@@ -115,6 +115,7 @@ admin.get('/usage', async (c) => {
     await listUsage(c.env, parsePage(c), {
       site: c.req.query('site')?.trim() || undefined,
       call_type: c.req.query('call_type') || undefined,
+      client_key: c.req.query('client_key')?.trim() || undefined,
     })
   )
 })

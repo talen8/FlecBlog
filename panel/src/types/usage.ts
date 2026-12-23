@@ -15,4 +15,5 @@ export interface CallLog {
 export interface UsageFilter {
   site?: string
   call_type?: string
+  client_key?: string
 }

@@ -119,7 +119,7 @@ async function load() {
     const [versions, announcements, registrations, usage] = await Promise.all([
       listVersions({ limit: 5, offset: 0 }),
       listAnnouncements({ limit: 1, offset: 0 }),
-      listRegistrations({ limit: 4, offset: 0 }),
+      listRegistrations({ limit: 4, offset: 0, sortBy: 'first_seen_at', sortOrder: 'desc' }),
       listUsage({ limit: 1 }),
     ])
     recentVersions.value = versions.items

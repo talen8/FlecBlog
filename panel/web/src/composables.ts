@@ -40,6 +40,7 @@ export async function validateForm(form: FormInstanceFunctions | undefined): Pro
 interface UsePaginationOptions {
   pageSize?: number
   pageSizeOptions?: number[]
+  showPageSize?: boolean
 }
 
 /** 分页状态 */
@@ -52,7 +53,7 @@ export function usePagination(total: Ref<number>, options: UsePaginationOptions 
     pageSize: pageSize.value,
     total: total.value,
     pageSizeOptions: options.pageSizeOptions ?? [20, 50, 100],
-    showPageSize: true,
+    showPageSize: options.showPageSize ?? true,
   }))
 
   // 页码回退立即生效

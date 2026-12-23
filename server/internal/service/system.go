@@ -73,33 +73,47 @@ func (s *SystemService) StartRegistration() {
 		return
 	}
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		defer logsetup.RecoverContext(ctx, "Panel 注册")
-
-		siteURL := os.Getenv("API_URL")
-		if siteURL == "" {
-			return
-		}
+		defer logsetup.Recover("Panel 注册与心跳")
 
 		// 从 settings 表读取 client_key
 		var setting struct{ Value string }
 		if err := s.db.Raw("SELECT value FROM settings WHERE \"group\" = ? AND \"key\" = ?", "panel", "client_key").Scan(&setting).Error; err == nil && setting.Value != "" {
 			s.panelClient.SetClientKey(setting.Value)
 		}
+		keyPersisted := setting.Value != ""
 
-		if err := s.panelClient.Register(ctx, siteURL, AppVersion); err != nil {
-			slog.WarnContext(ctx, "Panel 注册已跳过", slog.Any("err", err))
-			return
+		register := func(warnMsg string) {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			if err := s.panelClient.Register(ctx, AppVersion); err != nil {
+				slog.WarnContext(ctx, warnMsg, slog.Any("err", err))
+				return
+			}
+			if keyPersisted {
+				return
+			}
+			// 首次注册成功，保存 client_key
+			newKey := panel.CurrentClientKey()
+			if newKey == "" {
+				return
+			}
+			if err := s.db.Exec(
+				"INSERT INTO settings (\"group\", \"key\", value, is_public) VALUES (?, ?, ?, false) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP",
+				"panel", "client_key", newKey,
+			).Error; err != nil {
+				slog.WarnContext(ctx, "持久化 client_key 失败", slog.Any("err", err))
+				return
+			}
+			keyPersisted = true
 		}
 
-		// 首次注册成功，保存 client_key
-		newKey := s.panelClient.ClientKey()
-		if newKey != "" && setting.Value == "" {
-			s.db.Exec(
-				"INSERT INTO settings (\"group\", \"key\", value, is_public) VALUES (?, ?, ?, false)",
-				"panel", "client_key", newKey,
-			)
+		register("Panel 注册已跳过")
+
+		// 低频心跳
+		ticker := time.NewTicker(panelSyncInterval)
+		defer ticker.Stop()
+		for range ticker.C {
+			register("Panel 心跳失败")
 		}
 	}()
 }

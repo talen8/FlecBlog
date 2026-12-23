@@ -1169,6 +1169,7 @@
   },
   "system": {
     "blogSystem": "ブログシステム",
+    "checkFailed": "確認失敗",
     "checking": "確認中...",
     "connectionCount": "接続数",
     "cpuArch": "アーキテクチャ",

@@ -196,11 +196,12 @@ export function listFiles(
 /** GET /admin/usage 调用记录列表 */
 export async function listUsage(
   query: PageQuery = {},
-  filter: { site?: string; call_type?: string } = {}
+  filter: { site?: string; call_type?: string; client_key?: string } = {}
 ): Promise<PageResult<CallLog>> {
   const { limit = 50, offset = 0 } = query
   const params = new URLSearchParams(pageParams({ limit, offset }))
   if (filter.site) params.set('site', filter.site)
   if (filter.call_type) params.set('call_type', filter.call_type)
+  if (filter.client_key) params.set('client_key', filter.client_key)
   return get<PageResult<CallLog>>(`/admin/usage?${params.toString()}`)
 }

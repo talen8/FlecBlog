@@ -7,18 +7,17 @@ import (
 	"fmt"
 	"io"
 	"mime/multipart"
-	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
 const defaultBaseURL = "https://panel.flec.top"
 
-// apiKey 由构建参数注入，为空时自部署用户无法使用 panel 功能
+// apiKey 官版标记共享密钥
 var apiKey string
 
 // currentClientKey 用于跨实例共享 client_key
@@ -27,18 +26,19 @@ var (
 	clientKeyMu      sync.RWMutex
 )
 
-// setCurrentClientKey 更新全局 client_key
-func setCurrentClientKey(key string) {
-	clientKeyMu.Lock()
-	currentClientKey = key
-	clientKeyMu.Unlock()
-}
+// 站点地址由包级状态提供，避免各 Client 实例并发写 ExtraHeaders
+var currentSiteURL atomic.Pointer[string]
 
-// getCurrentClientKey 读取全局 client_key
-func getCurrentClientKey() string {
-	clientKeyMu.RLock()
-	defer clientKeyMu.RUnlock()
-	return currentClientKey
+// SetSiteURL 更新上报的站点地址
+func SetSiteURL(siteURL string) {
+	for i := 0; i < len(siteURL); i++ {
+		b := siteURL[i]
+		if (b < 0x20 && b != '\t') || b == 0x7f {
+			siteURL = ""
+			break
+		}
+	}
+	currentSiteURL.Store(&siteURL)
 }
 
 // Client Panel API 客户端
@@ -62,24 +62,16 @@ func New() *Client {
 
 // SetClientKey 设置已有的 client_key
 func (c *Client) SetClientKey(key string) {
-	if c.ExtraHeaders == nil {
-		c.ExtraHeaders = make(map[string]string)
-	}
-	c.ExtraHeaders["X-Client-Key"] = key
-	setCurrentClientKey(key)
-}
-
-// ClientKey 获取当前 client_key
-func (c *Client) ClientKey() string {
-	if c.ExtraHeaders == nil {
-		return ""
-	}
-	return c.ExtraHeaders["X-Client-Key"]
+	clientKeyMu.Lock()
+	currentClientKey = key
+	clientKeyMu.Unlock()
 }
 
 // CurrentClientKey 获取全局最新的 client_key
 func CurrentClientKey() string {
-	return getCurrentClientKey()
+	clientKeyMu.RLock()
+	defer clientKeyMu.RUnlock()
+	return currentClientKey
 }
 
 // IsOfficialBuild 判断是否为官方构建版本
@@ -93,59 +85,9 @@ func Enabled() bool {
 	return value != "false" && value != "0"
 }
 
-// isPlaceholderDomain 判断主机名是否为占位域名（通配规则：任一标签包含 domain 或 example，如 yourdomain.com、example.top）
-func isPlaceholderDomain(host string) bool {
-	for _, label := range strings.Split(host, ".") {
-		if strings.Contains(label, "domain") || strings.Contains(label, "example") {
-			return true
-		}
-	}
-	return false
-}
-
-// ValidateSiteURL 校验站点地址：必须为 HTTPS 协议，且主机名不能是 IP、localhost 或占位域名
-func ValidateSiteURL(siteURL string) error {
-	u, err := url.Parse(siteURL)
-	if err != nil {
-		return fmt.Errorf("站点地址格式无效: %w", err)
-	}
-	if u.Scheme != "https" {
-		return fmt.Errorf("站点地址必须使用 HTTPS 协议，当前: %s", u.Scheme)
-	}
-	host := u.Hostname()
-	if host == "" {
-		return fmt.Errorf("站点地址缺少主机名")
-	}
-	if net.ParseIP(host) != nil {
-		return fmt.Errorf("站点地址不能使用 IP 地址: %s", host)
-	}
-	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
-		return fmt.Errorf("站点地址不能使用 localhost")
-	}
-	if isPlaceholderDomain(host) {
-		return fmt.Errorf("站点地址不能使用文档示例占位域名: %s", host)
-	}
-	return nil
-}
-
 // Register 注册或心跳
-func (c *Client) Register(ctx context.Context, siteURL, version string) error {
-	if err := ValidateSiteURL(siteURL); err != nil {
-		return err
-	}
-
-	if c.ExtraHeaders == nil {
-		c.ExtraHeaders = make(map[string]string)
-	}
-	c.ExtraHeaders["X-Site-Url"] = siteURL
-	c.ExtraHeaders["X-Version"] = version
-
-	key := c.ExtraHeaders["X-Client-Key"]
-	if apiKey == "" && key == "" {
-		return nil
-	}
-
-	body := map[string]any{"site_url": siteURL, "version": version, "client_key": key, "api_key": apiKey}
+func (c *Client) Register(ctx context.Context, version string) error {
+	body := map[string]any{"version": version, "client_key": CurrentClientKey(), "api_key": apiKey, "api_url": os.Getenv("API_URL")}
 
 	jsonData, _ := json.Marshal(body)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
@@ -154,30 +96,23 @@ func (c *Client) Register(ctx context.Context, siteURL, version string) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "FlecBlog-PanelClient")
-
-	resp, err := c.HTTPClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		bodyBytes, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		return fmt.Errorf("request failed: status=%d body=%s", resp.StatusCode, string(bodyBytes))
-	}
+	c.setCommonHeaders(req)
 
 	var result struct {
 		ClientKey string `json:"client_key"`
+		Status    string `json:"status"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil // 心跳返回 {status:"ok"}，无 client_key，正常
+	if err := c.do(req, &result); err != nil {
+		return err
 	}
 	if result.ClientKey != "" {
-		c.ExtraHeaders["X-Client-Key"] = result.ClientKey
-		setCurrentClientKey(result.ClientKey)
+		c.SetClientKey(result.ClientKey)
+		return nil
 	}
-	return nil
+	if result.Status == "ok" {
+		return nil // 心跳返回 {status:"ok"}，无 client_key，正常
+	}
+	return fmt.Errorf("注册响应缺少 client_key 或 status")
 }
 
 // Version 版本信息
@@ -198,10 +133,7 @@ type Announcement struct {
 
 // Ping 校验与 Panel 端的连通性及官版身份
 func (c *Client) Ping(ctx context.Context) error {
-	var result struct {
-		Status string `json:"status"`
-	}
-	return c.get(ctx, "/api/ping", &result)
+	return c.get(ctx, "/api/ping", &struct{}{})
 }
 
 // FetchVersions 获取已启用的版本列表
@@ -235,17 +167,15 @@ func (c *Client) FetchAnnouncements(ctx context.Context) ([]Announcement, error)
 }
 
 func (c *Client) setCommonHeaders(req *http.Request) {
-	if apiKey != "" {
-		req.Header.Set("X-Api-Key", apiKey)
-	}
 	for k, v := range c.ExtraHeaders {
 		req.Header.Set(k, v)
 	}
+	if siteURL := currentSiteURL.Load(); siteURL != nil && *siteURL != "" {
+		req.Header.Set("X-Site-Url", *siteURL)
+	}
 	// 未显式设置时回退到全局 client_key
-	if req.Header.Get("X-Client-Key") == "" {
-		if key := getCurrentClientKey(); key != "" {
-			req.Header.Set("X-Client-Key", key)
-		}
+	if key := CurrentClientKey(); key != "" {
+		req.Header.Set("X-Client-Key", key)
 	}
 	req.Header.Set("User-Agent", "FlecBlog-PanelClient")
 }
@@ -313,14 +243,7 @@ func (c *Client) do(req *http.Request, out any) error {
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		var errResp struct {
-			Error string `json:"error"`
-		}
-		if json.Unmarshal(body, &errResp) == nil && errResp.Error != "" {
-			return fmt.Errorf("%s", errResp.Error)
-		}
-		return fmt.Errorf("request failed: status=%d body=%s", resp.StatusCode, string(body))
+		return fmt.Errorf("request failed: status=%d", resp.StatusCode)
 	}
 
 	return json.NewDecoder(resp.Body).Decode(out)

@@ -1169,6 +1169,7 @@
   },
   "system": {
     "blogSystem": "博客系统",
+    "checkFailed": "检查失败",
     "checking": "检查中...",
     "connectionCount": "连接数",
     "cpuArch": "架构",

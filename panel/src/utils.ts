@@ -12,9 +12,20 @@ export class ApiError extends Error {
 
 /** 全局错误出口 */
 export function handleError(error: unknown, c: Context) {
-  if (error instanceof ApiError) return c.json({ error: error.message }, error.status)
+  const isApi = c.req.path.startsWith('/api/')
+  if (error instanceof ApiError) {
+    if (isApi) return c.json({}, error.status)
+    return c.json({ error: error.message }, error.status)
+  }
   console.error(`[panel] ${c.req.method} ${c.req.path}`, error)
+  if (isApi) return c.json({}, 500)
   return c.json({ error: '服务器内部错误' }, 500)
+}
+
+/** 站点展示值 */
+export function siteDisplaySql(alias = ''): string {
+  const prefix = alias ? `${alias}.` : ''
+  return `CASE WHEN COALESCE(${prefix}site_url, '') = '' OR LOWER(${prefix}site_url) LIKE '%domain%' THEN COALESCE(${prefix}api_url, '') ELSE ${prefix}site_url END`
 }
 
 /** 解析分页参数 */

@@ -21,6 +21,9 @@
       <template #site_url="{ row }">
         <span :title="row.site_url">{{ displaySite(row.site_url) }}</span>
       </template>
+      <template #version="{ row }">
+        {{ row.version || '—' }}
+      </template>
       <template #first_seen_at="{ row }">
         {{ formatShanghaiTime(row.first_seen_at) }}
       </template>
@@ -69,17 +72,22 @@
           </dl>
 
           <section class="detail-section">
-            <h3 class="detail-title">域名更换历史</h3>
-            <div v-if="historyRows.length" class="history-list">
-              <div v-for="row in historyRows" :key="row.key" class="history-item">
-                <div class="history-url" :title="row.url">{{ row.url }}</div>
-                <div class="history-time">
-                  {{ formatShanghaiTime(row.first_seen) }} ~
-                  {{ row.last_seen === '至今' ? '至今' : formatShanghaiTime(row.last_seen) }}
-                </div>
-              </div>
-            </div>
-            <p v-else class="history-empty">暂无历史记录</p>
+            <h3 class="detail-title">使用记录</h3>
+            <t-table
+              :columns="callLogColumns"
+              :data="recentCalls"
+              :loading="callsLoading"
+              row-key="id"
+              size="small"
+              empty="暂无记录"
+              table-layout="fixed"
+              :pagination="callPagination"
+              @page-change="onCallPageChange"
+            >
+              <template #created_at="{ row }">
+                {{ formatShanghaiTime(row.created_at) }}
+              </template>
+            </t-table>
           </section>
         </div>
       </t-loading>
@@ -111,16 +119,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import type { PrimaryTableCol } from 'tdesign-vue-next'
-import { getRegistration, listRegistrations, updateRegistration } from '@/api'
+import { getRegistration, listRegistrations, listUsage, updateRegistration } from '@/api'
 import { notifyError, notifySuccess, runWithFlag, usePagedRows } from '@/composables'
-import type { BanStatus, RegistrationResponse, SiteUrlHistoryEntry } from '@/types/registrations'
+import type { BanStatus, RegistrationResponse } from '@/types/registrations'
+import type { CallLog } from '@/types/usage'
 import { formatShanghaiTime } from '@/utils'
 
 defineOptions({ name: 'RegistrationsView' })
-
-interface HistoryRow extends SiteUrlHistoryEntry {
-  key: string
-}
 
 interface SortInfo {
   sortBy: string
@@ -133,6 +138,23 @@ const { rows: registrations, loading, pagination, load, reload, onPageChange } =
 const detailVisible = ref(false)
 const detailLoading = ref(false)
 const detail = ref<RegistrationResponse | null>(null)
+const {
+  rows: recentCalls,
+  loading: callsLoading,
+  pagination: callPagination,
+  reload: reloadCalls,
+  onPageChange: onCallPageChange,
+} = usePagedRows<CallLog>(
+  (query) =>
+    detail.value?.client_key
+      ? listUsage(query, { client_key: detail.value.client_key })
+      : Promise.resolve({ items: [], total: 0, limit: 10, offset: 0 }),
+  { pageSize: 10, showPageSize: false }
+)
+const callLogColumns: PrimaryTableCol[] = [
+  { colKey: 'created_at', title: '时间', width: 220 },
+  { colKey: 'call_type', title: '接口', width: 140 },
+]
 const sort: { sortBy: string; sortOrder: 'asc' | 'desc' } = {
   sortBy: 'last_seen_at',
   sortOrder: 'desc',
@@ -147,7 +169,7 @@ const editForm = reactive<{ banned: 0 | 1; remark: string }>({ banned: 0, remark
 /** 站点展示 */
 function displaySite(url: string): string {
   if (!url) return '—'
-  return url.replace(/^https?:\/\//, '').replace(/\/api\/v\d+.*$/, '')
+  return url.replace(/^https?:\/\//, '')
 }
 
 function banLabel(status: BanStatus): string {
@@ -199,6 +221,7 @@ const detailItems = computed(() => {
   return [
     { label: 'client_key', content: item.client_key || '—' },
     { label: '当前站点', content: item.site_url || '—' },
+    { label: 'API 地址', content: item.api_url || '—' },
     { label: '版本', content: item.version || '—' },
     { label: '首次上线', content: formatShanghaiTime(item.first_seen_at) },
     { label: '最后活跃', content: formatShanghaiTime(item.last_seen_at) },
@@ -207,31 +230,13 @@ const detailItems = computed(() => {
   ]
 })
 
-/** 历史域名 */
-const historyRows = computed<HistoryRow[]>(() => {
-  const item = detail.value
-  if (!item) return []
-  const result: HistoryRow[] = []
-  if (item.site_url) {
-    result.push({
-      key: 'current',
-      url: item.site_url,
-      first_seen: item.first_seen_at,
-      last_seen: '至今',
-    })
-  }
-  item.site_url_history.forEach((entry, index) => {
-    result.push({ ...entry, key: `history-${index}` })
-  })
-  return result
-})
-
 async function openDetail(id: number) {
   detail.value = null
   detailVisible.value = true
   detailLoading.value = true
   try {
     detail.value = await getRegistration(id)
+    reloadCalls()
   } catch (error) {
     detailVisible.value = false
     notifyError(error)
@@ -299,43 +304,14 @@ onMounted(load)
   word-break: break-all;
 }
 
-.detail-title {
-  margin: 0 0 8px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .detail-section {
   display: flex;
   flex-direction: column;
 }
 
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.history-item {
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: var(--td-bg-color-container-hover);
-}
-
-.history-url {
+.detail-title {
+  margin: 0 0 8px;
   font-size: 14px;
-  word-break: break-all;
-}
-
-.history-time {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--td-text-color-secondary);
-}
-
-.history-empty {
-  margin: 0;
-  font-size: 13px;
-  color: var(--td-text-color-placeholder);
+  font-weight: 600;
 }
 </style>

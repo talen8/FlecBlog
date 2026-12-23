@@ -76,7 +76,7 @@ const columns: PrimaryTableCol[] = [
 /** 站点展示 */
 function displaySite(url: string): string {
   if (!url) return '—'
-  return url.replace(/^https?:\/\//, '').replace(/\/api\/v\d+.*$/, '')
+  return url.replace(/^https?:\/\//, '')
 }
 
 /** 格式化文件大小 */

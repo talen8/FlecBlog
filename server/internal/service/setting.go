@@ -11,6 +11,7 @@ import (
 	"flec_blog/internal/repository"
 	"flec_blog/pkg/auth"
 	"flec_blog/pkg/i18n"
+	"flec_blog/pkg/panel"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/utils"
 
@@ -357,6 +358,7 @@ func (s *SettingService) ApplyDatabaseConfig(cfg *config.Config) error {
 		}
 		utils.SetIPApiURL(cfg.Basic.IPApiURL, cfg.Basic.SiteLanguage)
 		i18n.SetLanguage(cfg.Basic.SiteLanguage)
+		panel.SetSiteURL(cfg.Basic.BlogURL)
 	}
 	// 时区以配置为准，每次应用配置都写入全局；非法值回退默认值
 	if cfg.Basic.SiteTimezone == "" {

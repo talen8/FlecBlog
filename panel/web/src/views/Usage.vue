@@ -59,7 +59,7 @@ function onFilterChange(value: Record<string, unknown>) {
 /** 站点展示 */
 function displaySite(url: string): string {
   if (!url) return '—'
-  return url.replace(/^https?:\/\//, '').replace(/\/api\/v\d+.*$/, '')
+  return url.replace(/^https?:\/\//, '')
 }
 
 const callTypeLabels: Record<CallType, string> = {

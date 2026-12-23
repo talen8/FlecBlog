@@ -16,7 +16,7 @@ const api = new Hono<AppEnv>()
 /** POST /api/register 注册接口 */
 api.post('/register', async (c) => {
   const body = await c.req.json<RegisterRequest>()
-  return c.json(await registerOrHeartbeat(c.env, body))
+  return c.json(await registerOrHeartbeat(c.env, body, c.req.header('X-Site-Url')))
 })
 
 /** GET /api/versions 版本接口 */
