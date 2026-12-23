@@ -72,16 +72,27 @@ func (r *NotificationRepository) GetUnreadCount(ctx context.Context, userID uint
 // ============ 基础 CRUD ============
 
 // Create 创建通知
-func (r *NotificationRepository) Create(ctx context.Context, notification *model.Notification) error {
-	return r.db.WithContext(ctx).Create(notification).Error
-}
-
-// BatchCreateUserNotifications 批量创建用户通知关联
-func (r *NotificationRepository) BatchCreateUserNotifications(ctx context.Context, userNotifications []model.UserNotification) error {
-	if len(userNotifications) == 0 {
+func (r *NotificationRepository) Create(ctx context.Context, notification *model.Notification, receiverIDs []uint) error {
+	if len(receiverIDs) == 0 {
 		return nil
 	}
-	return r.db.WithContext(ctx).Create(&userNotifications).Error
+
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(notification).Error; err != nil {
+			return err
+		}
+
+		userNotifications := make([]model.UserNotification, 0, len(receiverIDs))
+		for _, userID := range receiverIDs {
+			userNotifications = append(userNotifications, model.UserNotification{
+				NotificationID: notification.ID,
+				UserID:         userID,
+				IsRead:         false,
+			})
+		}
+
+		return tx.Create(&userNotifications).Error
+	})
 }
 
 // MarkAsRead 标记通知为已读
@@ -128,12 +139,14 @@ func (r *NotificationRepository) GetAllSuperAdmins(ctx context.Context) ([]uint,
 	return adminIDs, err
 }
 
-// ExistsVersionUpdateNotification 检查指定版本是否已创建过版本更新通知
+// ExistsVersionUpdateNotification 检查指定版本是否已向用户投递过版本更新通知
 func (r *NotificationRepository) ExistsVersionUpdateNotification(ctx context.Context, latestVersion string) (bool, error) {
 	var count int64
 	err := r.db.WithContext(ctx).
-		Model(&model.Notification{}).
-		Where("type = ? AND data::jsonb ->> 'alert_type' = ? AND data::jsonb ->> 'latest_version' = ?", model.TypeSystemAlert, model.AlertTypeVersionUpdate, latestVersion).
+		Model(&model.UserNotification{}).
+		Joins("JOIN notifications ON notifications.id = user_notifications.notification_id").
+		Where("notifications.type = ? AND notifications.data::jsonb ->> 'alert_type' = ? AND notifications.data::jsonb ->> 'latest_version' = ?",
+			model.TypeSystemAlert, model.AlertTypeVersionUpdate, latestVersion).
 		Count(&count).Error
 	return count > 0, err
 }
@@ -145,12 +158,13 @@ func (r *NotificationRepository) GetUserByID(ctx context.Context, userID uint) (
 	return &user, err
 }
 
-// ExistsAnnouncementNotification 检查指定公告ID是否已创建过通知
+// ExistsAnnouncementNotification 检查指定公告ID是否已向用户投递过通知
 func (r *NotificationRepository) ExistsAnnouncementNotification(ctx context.Context, announcementID int) (bool, error) {
 	var count int64
 	err := r.db.WithContext(ctx).
-		Model(&model.Notification{}).
-		Where("type = ? AND data::jsonb ->> 'alert_type' = ? AND data::jsonb ->> 'announcement_id' = ?",
+		Model(&model.UserNotification{}).
+		Joins("JOIN notifications ON notifications.id = user_notifications.notification_id").
+		Where("notifications.type = ? AND notifications.data::jsonb ->> 'alert_type' = ? AND notifications.data::jsonb ->> 'announcement_id' = ?",
 			model.TypeSystemAlert, model.AlertTypeAnnouncement, fmt.Sprintf("%d", announcementID)).
 		Count(&count).Error
 	return count > 0, err

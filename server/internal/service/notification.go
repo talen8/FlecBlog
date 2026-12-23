@@ -326,11 +326,18 @@ func (s *NotificationService) sendInApp(ctx context.Context, notifType model.Not
 		TargetID: targetID,
 	}
 
-	if err := s.repo.Create(ctx, notification); err != nil {
-		return err
+	// 剔除发送者本人
+	if senderID != nil {
+		filtered := make([]uint, 0, len(receiverIDs))
+		for _, userID := range receiverIDs {
+			if userID != *senderID {
+				filtered = append(filtered, userID)
+			}
+		}
+		receiverIDs = filtered
 	}
 
-	return s.createUserNotifications(ctx, notification.ID, senderID, receiverIDs)
+	return s.repo.Create(ctx, notification, receiverIDs)
 }
 
 // sendToAdmins 发送给所有管理员（站内 + 邮件 + 出站渠道广播）
@@ -365,31 +372,6 @@ func (s *NotificationService) sendToAdmins(ctx context.Context, notifType model.
 	}
 
 	return nil
-}
-
-// createUserNotifications 创建用户通知关联
-func (s *NotificationService) createUserNotifications(ctx context.Context, notificationID uint, senderID *uint, receiverIDs []uint) error {
-	if len(receiverIDs) == 0 {
-		return nil
-	}
-
-	userNotifications := make([]model.UserNotification, 0, len(receiverIDs))
-	for _, userID := range receiverIDs {
-		if senderID != nil && *senderID == userID {
-			continue
-		}
-		userNotifications = append(userNotifications, model.UserNotification{
-			NotificationID: notificationID,
-			UserID:         userID,
-			IsRead:         false,
-		})
-	}
-
-	if len(userNotifications) == 0 {
-		return nil
-	}
-
-	return s.repo.BatchCreateUserNotifications(ctx, userNotifications)
 }
 
 // sendEmails 异步发送邮件通知
