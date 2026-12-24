@@ -19,7 +19,7 @@ const emailError = ref('');
 // 邮箱验证
 const validateEmail = (val: string) => {
   if (!val.trim()) return $t('form.enterEmail');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return $t('form.invalidEmail');
+  if (!isValidEmail(val)) return $t('form.invalidEmail');
   return '';
 };
 

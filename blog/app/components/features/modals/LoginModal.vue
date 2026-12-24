@@ -164,7 +164,7 @@ const sendCode = async () => {
     errorMessage.value = $t('form.enterEmail');
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.value.email)) {
+  if (!isValidEmail(formData.value.email)) {
     errorMessage.value = $t('form.invalidEmail');
     return;
   }
@@ -190,7 +190,7 @@ const handleSubmit = async () => {
     errorMessage.value = $t('form.enterEmail');
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (mode.value !== 'login' && !isValidEmail(email)) {
     errorMessage.value = $t('form.invalidEmail');
     return;
   }

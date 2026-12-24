@@ -133,6 +133,11 @@ func (s *CommentService) GetByTarget(ctx context.Context, targetType, targetKey 
 
 // Create 创建评论
 func (s *CommentService) Create(ctx context.Context, req *dto.CreateCommentRequest, userID uint) (*dto.CommentResponse, error) {
+	req.Email = strings.TrimSpace(req.Email)
+	if req.Email != "" && !utils.IsValidEmail(req.Email) {
+		return nil, errcode.InvalidEmail
+	}
+
 	// 如果 userID 为 0，说明是游客评论
 	if userID == 0 {
 		// 查找或创建游客用户

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 
 	"flec_blog/config"
@@ -40,6 +41,11 @@ func NewSubscriberService(repo *repository.SubscriberRepository, emailClient *em
 
 // Subscribe 订阅
 func (s *SubscriberService) Subscribe(ctx context.Context, email string) error {
+	email = strings.TrimSpace(email)
+	if !utils.IsValidEmail(email) {
+		return errcode.InvalidEmail
+	}
+
 	sub, err := s.repo.GetByEmail(ctx, email)
 	if err == nil {
 		if sub.Active {

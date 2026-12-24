@@ -61,6 +61,7 @@ const errors = computed<Record<string, string>>(() => {
   const e: Record<string, string> = {};
   if (!formData.reportUrl.trim()) e.reportUrl = required;
   if (!formData.reportType) e.reportType = required;
+  if (formData.email.trim() && !isValidEmail(formData.email)) e.email = $t('form.invalidEmail');
 
   if (formData.reportType === 'copyright') {
     if (!formData.copyrightDescription.trim()) e.copyrightDescription = required;
@@ -392,6 +393,7 @@ const getStatusLabel = (status: string) => {
           :placeholder="$t('form.enterEmailAddress')"
           :disabled="submitting"
         />
+        <p v-if="errors.email" class="field-error">{{ errors.email }}</p>
       </div>
 
       <!-- 内容版权侵权投诉 -->

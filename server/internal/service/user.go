@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"flec_blog/config"
 	"flec_blog/internal/dto"
@@ -103,6 +104,11 @@ func (s *UserService) buildLoginResponse(user *model.User) (*dto.LoginResponse, 
 
 // Register 用户注册
 func (s *UserService) Register(ctx context.Context, req *dto.RegisterRequest, host string) (*dto.LoginResponse, string, error) {
+	req.Email = strings.TrimSpace(req.Email)
+	if !utils.IsValidEmail(req.Email) {
+		return nil, "", errcode.InvalidEmail
+	}
+
 	// 检查邮箱是否存在
 	existingUser, err := s.repo.GetByEmail(req.Email)
 	if err == nil {
@@ -566,6 +572,11 @@ func (s *UserService) CleanupExpiredTokens() error {
 
 // UpdateForWeb 更新用户信息
 func (s *UserService) UpdateForWeb(id uint, req *dto.UpdateUserRequest) error {
+	req.Email = strings.TrimSpace(req.Email)
+	if req.Email != "" && !utils.IsValidEmail(req.Email) {
+		return errcode.InvalidEmail
+	}
+
 	user, err := s.repo.Get(id)
 	if err != nil {
 		return err

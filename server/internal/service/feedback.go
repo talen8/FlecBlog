@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/utils"
@@ -33,6 +35,11 @@ func NewFeedbackService(repo *repository.FeedbackRepository, notificationService
 
 // Submit 提交反馈
 func (s *FeedbackService) Submit(ctx context.Context, req *dto.SubmitFeedbackRequest, ip, userAgent string) (*dto.FeedbackResponse, error) {
+	req.Email = strings.TrimSpace(req.Email)
+	if req.Email != "" && !utils.IsValidEmail(req.Email) {
+		return nil, errcode.InvalidEmail
+	}
+
 	formContent := &dto.FeedbackContent{
 		Description:     req.Description,
 		Reason:          req.Reason,

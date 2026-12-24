@@ -41,7 +41,7 @@ const validators = {
   },
   email: (val: string) => {
     if (!val.trim()) return $t('profile.emailEmpty');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return $t('form.invalidEmail');
+    if (!isValidEmail(val)) return $t('form.invalidEmail');
     return '';
   },
   website: (val: string) => {

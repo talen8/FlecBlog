@@ -65,12 +65,20 @@ const handleSubscribe = async () => {
     showSubscribeDialog.value = false;
     return;
   }
-  if (!email.value) return;
+  const trimmedEmail = email.value.trim();
+  if (!trimmedEmail) {
+    subscribeError.value = $t('form.enterEmail');
+    return;
+  }
+  if (!isValidEmail(trimmedEmail)) {
+    subscribeError.value = $t('form.invalidEmail');
+    return;
+  }
 
   subscribeError.value = '';
   subscribeLoading.value = true;
   try {
-    await subscribe(email.value);
+    await subscribe(trimmedEmail);
     subscribeDone.value = true;
   } catch (error: unknown) {
     subscribeError.value = (error as Error).message;
