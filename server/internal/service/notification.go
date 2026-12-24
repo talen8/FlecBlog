@@ -119,28 +119,6 @@ func (s *NotificationService) NotifyFriendApply(ctx context.Context, friendID ui
 	return s.sendToAdmins(ctx, model.TypeFriendApply, title, content, link, data, applicantID, nil, nil)
 }
 
-// NotifyFriendAbnormal 异常友链通知管理员（仅站内信）
-func (s *NotificationService) NotifyFriendAbnormal(ctx context.Context, friendID uint, siteName string, abnormalCount int) error {
-	title := i18n.Text("notify.friendAbnormal.title")
-	content := fmt.Sprintf(i18n.Text("notify.friendAbnormal.content"), siteName, abnormalCount)
-	link := "/friends"
-	data := map[string]interface{}{
-		"friend_id":      friendID,
-		"site_name":      siteName,
-		"abnormal_count": abnormalCount,
-	}
-
-	adminIDs, err := s.repo.GetAllAdmins(ctx)
-	if err != nil {
-		return err
-	}
-	if len(adminIDs) == 0 {
-		return nil
-	}
-
-	return s.sendInApp(ctx, model.TypeFriendAbnormal, title, content, link, data, nil, &friendID, adminIDs)
-}
-
 // NotifyRssFeedDaily RSS订阅日报通知管理员
 func (s *NotificationService) NotifyRssFeedDaily(unreadCount int, articles interface{}) error {
 	if s.notificationSvc == nil {
@@ -262,7 +240,6 @@ func (s *NotificationService) List(ctx context.Context, userID uint, req *dto.No
 		model.TypeCommentNew,
 		model.TypeFeedbackNew,
 		model.TypeFriendApply,
-		model.TypeFriendAbnormal,
 		model.TypeSystemAlert,
 	})
 }
@@ -508,12 +485,11 @@ func getReportTypeText(reportType string) string {
 // getNotificationTypeText 获取通知类型文本
 func getNotificationTypeText(notifType string) string {
 	keyMap := map[string]string{
-		"comment_reply":   "notify.type.commentReply",
-		"comment_new":     "notify.type.commentNew",
-		"feedback_new":    "notify.type.feedbackNew",
-		"friend_apply":    "notify.type.friendApply",
-		"friend_abnormal": "notify.type.friendAbnormal",
-		"system_alert":    "notify.type.systemAlert",
+		"comment_reply": "notify.type.commentReply",
+		"comment_new":   "notify.type.commentNew",
+		"feedback_new":  "notify.type.feedbackNew",
+		"friend_apply":  "notify.type.friendApply",
+		"system_alert":  "notify.type.systemAlert",
 	}
 	if key, ok := keyMap[notifType]; ok {
 		return i18n.Text(key)
