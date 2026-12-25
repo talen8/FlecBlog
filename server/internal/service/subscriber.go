@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
-	"sync"
+	"time"
 
 	"flec_blog/config"
 	"flec_blog/internal/dto"
@@ -145,7 +145,7 @@ func (s *SubscriberService) sendWelcomeEmail(ctx context.Context, sub *model.Sub
 	return s.emailClient.SendEmail(ctx, sub.Email, subject, htmlBody, "")
 }
 
-// SendArticleNotification 发送文章推送通知（并发发送）
+// SendArticleNotification 发送文章推送通知（顺序发送）
 func (s *SubscriberService) SendArticleNotification(ctx context.Context, article *model.Article) error {
 	// 获取所有活跃订阅者
 	subscribers, err := s.repo.GetActiveSubscribers(ctx)
@@ -157,37 +157,27 @@ func (s *SubscriberService) SendArticleNotification(ctx context.Context, article
 		return nil
 	}
 
-	// 并发控制：最多10个并发
-	semaphore := make(chan struct{}, 10)
-	var wg sync.WaitGroup
-	var mu sync.Mutex
+	const articlePushInterval = 3 * time.Second
 	successCount := 0
-
-	// 并发发送邮件
-	for _, sub := range subscribers {
-		wg.Add(1)
-		semaphore <- struct{}{} // 获取信号量
-
-		go func(subscriber *model.Subscriber) {
-			defer wg.Done()
-			defer func() { <-semaphore }() // 释放信号量
-			defer logsetup.RecoverContext(ctx, "发送文章推送邮件", slog.String("email", subscriber.Email), slog.Any("article_id", article.ID))
-
-			if err := s.sendArticleEmail(ctx, subscriber, article); err != nil {
-				slog.WarnContext(ctx, "发送文章推送失败",
-					slog.String("email", subscriber.Email),
-					slog.Any("err", err),
-				)
-			} else {
-				mu.Lock()
-				successCount++
-				mu.Unlock()
+	for i, sub := range subscribers {
+		if i > 0 {
+			timer := time.NewTimer(articlePushInterval)
+			select {
+			case <-timer.C:
+			case <-ctx.Done():
+				timer.Stop()
+				return ctx.Err()
 			}
-		}(sub)
+		}
+		if err := s.sendArticleEmail(ctx, sub, article); err != nil {
+			slog.WarnContext(ctx, "发送文章推送失败",
+				slog.String("email", sub.Email),
+				slog.Any("err", err),
+			)
+			continue
+		}
+		successCount++
 	}
-
-	// 等待所有邮件发送完成
-	wg.Wait()
 
 	slog.InfoContext(ctx, "文章推送完成",
 		slog.Int("success", successCount),

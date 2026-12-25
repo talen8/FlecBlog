@@ -3,10 +3,15 @@ package email
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
+	"io"
 	"log/slog"
+	"net"
+	"net/textproto"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"flec_blog/config"
@@ -23,13 +28,14 @@ const (
 
 // Client 邮件客户端
 type Client struct {
-	config      *config.Config // 全局配置对象引用（支持热重载）
-	rateLimiter *RateLimiter
+	config        *config.Config // 全局配置对象引用（支持热重载）
+	rateLimiter   *RateLimiter
+	senderLimiter *SenderLimiter
 }
 
 // RateLimiter 限流器
 type RateLimiter struct {
-	mu      sync.RWMutex
+	mu      sync.Mutex
 	records map[string][]time.Time
 	limit   int
 	window  time.Duration
@@ -95,12 +101,43 @@ func (r *RateLimiter) gcLocked() {
 	}
 }
 
-// Config 邮件配置
-type Config struct {
-	SMTPHost     string
-	SMTPPort     int
-	SMTPUsername string
-	SMTPPassword string
+// SenderLimiter 发件限流器
+type SenderLimiter struct {
+	mu   sync.Mutex
+	next time.Time
+	gap  time.Duration
+}
+
+// NewSenderLimiter 创建发件限流器
+func NewSenderLimiter(gap time.Duration) *SenderLimiter {
+	return &SenderLimiter{gap: gap}
+}
+
+// Wait 等待下一个发件时隙
+func (l *SenderLimiter) Wait(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	l.mu.Lock()
+	now := time.Now()
+	slot := l.next
+	if now.After(slot) {
+		slot = now
+	}
+	l.next = slot.Add(l.gap)
+	l.mu.Unlock()
+
+	if wait := time.Until(slot); wait > 0 {
+		timer := time.NewTimer(wait)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	return nil
 }
 
 // Initialize 从全局配置创建邮件客户端
@@ -115,8 +152,9 @@ func newClient(conf *config.Config) *Client {
 	}
 
 	return &Client{
-		config:      conf,
-		rateLimiter: NewRateLimiter(5, time.Hour), // 5次/小时
+		config:        conf,
+		rateLimiter:   NewRateLimiter(5, time.Hour),  // 5次/小时
+		senderLimiter: NewSenderLimiter(time.Second), // 全局 1 封/秒
 	}
 }
 
@@ -128,6 +166,9 @@ func (c *Client) SendEmail(ctx context.Context, to, subject, htmlBody, fromName 
 
 	if !c.rateLimiter.Allow(to) {
 		return fmt.Errorf("发送频率过高")
+	}
+	if err := c.senderLimiter.Wait(ctx); err != nil {
+		return err
 	}
 
 	// 从全局配置读取最新的邮件配置（支持热重载）
@@ -174,17 +215,39 @@ func (c *Client) SendEmail(ctx context.Context, to, subject, htmlBody, fromName 
 		dialer.TLSConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
-	if err := dialer.DialAndSend(msg); err != nil {
-		slog.ErrorContext(ctx, "邮件发送失败", slog.String("to", to), slog.Any("err", err))
-		return err
+	const maxAttempts = 3
+	var sendErr error
+	for attempt := 0; attempt < maxAttempts; attempt++ {
+		sendErr = dialer.DialAndSend(msg)
+		if sendErr == nil {
+			slog.InfoContext(ctx, "邮件发送成功",
+				slog.String("to", to),
+				slog.String("subject", subject),
+				slog.String("from", fromName),
+			)
+			return nil
+		}
+		if attempt == maxAttempts-1 || !isTemporarySMTPError(sendErr) {
+			break
+		}
+		delay := time.Second << attempt
+		slog.WarnContext(ctx, "邮件发送失败，准备重试",
+			slog.String("to", to),
+			slog.Int("attempt", attempt+1),
+			slog.Duration("delay", delay),
+			slog.Any("err", sendErr),
+		)
+		timer := time.NewTimer(delay)
+		select {
+		case <-timer.C:
+		case <-ctx.Done():
+			timer.Stop()
+			return ctx.Err()
+		}
 	}
 
-	slog.InfoContext(ctx, "邮件发送成功",
-		slog.String("to", to),
-		slog.String("subject", subject),
-		slog.String("from", fromName),
-	)
-	return nil
+	slog.ErrorContext(ctx, "邮件发送失败", slog.String("to", to), slog.Any("err", sendErr))
+	return sendErr
 }
 
 // HealthCheck 检查邮件服务可用性
@@ -217,4 +280,17 @@ func (c *Client) HealthCheck() error {
 	}
 	_ = conn.Close()
 	return nil
+}
+
+// isTemporarySMTPError 判断是否为可重试的临时性 SMTP 错误
+func isTemporarySMTPError(err error) bool {
+	var smtpErr *textproto.Error
+	if errors.As(err, &smtpErr) {
+		return smtpErr.Code >= 400 && smtpErr.Code < 500
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		return true
+	}
+	return errors.Is(err, io.EOF) || errors.Is(err, syscall.ECONNRESET)
 }
