@@ -674,6 +674,19 @@ definitions:
     required:
     - password
     type: object
+  dto.FeedbackForWebResponse:
+    properties:
+      admin_reply:
+        type: string
+      feedback_time:
+        $ref: '#/definitions/utils.JSONTime'
+      reply_time:
+        $ref: '#/definitions/utils.JSONTime'
+      status:
+        type: string
+      ticket_no:
+        type: string
+    type: object
   dto.FeedbackResponse:
     properties:
       admin_reply:
@@ -5304,7 +5317,7 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/dto.FeedbackResponse'
+                  $ref: '#/definitions/dto.FeedbackForWebResponse'
               type: object
         "400":
           description: Bad Request

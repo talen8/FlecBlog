@@ -5843,7 +5843,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/dto.FeedbackResponse"
+                                            "$ref": "#/definitions/dto.FeedbackForWebResponse"
                                         }
                                     }
                                 }
@@ -9386,6 +9386,26 @@ const docTemplate = `{
             ],
             "properties": {
                 "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.FeedbackForWebResponse": {
+            "type": "object",
+            "properties": {
+                "admin_reply": {
+                    "type": "string"
+                },
+                "feedback_time": {
+                    "$ref": "#/definitions/utils.JSONTime"
+                },
+                "reply_time": {
+                    "$ref": "#/definitions/utils.JSONTime"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "ticket_no": {
                     "type": "string"
                 }
             }
