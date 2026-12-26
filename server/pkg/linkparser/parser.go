@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"flec_blog/pkg/utils"
+
 	"golang.org/x/net/html"
 )
 
@@ -20,18 +22,13 @@ type Metadata struct {
 
 // Parse 解析URL获取元数据
 func Parse(urlStr string) (*Metadata, error) {
-	// 验证URL
-	parsedURL, err := url.Parse(urlStr)
+	// 校验 URL 语法与协议
+	parsedURL, err := utils.ValidateURL(urlStr)
 	if err != nil {
-		return nil, fmt.Errorf("无效的URL: %w", err)
+		return nil, err
 	}
 
-	// 发起HTTP请求
-	client := &http.Client{
-		Timeout: 10 * time.Second,
-	}
-
-	req, err := http.NewRequest("GET", urlStr, nil)
+	req, err := http.NewRequest("GET", parsedURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -39,6 +36,7 @@ func Parse(urlStr string) (*Metadata, error) {
 	// 设置User-Agent，避免被某些网站拦截
 	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; Bot/1.0)")
 
+	client := utils.NewSafeHTTPClient(10 * time.Second)
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("请求失败: %w", err)
