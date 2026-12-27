@@ -153,7 +153,7 @@ defineProps<{
 <style lang="scss" scoped>
 .unit-tip {
   margin-left: 8px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 @media (max-width: 768px) {

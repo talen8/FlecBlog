@@ -98,7 +98,7 @@
       <el-table-column :label="t('rssfeed.publishedAt')" width="180" align="center">
         <template #default="{ row }">
           <span v-if="row.published_at">{{ formatDateTime(row.published_at) }}</span>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
@@ -129,7 +129,7 @@
               {{ row.block_circle ? t('rssfeed.unblockCircle') : t('rssfeed.blockCircle') }}
             </el-button>
           </template>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
     </common-list>

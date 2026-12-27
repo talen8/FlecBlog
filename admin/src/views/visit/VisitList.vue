@@ -80,7 +80,7 @@
               {{ row.referer }}
             </div>
           </el-tooltip>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 

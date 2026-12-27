@@ -2,23 +2,28 @@
   <div class="admin-login">
     <div class="login-container">
       <div class="login-card">
-        <el-dropdown class="language-switch" trigger="click" @command="setLanguage">
-          <button type="button" :title="t('layout.switchLanguage')">
-            <i class="ri-translate-2"></i>
+        <div class="top-actions">
+          <button type="button" :title="t('layout.switchTheme')" @click="cycleMode">
+            <i :class="themeIcon"></i>
           </button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item
-                v-for="meta in LANGUAGES"
-                :key="meta.code"
-                :command="meta.code"
-                :disabled="currentLanguage.code === meta.code"
-              >
-                {{ t(meta.labelKey) }}
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+          <el-dropdown class="language-switch" trigger="click" @command="setLanguage">
+            <button type="button" :title="t('layout.switchLanguage')">
+              <i class="ri-translate-2"></i>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item
+                  v-for="meta in LANGUAGES"
+                  :key="meta.code"
+                  :command="meta.code"
+                  :disabled="currentLanguage.code === meta.code"
+                >
+                  {{ t(meta.labelKey) }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
         <div class="login-header">
           <h1>{{ t('login.title') }}</h1>
           <p>{{ t('login.subtitle') }}</p>
@@ -56,16 +61,23 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { login } from '@/api/user';
 import { fetchUserInfo, setAccessToken, clearAuthState } from '@/utils/auth';
 import { getLanguage, LANGUAGES, setLanguage, t } from '@/utils/i18n';
+import { useTheme } from '@/composables/useTheme';
 import type { LoginParams } from '@/types/user';
 
 const router = useRouter();
 const currentLanguage = getLanguage();
+const { mode, cycleMode } = useTheme();
+const themeIcon = computed(() => {
+  if (mode.value === 'light') return 'ri-sun-line';
+  if (mode.value === 'dark') return 'ri-moon-line';
+  return 'ri-computer-line';
+});
 const loading = ref(false);
 const formState = reactive<LoginParams>({
   email: '',
@@ -96,11 +108,25 @@ const handleLogin = async () => {
 
 <style scoped lang="scss">
 .admin-login {
+  --login-bg: #f8fafc;
+  --login-decor: #e2e8f0;
+  --login-card-bg: #fff;
+  --login-card-border: #e2e8f0;
+  --login-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --login-text: #1e293b;
+  --login-muted: #64748b;
+  --login-icon: #94a3b8;
+  --login-input-bg: #f8fafc;
+  --login-hover-bg: #f1f5f9;
+  --login-btn-bg: #1e293b;
+  --login-btn-hover: #334155;
+  --login-focus-ring: rgba(30, 41, 59, 0.1);
+
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: #f8fafc;
+  background: var(--login-bg);
   position: relative;
   overflow: hidden;
 
@@ -111,7 +137,7 @@ const handleLogin = async () => {
     right: -20%;
     width: 600px;
     height: 600px;
-    background: #e2e8f0;
+    background: var(--login-decor);
     border-radius: 50%;
     opacity: 0.5;
   }
@@ -123,10 +149,26 @@ const handleLogin = async () => {
     left: -10%;
     width: 400px;
     height: 400px;
-    background: #e2e8f0;
+    background: var(--login-decor);
     border-radius: 50%;
     opacity: 0.5;
   }
+}
+
+html.dark .admin-login {
+  --login-bg: var(--el-bg-color-page);
+  --login-decor: var(--el-fill-color);
+  --login-card-bg: var(--el-bg-color);
+  --login-card-border: var(--el-border-color-light);
+  --login-card-shadow: var(--el-box-shadow-light);
+  --login-text: var(--el-text-color-primary);
+  --login-muted: var(--el-text-color-secondary);
+  --login-icon: var(--el-text-color-placeholder);
+  --login-input-bg: var(--el-fill-color-light);
+  --login-hover-bg: var(--el-fill-color);
+  --login-btn-bg: var(--el-color-primary);
+  --login-btn-hover: var(--el-color-primary-light-3);
+  --login-focus-ring: rgba(64, 158, 255, 0.2);
 }
 
 .login-container {
@@ -139,17 +181,20 @@ const handleLogin = async () => {
 
 .login-card {
   position: relative;
-  background: #fff;
+  background: var(--login-card-bg);
   border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--login-card-shadow);
   padding: 48px 40px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--login-card-border);
 }
 
-.language-switch {
+.top-actions {
   position: absolute;
   top: 16px;
   right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 
   button {
     display: flex;
@@ -159,7 +204,7 @@ const handleLogin = async () => {
     height: 32px;
     border: none;
     background: transparent;
-    color: #94a3b8;
+    color: var(--login-icon);
     font-size: 18px;
     cursor: pointer;
     border-radius: 4px;
@@ -168,8 +213,8 @@ const handleLogin = async () => {
       color 0.3s;
 
     &:hover {
-      background-color: #f1f5f9;
-      color: #1e293b;
+      background-color: var(--login-hover-bg);
+      color: var(--login-text);
     }
   }
 }
@@ -180,13 +225,13 @@ const handleLogin = async () => {
 
   h1 {
     font-size: 24px;
-    color: #1e293b;
+    color: var(--login-text);
     margin-bottom: 8px;
     font-weight: 600;
   }
 
   p {
-    color: #64748b;
+    color: var(--login-muted);
     font-size: 14px;
   }
 }
@@ -201,7 +246,7 @@ const handleLogin = async () => {
       left: 14px;
       top: 50%;
       transform: translateY(-50%);
-      color: #94a3b8;
+      color: var(--login-icon);
       font-size: 18px;
     }
 
@@ -210,21 +255,21 @@ const handleLogin = async () => {
       height: 48px;
       line-height: 48px;
       padding: 0 16px 0 44px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--login-card-border);
       border-radius: 10px;
-      color: #1e293b;
+      color: var(--login-text);
       font-size: 15px;
-      background: #f8fafc;
+      background: var(--login-input-bg);
       transition: all 0.2s ease;
 
       &:focus {
-        border-color: #1e293b;
-        background: #fff;
-        box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+        border-color: var(--login-text);
+        background: var(--login-card-bg);
+        box-shadow: 0 0 0 3px var(--login-focus-ring);
       }
 
       &::placeholder {
-        color: #94a3b8;
+        color: var(--login-icon);
       }
     }
   }
@@ -232,7 +277,7 @@ const handleLogin = async () => {
   .submit-btn {
     width: 100%;
     height: 48px;
-    background: #1e293b;
+    background: var(--login-btn-bg);
     border: none;
     border-radius: 10px;
     color: #fff;
@@ -243,7 +288,7 @@ const handleLogin = async () => {
     margin-top: 8px;
 
     &:hover:not(:disabled) {
-      background: #334155;
+      background: var(--login-btn-hover);
     }
 
     &:active:not(:disabled) {

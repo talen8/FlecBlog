@@ -1045,7 +1045,7 @@ onBeforeRouteLeave(async (to, from, next) => {
 <style scoped lang="scss">
 .article-editor-page {
   height: 100vh; // 固定视窗高度，让编辑器 footer 固定在底部
-  background: #ffffff;
+  background: var(--el-bg-color);
   display: flex;
   flex-direction: column;
   overflow: hidden; // 防止整体页面滚动
@@ -1055,9 +1055,9 @@ onBeforeRouteLeave(async (to, from, next) => {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--el-bg-color);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid #e4e7ed;
+    border-bottom: 1px solid var(--el-border-color-light);
     padding: 12px 24px;
     display: flex;
     align-items: center;
@@ -1073,7 +1073,7 @@ onBeforeRouteLeave(async (to, from, next) => {
       .page-label {
         font-size: 14px;
         font-weight: 500;
-        color: #606266;
+        color: var(--el-text-color-regular);
         white-space: nowrap;
       }
     }
@@ -1081,7 +1081,7 @@ onBeforeRouteLeave(async (to, from, next) => {
     .header-center {
       flex: 1;
       min-width: 0;
-      border: 1px solid #757575;
+      border: 1px solid var(--el-border-color);
       border-radius: 4px;
       position: relative;
 
@@ -1096,14 +1096,14 @@ onBeforeRouteLeave(async (to, from, next) => {
         outline: none;
         font-size: 16px;
         font-weight: 500;
-        color: #303133;
+        color: var(--el-text-color-primary);
         background: transparent;
         padding: 8px 36px 8px 12px;
         border-radius: 4px;
         transition: background-color 0.2s;
 
         &::placeholder {
-          color: #c0c4cc;
+          color: var(--el-text-color-placeholder);
           font-weight: 400;
         }
       }
@@ -1159,7 +1159,7 @@ onBeforeRouteLeave(async (to, from, next) => {
 
     .el-form-item__label {
       font-weight: 500;
-      color: #303133;
+      color: var(--el-text-color-primary);
       margin-bottom: 8px;
       font-size: 14px;
     }
@@ -1175,7 +1175,7 @@ onBeforeRouteLeave(async (to, from, next) => {
       gap: 12px;
       margin-bottom: 8px;
       font-weight: 500;
-      color: #303133;
+      color: var(--el-text-color-primary);
 
       .ai-generate-icon {
         font-size: 14px;
@@ -1245,12 +1245,12 @@ onBeforeRouteLeave(async (to, from, next) => {
   .drawer-footer {
     margin-top: 16px;
     padding-top: 24px;
-    border-top: 1px solid #e4e7ed;
+    border-top: 1px solid var(--el-border-color-light);
   }
 
   // 加载状态优化
   :deep(.el-loading-mask) {
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: var(--el-mask-color);
     backdrop-filter: blur(4px);
   }
 
@@ -1276,9 +1276,9 @@ onBeforeRouteLeave(async (to, from, next) => {
 
         :deep(.el-input-group__prepend) {
           padding: 0 12px;
-          background-color: #f5f7fa;
-          border-color: #dcdfe6;
-          color: #606266;
+          background-color: var(--el-fill-color-light);
+          border-color: var(--el-border-color);
+          color: var(--el-text-color-regular);
           font-size: 13px;
         }
       }

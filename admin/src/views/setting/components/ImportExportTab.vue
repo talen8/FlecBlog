@@ -78,7 +78,7 @@
       </div>
       <div
         v-if="articleImportResult.errors?.length"
-        style="margin-top: 8px; font-size: 12px; color: #909399"
+        style="margin-top: 8px; font-size: 12px; color: var(--el-text-color-secondary)"
       >
         <div v-for="(err, i) in articleImportResult.errors" :key="i">
           {{ err.filename }}: {{ err.error }}
@@ -163,7 +163,7 @@
       </div>
       <div
         v-if="commentImportResult.user_created > 0"
-        style="margin-top: 4px; font-size: 12px; color: #909399"
+        style="margin-top: 4px; font-size: 12px; color: var(--el-text-color-secondary)"
       >
         {{ t('setting.importExport.guestCreated', { count: commentImportResult.user_created }) }}
       </div>
@@ -172,7 +172,7 @@
         style="
           margin-top: 12px;
           font-size: 12px;
-          color: #909399;
+          color: var(--el-text-color-secondary);
           max-height: 200px;
           overflow-y: auto;
         "
@@ -379,7 +379,7 @@ watch(commentImportVisible, val => {
 
 .form-tip {
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   line-height: 1.5;
   margin-top: 8px;
 }

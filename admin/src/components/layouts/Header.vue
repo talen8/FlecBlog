@@ -12,6 +12,9 @@
       </div>
     </div>
     <div class="right">
+      <button type="button" class="theme-btn" :title="t('layout.switchTheme')" @click="cycleMode">
+        <i :class="themeIcon"></i>
+      </button>
       <el-dropdown trigger="click" @command="setLanguage">
         <button type="button" class="language-btn" :title="t('layout.switchLanguage')">
           <i class="ri-translate-2"></i>
@@ -62,9 +65,16 @@ import NotificationBell from '@/components/common/NotificationBell.vue';
 import { logout as logoutApi } from '@/api/user';
 import { clearAuthState, getUserInfo } from '@/utils/auth';
 import { getLanguage, LANGUAGES, setLanguage, t } from '@/utils/i18n';
+import { useTheme } from '@/composables/useTheme';
 
 const router = useRouter();
 const currentLanguage = getLanguage();
+const { mode, cycleMode } = useTheme();
+const themeIcon = computed(() => {
+  if (mode.value === 'light') return 'ri-sun-line';
+  if (mode.value === 'dark') return 'ri-moon-line';
+  return 'ri-computer-line';
+});
 const DEFAULT_AVATAR = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
 const nickname = computed(() => getUserInfo()?.nickname || 'Admin');
 const userAvatar = computed(() => getUserInfo()?.avatar || DEFAULT_AVATAR);
@@ -138,7 +148,7 @@ const handleLogout = async () => {
       transition: background-color 0.3s;
 
       &:hover {
-        background-color: #f5f7fa;
+        background-color: var(--el-fill-color-light);
       }
 
       // 移动端增大触摸区域
@@ -168,6 +178,7 @@ const handleLogout = async () => {
     display: flex;
     align-items: center;
 
+    .theme-btn,
     .language-btn {
       display: flex;
       align-items: center;
@@ -177,14 +188,14 @@ const handleLogout = async () => {
       margin-right: 8px;
       border: none;
       background: transparent;
-      color: #606266;
+      color: var(--el-text-color-regular);
       font-size: 18px;
       cursor: pointer;
       border-radius: 4px;
       transition: background-color 0.3s;
 
       &:hover {
-        background-color: #f5f7fa;
+        background-color: var(--el-fill-color-light);
       }
     }
 
@@ -199,7 +210,7 @@ const handleLogout = async () => {
       outline: none;
 
       &:hover {
-        background-color: #f5f7fa;
+        background-color: var(--el-fill-color-light);
       }
 
       &:focus {
@@ -208,13 +219,13 @@ const handleLogout = async () => {
 
       .nickname {
         font-size: 14px;
-        color: #303133;
+        color: var(--el-text-color-primary);
         font-weight: 500;
       }
 
       .arrow-icon {
         font-size: 12px;
-        color: #909399;
+        color: var(--el-text-color-secondary);
       }
     }
   }

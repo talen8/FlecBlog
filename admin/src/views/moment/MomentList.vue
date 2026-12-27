@@ -141,7 +141,7 @@
           <div v-if="row.publish_time">
             {{ formatDateTime(row.publish_time) }}
           </div>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
@@ -393,7 +393,7 @@ onMounted(() => {
   .text-content {
     margin-bottom: 8px;
     line-height: 1.5;
-    color: #333;
+    color: var(--el-text-color-primary);
   }
 
   .images-content {
@@ -402,7 +402,7 @@ onMounted(() => {
     margin-bottom: 8px;
 
     .more-images {
-      color: #666;
+      color: var(--el-text-color-regular);
       font-size: 12px;
     }
   }

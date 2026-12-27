@@ -270,7 +270,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, onUnmounted, nextTick } from 'vue';
+import { ref, onMounted, computed, onUnmounted, nextTick, watch } from 'vue';
 import {
   getDashboardStats,
   getTrendData,
@@ -325,6 +325,7 @@ echarts.use([
 ]);
 import { getUserInfo } from '@/utils/auth';
 import { t } from '@/utils/i18n';
+import { useTheme } from '@/composables/useTheme';
 
 // 响应式断点
 
@@ -377,6 +378,19 @@ const CHART_COLORS = [
   '#9a60b4',
   '#ea7ccc',
 ];
+
+const { isDark } = useTheme();
+
+// 图表配色随主题切换
+const getChartTheme = () => ({
+  text: isDark.value ? '#cfd3dc' : '#606266',
+  axisLine: isDark.value ? '#4c4d4f' : '#dcdfe6',
+  splitLine: isDark.value ? '#363637' : '#ebeef5',
+  tooltipBg: isDark.value ? '#1d1e1f' : '#fff',
+  tooltipBorder: isDark.value ? '#4c4d4f' : '#ebeef5',
+  tooltipText: isDark.value ? '#e5eaf3' : '#303133',
+  bg: isDark.value ? '#141414' : '#fff',
+});
 
 // 生成可选年份列表（从2024年到当前年份）
 const availableYears = computed(() => {
@@ -498,16 +512,29 @@ const renderTrendChart = () => {
   const pvData = allDates.map(date => dataMap.get(date)?.pv || 0);
   const uvData = allDates.map(date => dataMap.get(date)?.uv || 0);
 
+  const theme = getChartTheme();
+
   const option = {
+    textStyle: {
+      color: theme.text,
+    },
     tooltip: {
       trigger: 'axis',
       axisPointer: {
         type: 'cross',
       },
+      backgroundColor: theme.tooltipBg,
+      borderColor: theme.tooltipBorder,
+      textStyle: {
+        color: theme.tooltipText,
+      },
     },
     legend: {
       data: [t('dashboard.views'), t('dashboard.visitors')],
       bottom: 0,
+      textStyle: {
+        color: theme.text,
+      },
     },
     grid: {
       left: '3%',
@@ -519,22 +546,63 @@ const renderTrendChart = () => {
       type: 'category',
       boundaryGap: false,
       data: allDates,
+      axisLine: {
+        lineStyle: {
+          color: theme.axisLine,
+        },
+      },
+      axisLabel: {
+        color: theme.text,
+      },
+      splitLine: {
+        lineStyle: {
+          color: theme.splitLine,
+        },
+      },
     },
     yAxis: [
       {
         type: 'value',
         name: t('dashboard.views'),
         position: 'left',
+        nameTextStyle: {
+          color: theme.text,
+        },
+        axisLine: {
+          lineStyle: {
+            color: theme.axisLine,
+          },
+        },
         axisLabel: {
           formatter: '{value}',
+          color: theme.text,
+        },
+        splitLine: {
+          lineStyle: {
+            color: theme.splitLine,
+          },
         },
       },
       {
         type: 'value',
         name: t('dashboard.visitors'),
         position: 'right',
+        nameTextStyle: {
+          color: theme.text,
+        },
+        axisLine: {
+          lineStyle: {
+            color: theme.axisLine,
+          },
+        },
         axisLabel: {
           formatter: '{value}',
+          color: theme.text,
+        },
+        splitLine: {
+          lineStyle: {
+            color: theme.splitLine,
+          },
         },
       },
     ],
@@ -585,10 +653,17 @@ const fetchCategoryData = async () => {
 const renderPieChart = () => {
   if (!pieChart) return;
 
+  const theme = getChartTheme();
+
   const option = {
     tooltip: {
       trigger: 'item',
       formatter: '{a} <br/>{b}: {c} ({d}%)',
+      backgroundColor: theme.tooltipBg,
+      borderColor: theme.tooltipBorder,
+      textStyle: {
+        color: theme.tooltipText,
+      },
     },
     legend: {
       orient: 'vertical',
@@ -596,6 +671,7 @@ const renderPieChart = () => {
       top: 'center',
       textStyle: {
         fontSize: 12,
+        color: theme.text,
       },
       formatter: (name: string) => {
         const item = categoryData.value.find(d => d.name === name);
@@ -611,7 +687,7 @@ const renderPieChart = () => {
         avoidLabelOverlap: false,
         itemStyle: {
           borderRadius: 10,
-          borderColor: '#fff',
+          borderColor: theme.bg,
           borderWidth: 2,
         },
         label: {
@@ -623,6 +699,7 @@ const renderPieChart = () => {
             show: true,
             fontSize: 18,
             fontWeight: 'bold',
+            color: theme.text,
             formatter: t('dashboard.pieEmphasisLabel'),
           },
         },
@@ -655,9 +732,16 @@ const fetchTagData = async () => {
 const renderTagCloud = () => {
   if (!tagCloud) return;
 
+  const theme = getChartTheme();
+
   const option = {
     tooltip: {
       formatter: t('dashboard.tagCloudTooltip'),
+      backgroundColor: theme.tooltipBg,
+      borderColor: theme.tooltipBorder,
+      textStyle: {
+        color: theme.tooltipText,
+      },
     },
     series: [
       {
@@ -724,11 +808,18 @@ const renderCalendarChart = () => {
     return data;
   };
 
+  const theme = getChartTheme();
+
   const option = {
     tooltip: {
       position: 'top',
       formatter: (params: { data: [string, number] }) => {
         return `${params.data[0]}<br/>${t('dashboard.calendarTooltip', { count: params.data[1] })}`;
+      },
+      backgroundColor: theme.tooltipBg,
+      borderColor: theme.tooltipBorder,
+      textStyle: {
+        color: theme.tooltipText,
       },
     },
     visualMap: {
@@ -738,6 +829,9 @@ const renderCalendarChart = () => {
       orient: 'horizontal',
       left: 'center',
       top: 20,
+      textStyle: {
+        color: theme.text,
+      },
     },
     calendar: {
       range: selectedYear.value,
@@ -746,13 +840,24 @@ const renderCalendarChart = () => {
       top: 130,
       bottom: 80,
       cellSize: 12,
+      itemStyle: {
+        color: theme.bg,
+        borderColor: theme.splitLine,
+      },
+      splitLine: {
+        lineStyle: {
+          color: theme.splitLine,
+        },
+      },
       monthLabel: {
         fontSize: 11,
         nameMap: 'cn',
+        color: theme.text,
       },
       dayLabel: {
         fontSize: 11,
         nameMap: 'cn',
+        color: theme.text,
       },
     },
     series: [
@@ -777,6 +882,14 @@ onMounted(async () => {
   await fetchTagData();
   await fetchContributionData();
   await fetchHitokoto();
+});
+
+// 主题切换后按新配色重绘图表
+watch(isDark, () => {
+  renderTrendChart();
+  renderPieChart();
+  renderTagCloud();
+  renderCalendarChart();
 });
 
 onUnmounted(() => {
@@ -826,13 +939,13 @@ onUnmounted(() => {
           .greeting {
             font-size: 18px;
             font-weight: 600;
-            color: #303133;
+            color: var(--el-text-color-primary);
             margin: 0 0 8px 0;
           }
 
           .weather-info {
             font-size: 14px;
-            color: #909399;
+            color: var(--el-text-color-secondary);
             margin: 0;
           }
         }
@@ -849,21 +962,21 @@ onUnmounted(() => {
 
           .stat-label {
             font-size: 14px;
-            color: #909399;
+            color: var(--el-text-color-secondary);
             margin-bottom: 8px;
           }
 
           .stat-value {
             font-size: 28px;
             font-weight: bold;
-            color: #303133;
+            color: var(--el-text-color-primary);
           }
         }
 
         .stat-divider {
           width: 1px;
           height: 40px;
-          background-color: #e4e7ed;
+          background-color: var(--el-border-color-light);
         }
       }
     }
@@ -897,23 +1010,23 @@ onUnmounted(() => {
           flex-shrink: 0;
 
           &.icon-purple {
-            background-color: #f0f0ff;
+            background-color: rgba(124, 124, 255, 0.12);
             color: #7c7cff;
           }
 
           &.icon-blue {
-            background-color: #e8f4ff;
-            color: #409eff;
+            background-color: rgba(64, 158, 255, 0.12);
+            color: var(--el-color-primary);
           }
 
           &.icon-green {
-            background-color: #e8f8f0;
-            color: #67c23a;
+            background-color: rgba(103, 194, 58, 0.12);
+            color: var(--el-color-success);
           }
 
           &.icon-orange {
-            background-color: #fff3e0;
-            color: #e6a23c;
+            background-color: rgba(230, 162, 60, 0.12);
+            color: var(--el-color-warning);
           }
         }
       }
@@ -924,14 +1037,14 @@ onUnmounted(() => {
 
         .card-title {
           font-size: 13px;
-          color: #909399;
+          color: var(--el-text-color-secondary);
           margin-bottom: 4px;
         }
 
         .card-value {
           font-size: 24px;
           font-weight: bold;
-          color: #303133;
+          color: var(--el-text-color-primary);
           line-height: 1.2;
           margin-bottom: 4px;
         }
@@ -943,7 +1056,7 @@ onUnmounted(() => {
           font-size: 12px;
 
           .today-value {
-            color: #909399;
+            color: var(--el-text-color-secondary);
           }
 
           .growth-rate {
@@ -953,15 +1066,15 @@ onUnmounted(() => {
             font-weight: 600;
 
             &.positive {
-              color: #67c23a;
+              color: var(--el-color-success);
             }
 
             &.negative {
-              color: #f56c6c;
+              color: var(--el-color-danger);
             }
 
             &.neutral {
-              color: #909399;
+              color: var(--el-text-color-secondary);
             }
 
             .el-icon {
@@ -999,7 +1112,7 @@ onUnmounted(() => {
       align-items: center;
       justify-content: center;
       height: 100%;
-      color: #909399;
+      color: var(--el-text-color-secondary);
 
       p {
         margin-top: 16px;
@@ -1035,7 +1148,7 @@ onUnmounted(() => {
 
         .link-item {
           padding: 16px 20px;
-          background: #f5f7fa;
+          background: var(--el-fill-color-light);
           border-radius: 8px;
           display: flex;
           justify-content: space-between;
@@ -1044,18 +1157,18 @@ onUnmounted(() => {
           transition: background 0.2s;
 
           &:hover {
-            background: #e8ecf1;
+            background: var(--el-fill-color);
           }
 
           .link-text {
             font-size: 15px;
             font-weight: 500;
-            color: #303133;
+            color: var(--el-text-color-primary);
           }
 
           .link-icon {
             font-size: 16px;
-            color: #909399;
+            color: var(--el-text-color-secondary);
           }
         }
       }

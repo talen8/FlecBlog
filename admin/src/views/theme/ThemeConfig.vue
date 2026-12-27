@@ -539,14 +539,14 @@ onMounted(() => {
 
   .field-desc {
     font-size: 12px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     font-weight: normal;
     line-height: 1.4;
     margin-top: 2px;
   }
 
   .field-modified {
-    color: #e6a23c;
+    color: var(--el-color-warning);
     font-weight: 600;
   }
 

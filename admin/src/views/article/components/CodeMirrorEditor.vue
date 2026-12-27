@@ -837,13 +837,13 @@ let searchPanel: { dom: HTMLElement; show: () => void } | null = null;
 function createSearchPanel(view: EditorView): Panel {
   const dom = document.createElement('div');
   dom.style.cssText =
-    'display:none;align-items:center;padding:8px;background:#f5f5f5;border-top:1px solid #ddd';
+    'display:none;align-items:center;padding:8px;background:var(--el-fill-color-light);border-top:1px solid var(--el-border-color)';
   dom.innerHTML = `
-    <input placeholder="${t('editor.search.placeholder')}" style="width:180px;padding:4px 8px;border:1px solid #ddd;border-radius:4px;outline:none">
-    <span style="margin:0 8px;color:#666;font-size:13px"></span>
-    <button style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer">↑</button>
-    <button style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;margin-left:4px">↓</button>
-    <button style="padding:4px 8px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;margin-left:8px">×</button>
+    <input placeholder="${t('editor.search.placeholder')}" style="width:180px;padding:4px 8px;border:1px solid var(--el-border-color);border-radius:4px;outline:none;background:var(--el-bg-color);color:var(--el-text-color-primary)">
+    <span style="margin:0 8px;color:var(--el-text-color-regular);font-size:13px"></span>
+    <button style="padding:4px 8px;border:1px solid var(--el-border-color);border-radius:4px;background:var(--el-bg-color);color:var(--el-text-color-regular);cursor:pointer">↑</button>
+    <button style="padding:4px 8px;border:1px solid var(--el-border-color);border-radius:4px;background:var(--el-bg-color);color:var(--el-text-color-regular);cursor:pointer;margin-left:4px">↓</button>
+    <button style="padding:4px 8px;border:1px solid var(--el-border-color);border-radius:4px;background:var(--el-bg-color);color:var(--el-text-color-regular);cursor:pointer;margin-left:8px">×</button>
   `;
   const [input, count, prev, next, close] = [
     dom.querySelector('input')!,
@@ -2603,6 +2603,92 @@ onBeforeUnmount(() => {
 // 引入 KaTeX 数学公式样式
 @import 'katex/dist/katex.min.css';
 
+// 暗色模式代码高亮（GitHub Dark 配色）
+html.dark {
+  .hljs {
+    color: #c9d1d9;
+    background: #0d1117;
+  }
+
+  .hljs-doctag,
+  .hljs-keyword,
+  .hljs-meta .hljs-keyword,
+  .hljs-template-tag,
+  .hljs-template-variable,
+  .hljs-type,
+  .hljs-variable.language_ {
+    color: #ff7b72;
+  }
+
+  .hljs-title,
+  .hljs-title.class_,
+  .hljs-title.class_.inherited__,
+  .hljs-title.function_ {
+    color: #d2a8ff;
+  }
+
+  .hljs-attr,
+  .hljs-attribute,
+  .hljs-literal,
+  .hljs-meta,
+  .hljs-number,
+  .hljs-operator,
+  .hljs-variable,
+  .hljs-selector-attr,
+  .hljs-selector-class,
+  .hljs-selector-id {
+    color: #79c0ff;
+  }
+
+  .hljs-regexp,
+  .hljs-string,
+  .hljs-meta .hljs-string {
+    color: #a5d6ff;
+  }
+
+  .hljs-built_in,
+  .hljs-symbol {
+    color: #ffa657;
+  }
+
+  .hljs-comment,
+  .hljs-code,
+  .hljs-formula {
+    color: #8b949e;
+  }
+
+  .hljs-name,
+  .hljs-quote,
+  .hljs-selector-tag,
+  .hljs-selector-pseudo {
+    color: #7ee787;
+  }
+
+  .hljs-subst,
+  .hljs-emphasis,
+  .hljs-strong {
+    color: #c9d1d9;
+  }
+
+  .hljs-section {
+    color: #79c0ff;
+  }
+
+  .hljs-bullet {
+    color: #f2cc60;
+  }
+
+  .hljs-addition {
+    color: #aff5b4;
+    background-color: #033a16;
+  }
+
+  .hljs-deletion {
+    color: #ffdcd7;
+    background-color: #67060c;
+  }
+}
+
 // 搜索高亮样式
 .cm-searchMatch {
   background-color: #ffeb3b80;
@@ -2621,7 +2707,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  background: #fff;
+  background: var(--el-bg-color);
   border-radius: 4px;
   overflow: hidden;
 
@@ -2639,8 +2725,8 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 4px;
     padding: 4px 10px;
-    background: #f5f7fa;
-    border-bottom: 1px solid #e4e7ed;
+    background: var(--el-fill-color-light);
+    border-bottom: 1px solid var(--el-border-color-light);
     flex-wrap: wrap;
 
     .toolbar-btn {
@@ -2653,7 +2739,7 @@ onBeforeUnmount(() => {
       background: transparent;
       border: none;
       border-radius: 4px;
-      color: #606266;
+      color: var(--el-text-color-regular);
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
@@ -2664,12 +2750,12 @@ onBeforeUnmount(() => {
       }
 
       &:hover {
-        background: #e4e7ed;
-        color: #409eff;
+        background: var(--el-fill-color);
+        color: var(--el-color-primary);
       }
 
       &.active {
-        background: #409eff;
+        background: var(--el-color-primary);
         color: #fff;
       }
 
@@ -2685,7 +2771,7 @@ onBeforeUnmount(() => {
     .toolbar-divider {
       width: 1px;
       height: 16px;
-      background: #dcdfe6;
+      background: var(--el-border-color);
       margin: 0 4px;
     }
 
@@ -2704,7 +2790,7 @@ onBeforeUnmount(() => {
     .editor-pane {
       flex: 1;
       overflow: auto;
-      border-right: 1px solid #e4e7ed;
+      border-right: 1px solid var(--el-border-color-light);
       cursor: text;
       display: flex;
       flex-direction: column;
@@ -2732,6 +2818,8 @@ onBeforeUnmount(() => {
         flex-direction: column;
         font-size: 14px;
         font-family: Consolas, Monaco, monospace;
+        color: var(--el-text-color-primary);
+        background: var(--el-bg-color);
 
         &.cm-focused {
           outline: none;
@@ -2742,6 +2830,7 @@ onBeforeUnmount(() => {
           padding-bottom: max(16px, calc(100vh - 150px));
           min-height: 100%;
           box-sizing: border-box;
+          caret-color: var(--el-color-primary);
         }
 
         .cm-line {
@@ -2749,7 +2838,7 @@ onBeforeUnmount(() => {
         }
 
         .cm-cursor {
-          border-left-color: #409eff;
+          border-left-color: var(--el-color-primary);
         }
 
         .cm-selectionBackground {
@@ -2757,12 +2846,17 @@ onBeforeUnmount(() => {
         }
 
         .cm-activeLine {
-          background: #f5f7fa;
+          background: var(--el-fill-color-light);
         }
 
         .cm-gutters {
-          background: #fafafa;
-          border-right: 1px solid #e4e7ed;
+          background: var(--el-fill-color-lighter);
+          border-right: 1px solid var(--el-border-color-light);
+          color: var(--el-text-color-secondary);
+        }
+
+        .cm-activeLineGutter {
+          background: var(--el-fill-color-light);
         }
       }
     }
@@ -2801,7 +2895,7 @@ onBeforeUnmount(() => {
           align-items: center;
           margin: 1.5rem 0;
           padding: 1rem;
-          background: #f5f7fa;
+          background: var(--el-fill-color-light);
           border-radius: 8px;
           overflow-x: auto;
 
@@ -2812,11 +2906,11 @@ onBeforeUnmount(() => {
         }
 
         .mermaid-error {
-          color: #f56c6c;
+          color: var(--el-color-danger);
           padding: 1rem;
-          background: #fef0f0;
+          background: var(--el-color-danger-light-9);
           border-radius: 4px;
-          border-left: 4px solid #f56c6c;
+          border-left: 4px solid var(--el-color-danger);
         }
 
         img.preview-collapsible-image {
@@ -2841,8 +2935,8 @@ onBeforeUnmount(() => {
       top: 0;
       bottom: 0;
       width: 260px;
-      background: #fff;
-      border-left: 1px solid #e4e7ed;
+      background: var(--el-bg-color);
+      border-left: 1px solid var(--el-border-color-light);
       display: flex;
       flex-direction: column;
       box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
@@ -2853,11 +2947,11 @@ onBeforeUnmount(() => {
         align-items: center;
         justify-content: space-between;
         padding: 12px 16px;
-        border-bottom: 1px solid #e4e7ed;
-        background: #f5f7fa;
+        border-bottom: 1px solid var(--el-border-color-light);
+        background: var(--el-fill-color-light);
         font-weight: 600;
         font-size: 14px;
-        color: #303133;
+        color: var(--el-text-color-primary);
 
         .toc-close {
           display: flex;
@@ -2868,13 +2962,13 @@ onBeforeUnmount(() => {
           border: none;
           border-radius: 4px;
           background: transparent;
-          color: #909399;
+          color: var(--el-text-color-secondary);
           cursor: pointer;
           transition: all 0.2s;
 
           &:hover {
-            background: #e4e7ed;
-            color: #606266;
+            background: var(--el-border-color-light);
+            color: var(--el-text-color-regular);
           }
 
           i {
@@ -2893,14 +2987,14 @@ onBeforeUnmount(() => {
           cursor: pointer;
           font-size: 14px;
           line-height: 1.5;
-          color: #606266;
+          color: var(--el-text-color-regular);
           border-left: 3px solid transparent;
           transition: all 0.2s;
 
           &:hover {
-            background: #f5f7fa;
-            color: #409eff;
-            border-left-color: #409eff;
+            background: var(--el-fill-color-light);
+            color: var(--el-color-primary);
+            border-left-color: var(--el-color-primary);
           }
 
           @for $i from 1 through 6 {
@@ -2917,7 +3011,7 @@ onBeforeUnmount(() => {
         .toc-empty {
           padding: 40px 16px;
           text-align: center;
-          color: #909399;
+          color: var(--el-text-color-secondary);
           font-size: 14px;
         }
       }
@@ -2929,10 +3023,10 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: space-between;
     padding: 4px 12px;
-    background: #fafafa;
-    border-top: 1px solid #e4e7ed;
+    background: var(--el-fill-color-lighter);
+    border-top: 1px solid var(--el-border-color-light);
     font-size: 12px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
 
     .footer-left {
       display: flex;
@@ -3020,7 +3114,7 @@ onBeforeUnmount(() => {
 .emoji-tip {
   padding: 40px 20px;
   text-align: center;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 0.85rem;
 }
 
@@ -3032,7 +3126,7 @@ onBeforeUnmount(() => {
 
 .emoji-bar {
   display: flex;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--el-border-color-lighter);
   flex-shrink: 0;
 }
 
@@ -3041,16 +3135,16 @@ onBeforeUnmount(() => {
   padding: 8px 4px;
   border: none;
   background: transparent;
-  color: #666;
+  color: var(--el-text-color-regular);
   font-size: 0.75rem;
   cursor: pointer;
 
   &:hover {
-    background: #f5f5f5;
+    background: var(--el-fill-color-light);
   }
 
   &.active {
-    color: #409eff;
+    color: var(--el-color-primary);
   }
 }
 
@@ -3099,7 +3193,7 @@ onBeforeUnmount(() => {
   }
 
   &:hover {
-    background: #f0f0f0;
+    background: var(--el-fill-color);
   }
 
   .emoji-text & {
@@ -3223,7 +3317,7 @@ onBeforeUnmount(() => {
   .video-url-preview {
     margin-top: 8px;
     font-size: 11px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     word-break: break-all;
     max-height: 40px;
     overflow-y: auto;
@@ -3251,7 +3345,7 @@ onBeforeUnmount(() => {
   .file-url-preview {
     margin-top: 8px;
     font-size: 11px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     word-break: break-all;
     max-height: 40px;
     overflow-y: auto;
@@ -3279,7 +3373,7 @@ onBeforeUnmount(() => {
   .audio-url-preview {
     margin-top: 8px;
     font-size: 11px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     word-break: break-all;
     max-height: 40px;
     overflow-y: auto;
@@ -3288,7 +3382,7 @@ onBeforeUnmount(() => {
   .music-info-preview {
     margin-top: 8px;
     padding: 8px;
-    background: #f5f7fa;
+    background: var(--el-fill-color-light);
     border-radius: 4px;
 
     .music-info-title {
@@ -3299,7 +3393,7 @@ onBeforeUnmount(() => {
 
     .music-info-artist {
       font-size: 12px;
-      color: #909399;
+      color: var(--el-text-color-secondary);
     }
   }
 
@@ -3324,7 +3418,7 @@ onBeforeUnmount(() => {
   }
 
   .photo-row {
-    border: 1px solid #eee;
+    border: 1px solid var(--el-border-color-lighter);
     border-radius: 4px;
     padding: 8px;
   }
@@ -3335,7 +3429,7 @@ onBeforeUnmount(() => {
     align-items: center;
     margin-bottom: 8px;
     font-size: 12px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
   }
 
   .photo-row-actions {

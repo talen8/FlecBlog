@@ -86,7 +86,7 @@
         <template #default="{ row }">
           <div style="display: flex; align-items: center; justify-content: center; gap: 8px">
             <span v-if="row.email">{{ row.email }}</span>
-            <span v-else style="color: #999">-</span>
+            <span v-else style="color: var(--el-text-color-secondary)">-</span>
             <el-tag v-if="!row.is_enabled" type="danger" size="small">{{
               t('user.disabled')
             }}</el-tag>
@@ -97,7 +97,7 @@
       <el-table-column :label="t('user.website')" min-width="150" align="center">
         <template #default="{ row }">
           <span v-if="row.website">{{ row.website }}</span>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 

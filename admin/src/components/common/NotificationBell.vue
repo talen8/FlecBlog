@@ -275,6 +275,7 @@ onUnmounted(() => timer && clearInterval(timer));
 <style scoped lang="scss">
 .notification-bell {
   margin-right: 20px;
+  margin-left: 10px;
 }
 
 .notification-popover {
@@ -285,7 +286,7 @@ onUnmounted(() => timer && clearInterval(timer));
     justify-content: space-between;
     align-items: center;
     padding: 10px 15px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--el-border-color-lighter);
 
     .title {
       font-weight: 600;
@@ -299,7 +300,7 @@ onUnmounted(() => timer && clearInterval(timer));
     .empty {
       padding: 30px;
       text-align: center;
-      color: #999;
+      color: var(--el-text-color-secondary);
     }
 
     .load-more,
@@ -310,19 +311,19 @@ onUnmounted(() => timer && clearInterval(timer));
     }
 
     .no-more {
-      color: #999;
+      color: var(--el-text-color-secondary);
     }
 
     .notification-item {
       display: flex;
       align-items: flex-start;
       padding: 12px 15px;
-      border-bottom: 1px solid #f5f5f5;
+      border-bottom: 1px solid var(--el-border-color-extra-light);
       cursor: pointer;
       transition: background-color 0.2s;
 
       &:hover {
-        background-color: #f9f9f9;
+        background-color: var(--el-fill-color-light);
       }
 
       &:last-child {
@@ -355,7 +356,7 @@ onUnmounted(() => timer && clearInterval(timer));
               width: 6px;
               height: 6px;
               border-radius: 50%;
-              background-color: #f56c6c;
+              background-color: var(--el-color-danger);
               margin-right: 6px;
               flex-shrink: 0;
             }
@@ -363,7 +364,7 @@ onUnmounted(() => timer && clearInterval(timer));
             .notification-title {
               font-weight: 500;
               font-size: 14px;
-              color: #303133;
+              color: var(--el-text-color-primary);
               line-height: 1.4;
               word-break: break-all;
             }
@@ -371,7 +372,7 @@ onUnmounted(() => timer && clearInterval(timer));
 
           .notification-time {
             font-size: 12px;
-            color: #999;
+            color: var(--el-text-color-secondary);
             white-space: nowrap;
             margin-left: 8px;
           }
@@ -379,7 +380,7 @@ onUnmounted(() => timer && clearInterval(timer));
 
         .notification-content {
           font-size: 13px;
-          color: #666;
+          color: var(--el-text-color-regular);
           line-height: 1.4;
           word-break: break-all;
           display: -webkit-box;

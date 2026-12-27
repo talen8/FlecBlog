@@ -746,7 +746,7 @@ onMounted(() => {
   }
 
   :deep(.field-modified) {
-    color: #e6a23c;
+    color: var(--el-color-warning);
     font-weight: 600;
   }
 }

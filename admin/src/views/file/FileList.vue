@@ -70,7 +70,9 @@
       <el-table-column :label="t('file.fileName')" min-width="180">
         <template #default="{ row }">
           <span style="margin-right: 8px; font-weight: 500">{{ row.file_name }}</span>
-          <span style="font-size: 12px; color: #909399">{{ formatFileSize(row.file_size) }}</span>
+          <span style="font-size: 12px; color: var(--el-text-color-secondary)">{{
+            formatFileSize(row.file_size)
+          }}</span>
         </template>
       </el-table-column>
 

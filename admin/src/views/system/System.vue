@@ -33,7 +33,9 @@
                   :title="dynamicInfo.version_last_check_error"
                   >{{ t('system.checkFailed') }}</span
                 >
-                <span v-else class="value" style="color: #999">{{ t('system.checking') }}</span>
+                <span v-else class="value" style="color: var(--el-text-color-secondary)">{{
+                  t('system.checking')
+                }}</span>
               </span>
             </div>
           </div>
@@ -525,9 +527,9 @@ onUnmounted(() => {
 .version-block {
   margin-bottom: 20px;
   padding: 16px 20px;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
-  background: #fafafa;
+  background: var(--el-fill-color-lighter);
 }
 
 .version-list {
@@ -544,20 +546,20 @@ onUnmounted(() => {
   min-width: 0;
 
   .label {
-    color: #909399;
+    color: var(--el-text-color-secondary);
     font-size: 13px;
     line-height: 1.4;
   }
 
   .value {
-    color: #303133;
+    color: var(--el-text-color-primary);
     font-size: 14px;
     line-height: 1.6;
     word-break: break-all;
   }
 
   .error-text {
-    color: #f56c6c;
+    color: var(--el-color-danger);
   }
 }
 
@@ -569,7 +571,7 @@ onUnmounted(() => {
 }
 
 .info-section {
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   overflow: hidden;
 
@@ -578,23 +580,23 @@ onUnmounted(() => {
     align-items: center;
     gap: 8px;
     padding: 12px 16px;
-    background: #f5f7fa;
-    border-bottom: 1px solid #e4e7ed;
+    background: var(--el-fill-color-light);
+    border-bottom: 1px solid var(--el-border-color-light);
     font-weight: 500;
     font-size: 14px;
 
     .icon-blue {
-      color: #409eff;
+      color: var(--el-color-primary);
       font-size: 16px;
     }
 
     .icon-green {
-      color: #67c23a;
+      color: var(--el-color-success);
       font-size: 16px;
     }
 
     .icon-orange {
-      color: #e6a23c;
+      color: var(--el-color-warning);
       font-size: 16px;
     }
 
@@ -609,7 +611,7 @@ onUnmounted(() => {
     }
 
     .icon-red {
-      color: #f56c6c;
+      color: var(--el-color-danger);
       font-size: 16px;
     }
   }
@@ -625,20 +627,20 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px dashed #ebeef5;
+  border-bottom: 1px dashed var(--el-border-color-lighter);
 
   &:last-child {
     border-bottom: none;
   }
 
   .label {
-    color: #909399;
+    color: var(--el-text-color-secondary);
     font-size: 14px;
     flex-shrink: 0;
   }
 
   .value {
-    color: #303133;
+    color: var(--el-text-color-primary);
     font-size: 14px;
     text-align: right;
     word-break: break-all;
@@ -651,11 +653,11 @@ onUnmounted(() => {
 
 .version-link {
   cursor: pointer;
-  color: #409eff;
+  color: var(--el-color-primary);
   text-decoration: underline;
 
   &:hover {
-    color: #79bbff;
+    color: var(--el-color-primary-light-3);
   }
 
   .new-version-dot {
@@ -663,14 +665,14 @@ onUnmounted(() => {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: #f56c6c;
+    background-color: var(--el-color-danger);
     margin-right: 6px;
     vertical-align: middle;
   }
 }
 
 .version-item-detail {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
   padding: 16px 0;
 
   &:last-child {
@@ -687,21 +689,21 @@ onUnmounted(() => {
       display: inline-flex;
       align-items: center;
       padding: 2px 8px;
-      background: #ecf5ff;
-      color: #409eff;
+      background: var(--el-color-primary-light-9);
+      color: var(--el-color-primary);
       border-radius: 4px;
       font-size: 14px;
       font-weight: 500;
     }
 
     .version-date {
-      color: #909399;
+      color: var(--el-text-color-secondary);
       font-size: 13px;
     }
   }
 
   .version-changes {
-    color: #303133;
+    color: var(--el-text-color-primary);
     font-size: 14px;
     line-height: 1.8;
   }
@@ -709,7 +711,7 @@ onUnmounted(() => {
 
 .no-changes {
   text-align: center;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   padding: 40px 0;
 }
 

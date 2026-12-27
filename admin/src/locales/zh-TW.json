@@ -112,6 +112,7 @@
   "layout": {
     "logo": "Flec 管理系統",
     "switchLanguage": "介面語言",
+    "switchTheme": "切換主題",
     "languageZh": "簡體中文",
     "languageZHTW": "繁體中文",
     "languageEn": "English",

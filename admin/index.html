@@ -7,6 +7,13 @@
     <title>Flec 管理系统</title>
     <!-- 运行时配置 -->
     <script src="/config.js"></script>
+    <script>
+      try {
+        var m = JSON.parse(localStorage.getItem('admin:appearance') || '{}').mode;
+        if (m === 'dark' || (m === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>
