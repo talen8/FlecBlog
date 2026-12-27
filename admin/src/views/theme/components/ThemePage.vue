@@ -232,7 +232,7 @@ const handleSubmit = async () => {
   }
 
   .empty-value {
-    color: #909399;
+    color: var(--el-text-color-secondary);
   }
 }
 
@@ -242,9 +242,9 @@ const handleSubmit = async () => {
   align-items: center;
   padding: 16px;
   margin-bottom: 20px;
-  background-color: #f5f7fa;
+  background-color: var(--el-fill-color-light);
   border-radius: 4px;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
 
   .info-item {
     display: flex;
@@ -256,12 +256,12 @@ const handleSubmit = async () => {
 
     .info-label {
       font-size: 12px;
-      color: #909399;
+      color: var(--el-text-color-secondary);
     }
 
     .info-value {
       font-size: 14px;
-      color: #303133;
+      color: var(--el-text-color-primary);
       font-weight: 500;
     }
   }

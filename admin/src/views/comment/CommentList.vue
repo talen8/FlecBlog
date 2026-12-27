@@ -76,7 +76,7 @@
               <div
                 style="
                   font-size: 12px;
-                  color: #999;
+                  color: var(--el-text-color-secondary);
                   overflow: hidden;
                   text-overflow: ellipsis;
                   white-space: nowrap;
@@ -223,6 +223,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Comments' });
+
 import { ref, onMounted, computed, reactive } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { User } from '@element-plus/icons-vue';
@@ -445,9 +447,9 @@ onMounted(() => {
 
 .reply-info {
   padding: 12px;
-  background-color: #f5f7fa;
+  background-color: var(--el-fill-color-light);
   border-radius: 4px;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--el-border-color);
 
   .info-row {
     display: flex;
@@ -460,12 +462,12 @@ onMounted(() => {
     }
 
     .label {
-      color: #909399;
+      color: var(--el-text-color-secondary);
       flex-shrink: 0;
     }
 
     .value {
-      color: #606266;
+      color: var(--el-text-color-regular);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -474,18 +476,18 @@ onMounted(() => {
 
   .reply-to {
     font-size: 14px;
-    color: #606266;
+    color: var(--el-text-color-regular);
     margin-bottom: 8px;
 
     .nickname {
-      color: #409eff;
+      color: var(--el-color-primary);
       font-weight: 500;
     }
   }
 
   .original-content {
     font-size: 13px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     line-height: 1.6;
     white-space: pre-wrap;
     word-wrap: break-word;

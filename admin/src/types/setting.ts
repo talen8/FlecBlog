@@ -29,6 +29,12 @@ export interface BasicForm {
   site_timezone: string;
 }
 
+// AdminForm 管理端配置表单
+export interface AdminForm {
+  admin_title: string;
+  admin_favicon: string;
+}
+
 // NotificationForm 通知配置表单
 export interface NotificationForm {
   email_host: string;

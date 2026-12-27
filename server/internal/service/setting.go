@@ -82,6 +82,12 @@ const (
 	KeyAIMCPSecret       = "mcp_secret"
 )
 
+// 配置键常量 - Admin 相关
+const (
+	KeyAdminTitle   = "admin_title"
+	KeyAdminFavicon = "admin_favicon"
+)
+
 // 配置键常量 - OAuth 相关
 // #nosec G101 - 这些是配置项键名，不是实际凭证
 const (
@@ -232,7 +238,7 @@ func (s *SettingService) ResetMCPSecret() (string, error) {
 // UpdateGroup 更新某个分组的配置（patch 方式），更新后自动重载
 func (s *SettingService) UpdateGroup(group string, updates map[string]string) error {
 	var oldSettings map[string]string
-	if s.fileService != nil && group == model.SettingGroupBasic {
+	if s.fileService != nil && (group == model.SettingGroupBasic || group == model.SettingGroupAdmin) {
 		settings, err := s.repo.GetByGroup(group)
 		if err == nil {
 			oldSettings = settings
@@ -265,6 +271,9 @@ func (s *SettingService) UpdateGroup(group string, updates map[string]string) er
 		if group == model.SettingGroupBasic {
 			handleImageChange(KeyBasicAuthorAvatar)
 			handleImageChange(KeyBasicFavicon)
+		}
+		if group == model.SettingGroupAdmin {
+			handleImageChange(KeyAdminFavicon)
 		}
 	}
 

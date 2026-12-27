@@ -1,14 +1,14 @@
 <template>
   <div class="sidebar" :class="{ 'is-collapse': isCollapse }">
     <div class="logo">
-      <span v-show="!isCollapse">{{ t('layout.logo') }}</span>
+      <span v-show="!isCollapse">{{ adminMeta.title || t('layout.logo') }}</span>
     </div>
     <el-menu
       ref="menuRef"
       :default-active="route.path"
       :collapse="isCollapse"
-      background-color="#304156"
-      text-color="#bfcbd9"
+      :background-color="menuColors.background"
+      :text-color="menuColors.text"
       active-text-color="#409eff"
       router
       @select="handleMenuSelect"
@@ -94,11 +94,21 @@
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { ref, nextTick } from 'vue';
+import { computed, ref, nextTick } from 'vue';
 import { t } from '@/utils/i18n';
+import { adminMeta } from '@/utils/meta';
+import { useTheme } from '@/composables/useTheme';
 
 const route = useRoute();
 const menuRef = ref();
+const { isDark } = useTheme();
+
+// 侧边栏菜单配色
+const menuColors = computed(() =>
+  isDark.value
+    ? { background: '#1f2d3d', text: '#a3b1c2' }
+    : { background: '#304156', text: '#bfcbd9' }
+);
 
 // 子菜单索引列表
 const subMenus = ['content', 'interaction', 'management'];

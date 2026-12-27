@@ -1,8 +1,16 @@
-import { getSettingGroup } from '../../app/composables/api/sysconfig';
+interface SettingResponse {
+  code: number;
+  data: Record<string, string>;
+}
 
 export default defineEventHandler(async event => {
   try {
-    const basic = await getSettingGroup('basic');
+    // 服务端路由无法使用前端 auto-import，直接请求公开配置接口
+    const config = useRuntimeConfig();
+    const res = await $fetch<SettingResponse>('/settings/basic', {
+      baseURL: config.public.apiUrl,
+    });
+    const basic = res.data || {};
 
     const manifest = {
       name: basic.title || 'FlecBlog',

@@ -221,7 +221,7 @@ defineExpose({
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #8c939d;
+      color: var(--el-text-color-secondary);
       text-align: center;
     }
   }

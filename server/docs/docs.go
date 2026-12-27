@@ -3262,7 +3262,8 @@ const docTemplate = `{
                             "notification",
                             "upload",
                             "ai",
-                            "oauth"
+                            "oauth",
+                            "admin"
                         ],
                         "type": "string",
                         "description": "配置分组",
@@ -3340,7 +3341,8 @@ const docTemplate = `{
                             "notification",
                             "upload",
                             "ai",
-                            "oauth"
+                            "oauth",
+                            "admin"
                         ],
                         "type": "string",
                         "description": "配置分组",
@@ -7738,7 +7740,8 @@ const docTemplate = `{
                         "enum": [
                             "basic",
                             "oauth",
-                            "upload"
+                            "upload",
+                            "admin"
                         ],
                         "type": "string",
                         "description": "配置分组",

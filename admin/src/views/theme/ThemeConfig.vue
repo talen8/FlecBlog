@@ -192,7 +192,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+defineOptions({ name: 'ThemeConfig' });
+
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage, type UploadRequestOptions } from 'element-plus';
 import { Upload } from '@element-plus/icons-vue';
@@ -204,6 +206,7 @@ import ThemePage from './components/ThemePage.vue';
 import { getThemeConfig, updateThemeConfig } from '@/api/theme';
 import { uploadFile } from '@/api/file';
 import type { ThemeConfigResponse, SchemaField, SchemaGroup } from '@/types/theme';
+import { useTabs } from '@/composables/useTabs';
 import { isSuperAdmin } from '@/utils/auth';
 import { getLanguage, t } from '@/utils/i18n';
 
@@ -224,6 +227,7 @@ const enumLabel = (opt: string | { label: string; value: string }): string =>
   typeof opt === 'object' ? opt.label : String(opt);
 
 const route = useRoute();
+const { setTabDirty } = useTabs();
 const activeTab = ref(
   route.query.tab === 'menus' || route.query.tab === 'pages' ? String(route.query.tab) : 'config'
 );
@@ -458,6 +462,19 @@ watch(
   { immediate: true }
 );
 
+// 未保存修改检测
+const hasUnsavedChanges = computed(() => {
+  if (loading.value) return false;
+  return Object.keys(configValues.value).some(
+    key =>
+      JSON.stringify(configValues.value[key]) !== JSON.stringify(originalConfigValues.value[key])
+  );
+});
+
+watch(hasUnsavedChanges, dirty => setTabDirty('/theme', dirty));
+
+onBeforeUnmount(() => setTabDirty('/theme', false));
+
 onMounted(() => {
   void loadThemeConfig();
 });
@@ -539,14 +556,14 @@ onMounted(() => {
 
   .field-desc {
     font-size: 12px;
-    color: #909399;
+    color: var(--el-text-color-secondary);
     font-weight: normal;
     line-height: 1.4;
     margin-top: 2px;
   }
 
   .field-modified {
-    color: #e6a23c;
+    color: var(--el-color-warning);
     font-weight: 600;
   }
 

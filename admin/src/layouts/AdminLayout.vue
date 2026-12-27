@@ -20,8 +20,13 @@
             @open-mobile-sidebar="openMobileSidebar"
           />
         </el-header>
+        <RouteTabs />
         <el-main>
-          <router-view />
+          <router-view v-slot="{ Component, route: viewRoute }">
+            <keep-alive :include="cachedNames">
+              <component :is="Component" :key="viewRoute.path" />
+            </keep-alive>
+          </router-view>
         </el-main>
       </el-container>
     </el-container>
@@ -33,8 +38,11 @@ import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import Header from '@/components/layouts/Header.vue';
 import Sidebar from '@/components/layouts/Sidebar.vue';
+import RouteTabs from '@/components/layouts/RouteTabs.vue';
+import { useTabs } from '@/composables/useTabs';
 
 const route = useRoute();
+const { cachedNames } = useTabs();
 
 const sidebarCollapsed = ref(false);
 const mobileSidebarVisible = ref(false);
@@ -80,7 +88,7 @@ watch(
 }
 
 .layout-sidebar {
-  background-color: #304156;
+  background-color: var(--admin-sidebar-bg);
   overflow: hidden;
   transition:
     width 0.3s,
@@ -118,8 +126,8 @@ watch(
 }
 
 .el-header {
-  background-color: #fff;
-  border-bottom: 1px solid #dcdfe6;
+  background-color: var(--admin-header-bg);
+  border-bottom: 1px solid var(--admin-header-border);
   padding: 0;
   height: 60px;
 }
@@ -129,7 +137,7 @@ watch(
 }
 
 .el-main {
-  background-color: #f0f2f5;
+  background-color: var(--admin-content-bg);
   padding: 20px;
   overflow: auto;
 

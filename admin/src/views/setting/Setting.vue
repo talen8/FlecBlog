@@ -65,6 +65,16 @@
           />
         </el-tab-pane>
 
+        <!-- 后台配置标签页 -->
+        <el-tab-pane :label="t('setting.tabAdmin')" name="admin">
+          <AdminSettingsTab
+            ref="adminTabRef"
+            v-model:form="adminForm"
+            :is-field-modified="adminIsFieldModified"
+            :loading="loading || !canEditSettings"
+          />
+        </el-tab-pane>
+
         <!-- 导入导出标签页 -->
         <el-tab-pane :label="t('setting.tabImportExport')" name="import-export">
           <ImportExportTab :readonly="!canEditSettings" @import-success="handleImportSuccess" />
@@ -75,31 +85,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, watch } from 'vue';
+defineOptions({ name: 'Settings' });
+
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { getSettingGroup, updateSettingGroup } from '@/api/sysconfig';
+import { useTabs } from '@/composables/useTabs';
 import { isSuperAdmin } from '@/utils/auth';
 import { t } from '@/utils/i18n';
 import { setTimezone } from '@/utils/timezone';
+import { applyMeta } from '@/utils/meta';
 import BasicSettingsTab from './components/BasicSettingsTab.vue';
 import NotificationSettingsTab from './components/NotificationSettingsTab.vue';
 import UploadSettingsTab from './components/UploadSettingsTab.vue';
 import AISettingsTab from './components/AISettingsTab.vue';
 import OAuthSettingsTab from './components/OAuthSettingsTab.vue';
+import AdminSettingsTab from './components/AdminSettingsTab.vue';
 import ImportExportTab from './components/ImportExportTab.vue';
-import type { AIForm, BasicForm, NotificationForm, OAuthForm, UploadForm } from '@/types/setting';
+import type {
+  AdminForm,
+  AIForm,
+  BasicForm,
+  NotificationForm,
+  OAuthForm,
+  UploadForm,
+} from '@/types/setting';
 import type { SettingGroupType } from '@/types/sysconfig';
 
 // 页面状态
 const activeTab = ref('basic');
 const route = useRoute();
+const { setTabDirty } = useTabs();
 const loading = ref(false);
 const saving = ref(false);
 const canEditSettings = computed(() => isSuperAdmin());
 
-// 标签页引用
+// 标签页引用（用于图片上传）
 const basicTabRef = ref<InstanceType<typeof BasicSettingsTab>>();
+const adminTabRef = ref<InstanceType<typeof AdminSettingsTab>>();
 
 // 原始配置快照（用于比较修改）
 const originalBasicForm = ref<Record<string, string>>({});
@@ -107,6 +131,7 @@ const originalNotificationForm = ref<Record<string, string>>({});
 const originalUploadForm = ref<Record<string, string | number | boolean>>({});
 const originalAiForm = ref<Record<string, string>>({});
 const originalOAuthForm = ref<Record<string, string>>({});
+const originalAdminForm = ref<Record<string, string>>({});
 
 // 基本配置表单
 const basicForm = ref<BasicForm>({
@@ -202,6 +227,12 @@ const oauthForm = ref<OAuthForm>({
   'wechat.enabled': 'false',
   'wechat.appid': '',
   'wechat.secret': '',
+});
+
+// 后台配置表单
+const adminForm = ref<AdminForm>({
+  admin_title: '',
+  admin_favicon: '',
 });
 
 // 通用配置加载函数
@@ -360,6 +391,21 @@ const loadOAuthConfigs = async () => {
   }
 };
 
+// 加载后台配置
+const loadAdminConfigs = async () => {
+  try {
+    const configs = await loadConfigs('admin');
+    const data = {
+      admin_title: configs.admin_title || '',
+      admin_favicon: configs.admin_favicon || '',
+    };
+    Object.assign(adminForm.value, data);
+    originalAdminForm.value = { ...data };
+  } catch {
+    ElMessage.error(t('setting.adminLoadFailed'));
+  }
+};
+
 // 加载所有配置
 const loadAllConfigs = async () => {
   loading.value = true;
@@ -370,6 +416,7 @@ const loadAllConfigs = async () => {
       loadUploadConfigs(),
       loadAIConfigs(),
       loadOAuthConfigs(),
+      loadAdminConfigs(),
     ]);
   } finally {
     loading.value = false;
@@ -401,6 +448,9 @@ const aiIsFieldModified = computed(() => makeIsFieldModified(aiForm.value, origi
 const oauthIsFieldModified = computed(() =>
   makeIsFieldModified(oauthForm.value, originalOAuthForm.value)
 );
+const adminIsFieldModified = computed(() =>
+  makeIsFieldModified(adminForm.value, originalAdminForm.value)
+);
 
 // 统一保存配置
 const handleSave = async () => {
@@ -430,6 +480,15 @@ const handleSave = async () => {
           })
         );
       }
+    }
+
+    const adminUploader = adminTabRef.value?.faviconUploaderRef;
+    if (adminUploader?.getPendingCount()) {
+      uploadPromises.push(
+        adminUploader.uploadPendingFile().then(url => {
+          if (url) adminForm.value.admin_favicon = url;
+        })
+      );
     }
 
     // 等待所有上传完成（使用 allSettled 确保即使部分失败也继续）
@@ -538,6 +597,12 @@ const handleSave = async () => {
       'wechat.secret': oauthForm.value['wechat.secret'],
     };
 
+    // 后台配置
+    const adminPayload: Record<string, string> = {
+      admin_title: adminForm.value.admin_title,
+      admin_favicon: adminForm.value.admin_favicon,
+    };
+
     // 构建需要保存的配置组列表
     const savePromises = [
       updateSettingGroup('basic', basicPayload),
@@ -545,6 +610,7 @@ const handleSave = async () => {
       updateSettingGroup('upload', uploadPayload),
       updateSettingGroup('ai', aiPayload),
       updateSettingGroup('oauth', oauthPayload),
+      updateSettingGroup('admin', adminPayload),
     ];
 
     // 并行保存所有配置组
@@ -556,6 +622,13 @@ const handleSave = async () => {
     originalUploadForm.value = { ...uploadForm.value };
     originalAiForm.value = { ...aiForm.value };
     originalOAuthForm.value = { ...oauthForm.value };
+    originalAdminForm.value = { ...adminForm.value };
+
+    const meta = {
+      title: adminForm.value.admin_title.trim(),
+      favicon: adminForm.value.admin_favicon.trim(),
+    };
+    applyMeta(meta);
 
     setTimezone(basicForm.value.site_timezone);
     ElMessage.success(t('setting.saveSuccess'));
@@ -573,6 +646,7 @@ const validTabs = new Set<SettingGroupType | 'import-export'>([
   'upload',
   'ai',
   'oauth',
+  'admin',
   'import-export',
 ]);
 
@@ -590,6 +664,31 @@ watch(
 const handleImportSuccess = () => {
   // 可以在这里添加导入成功后的逻辑
 };
+
+// 未保存修改检测
+const isFormDirty = (form: object, original: object): boolean => {
+  const current = form as Record<string, unknown>;
+  const snapshot = original as Record<string, unknown>;
+  return Object.keys(current).some(
+    key => JSON.stringify(current[key]) !== JSON.stringify(snapshot[key])
+  );
+};
+
+const hasUnsavedChanges = computed(() => {
+  if (loading.value) return false;
+  return (
+    isFormDirty(basicForm.value, originalBasicForm.value) ||
+    isFormDirty(notificationForm.value, originalNotificationForm.value) ||
+    isFormDirty(uploadForm.value, originalUploadForm.value) ||
+    isFormDirty(aiForm.value, originalAiForm.value) ||
+    isFormDirty(oauthForm.value, originalOAuthForm.value) ||
+    isFormDirty(adminForm.value, originalAdminForm.value)
+  );
+});
+
+watch(hasUnsavedChanges, dirty => setTabDirty('/settings', dirty));
+
+onBeforeUnmount(() => setTabDirty('/settings', false));
 
 onMounted(() => {
   loadAllConfigs();
@@ -676,7 +775,7 @@ onMounted(() => {
   }
 
   :deep(.field-modified) {
-    color: #e6a23c;
+    color: var(--el-color-warning);
     font-weight: 600;
   }
 }

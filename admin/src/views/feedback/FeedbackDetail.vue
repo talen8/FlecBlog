@@ -512,7 +512,7 @@ onMounted(() => {
     .title {
       font-size: 18px;
       font-weight: 600;
-      color: #303133;
+      color: var(--el-text-color-primary);
     }
   }
 
@@ -523,15 +523,15 @@ onMounted(() => {
       .section-title {
         font-size: 16px;
         font-weight: 600;
-        color: #303133;
+        color: var(--el-text-color-primary);
         margin-bottom: 12px;
       }
 
       .content-box {
         padding: 16px;
-        background-color: #f5f7fa;
+        background-color: var(--el-fill-color-light);
         border-radius: 4px;
-        border: 1px solid #dcdfe6;
+        border: 1px solid var(--el-border-color);
 
         pre {
           margin: 0;
@@ -539,7 +539,7 @@ onMounted(() => {
           white-space: pre-wrap;
           word-wrap: break-word;
           line-height: 1.6;
-          color: #606266;
+          color: var(--el-text-color-regular);
         }
 
         .form-content {
@@ -551,18 +551,18 @@ onMounted(() => {
             }
 
             strong {
-              color: #303133;
+              color: var(--el-text-color-primary);
               display: block;
               margin-bottom: 8px;
               font-size: 14px;
             }
 
             .field-value {
-              color: #606266;
+              color: var(--el-text-color-regular);
               line-height: 1.6;
 
               .empty-text {
-                color: #909399;
+                color: var(--el-text-color-secondary);
                 font-style: italic;
               }
 
@@ -584,7 +584,7 @@ onMounted(() => {
         }
 
         .empty-content {
-          color: #909399;
+          color: var(--el-text-color-secondary);
           text-align: center;
           font-style: italic;
         }
@@ -605,7 +605,7 @@ onMounted(() => {
         margin-top: 8px;
         font-family: monospace;
         font-size: 12px;
-        color: #666;
+        color: var(--el-text-color-regular);
         word-break: break-all;
       }
     }
@@ -616,7 +616,7 @@ onMounted(() => {
       .section-title {
         font-size: 16px;
         font-weight: 600;
-        color: #303133;
+        color: var(--el-text-color-primary);
         margin-bottom: 16px;
       }
     }

@@ -3255,7 +3255,8 @@
                             "notification",
                             "upload",
                             "ai",
-                            "oauth"
+                            "oauth",
+                            "admin"
                         ],
                         "type": "string",
                         "description": "配置分组",
@@ -3333,7 +3334,8 @@
                             "notification",
                             "upload",
                             "ai",
-                            "oauth"
+                            "oauth",
+                            "admin"
                         ],
                         "type": "string",
                         "description": "配置分组",
@@ -7731,7 +7733,8 @@
                         "enum": [
                             "basic",
                             "oauth",
-                            "upload"
+                            "upload",
+                            "admin"
                         ],
                         "type": "string",
                         "description": "配置分组",

@@ -113,6 +113,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Feedback' });
+
 import { ref, onMounted, computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';

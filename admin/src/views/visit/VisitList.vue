@@ -80,7 +80,7 @@
               {{ row.referer }}
             </div>
           </el-tooltip>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
@@ -94,6 +94,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Visits' });
+
 import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { Connection } from '@element-plus/icons-vue';

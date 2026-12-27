@@ -112,6 +112,7 @@
   "layout": {
     "logo": "Flec 管理系统",
     "switchLanguage": "界面语言",
+    "switchTheme": "切换主题",
     "languageZh": "简体中文",
     "languageZHTW": "繁體中文",
     "languageEn": "English",
@@ -119,7 +120,11 @@
     "logout": "退出登录",
     "logoutConfirm": "确定要退出登录吗？",
     "logoutTitle": "提示",
-    "loggedOut": "已退出登录"
+    "loggedOut": "已退出登录",
+    "closeTab": "关闭页签",
+    "closeAllTabs": "关闭全部页签",
+    "closeDirtyTabTitle": "提示",
+    "closeDirtyTabConfirm": "关闭后将丢弃所有未保存的修改"
   },
   "nav": {
     "dashboard": "仪表盘",
@@ -131,6 +136,7 @@
     "comments": "评论管理",
     "rssfeed": "RSS 订阅",
     "feedback": "反馈投诉",
+    "feedbackDetail": "反馈详情",
     "management": "系统管理",
     "users": "用户管理",
     "files": "文件管理",
@@ -988,12 +994,14 @@
     "tabUpload": "上传配置",
     "tabAi": "AI 配置",
     "tabOauth": "OAuth 配置",
+    "tabAdmin": "后台配置",
     "tabImportExport": "导入导出",
     "basicLoadFailed": "获取基本配置失败",
     "notificationLoadFailed": "获取通知配置失败",
     "uploadLoadFailed": "获取上传配置失败",
     "aiLoadFailed": "获取 AI 配置失败",
     "oauthLoadFailed": "获取 OAuth 配置失败",
+    "adminLoadFailed": "获取后台配置失败",
     "superAdminOnly": "仅超级管理员可修改系统配置",
     "uploadFailedCount": "{count} 个文件上传失败，请重试",
     "saveSuccess": "配置保存成功",
@@ -1072,6 +1080,12 @@
       "resetConfirmTitle": "重置 MCP Secret",
       "confirmReset": "确认重置",
       "resetFailed": "重置失败"
+    },
+    "admin": {
+      "divPersonalization": "个性化",
+      "siteTitle": "站点标题",
+      "siteTitlePlaceholder": "例如：Flec 管理系统",
+      "favicon": "站点图标"
     },
     "importExport": {
       "articleData": "文章数据",

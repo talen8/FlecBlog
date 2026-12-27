@@ -20,4 +20,5 @@ const (
 	SettingGroupUpload       = "upload"
 	SettingGroupAI           = "ai"
 	SettingGroupOAuth        = "oauth"
+	SettingGroupAdmin        = "admin"
 )

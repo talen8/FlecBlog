@@ -114,14 +114,14 @@
       <el-table-column :label="t('friend.colDescription')" min-width="180">
         <template #default="{ row }">
           <span v-if="row.description">{{ row.description }}</span>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
       <el-table-column :label="t('friend.colType')" width="120" align="center">
         <template #default="{ row }">
           <span v-if="row.type_name">{{ row.type_name }}</span>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
@@ -132,7 +132,7 @@
           <span v-if="row.rss_latime" :class="getRSSTimeClass(row.rss_latime)">{{
             formatDateTime(row.rss_latime)
           }}</span>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
@@ -165,6 +165,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Friends' });
+
 import { ref, onMounted, reactive, computed, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Link, Search, Folder } from '@element-plus/icons-vue';
@@ -384,11 +386,11 @@ onMounted(() => {
 }
 
 .rss-warning {
-  color: #e6a23c;
+  color: var(--el-color-warning);
 }
 
 .rss-danger {
-  color: #f56c6c;
+  color: var(--el-color-danger);
 }
 
 // 默认显示文字，移动端显示图标

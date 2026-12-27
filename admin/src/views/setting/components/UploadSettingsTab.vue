@@ -46,36 +46,26 @@
     <template v-if="form.storage_type === 's3'">
       <el-form-item>
         <template #label>
-          <span :class="{ 'field-modified': isFieldModified('access_key') }">{{
-            accessLabel
-          }}</span>
+          <span :class="{ 'field-modified': isFieldModified('access_key') }">Access Key</span>
         </template>
-        <el-input
-          v-model="form.access_key"
-          :placeholder="accessPlaceholder"
-          clearable
-          :disabled="loading"
-        />
+        <el-input v-model="form.access_key" clearable :disabled="loading" />
       </el-form-item>
 
       <el-form-item>
         <template #label>
-          <span :class="{ 'field-modified': isFieldModified('secret_key') }">{{
-            secretLabel
-          }}</span>
+          <span :class="{ 'field-modified': isFieldModified('secret_key') }">Secret Key</span>
         </template>
         <el-input
           v-model="form.secret_key"
           type="password"
           show-password
-          :placeholder="secretPlaceholder"
           clearable
           :disabled="loading"
           autocomplete="new-password"
         />
       </el-form-item>
 
-      <el-form-item v-if="showRegion">
+      <el-form-item>
         <template #label>
           <span :class="{ 'field-modified': isFieldModified('region') }">{{
             t('setting.upload.region')
@@ -83,7 +73,7 @@
         </template>
         <el-input
           v-model="form.region"
-          :placeholder="regionPlaceholder"
+          :placeholder="t('setting.upload.regionPlaceholder')"
           clearable
           :disabled="loading"
         />
@@ -97,13 +87,13 @@
         </template>
         <el-input
           v-model="form.bucket"
-          :placeholder="bucketPlaceholder"
+          :placeholder="t('setting.upload.bucketPlaceholder')"
           clearable
           :disabled="loading"
         />
       </el-form-item>
 
-      <el-form-item v-if="showEndpoint">
+      <el-form-item>
         <template #label>
           <span :class="{ 'field-modified': isFieldModified('endpoint') }">{{
             t('setting.upload.endpoint')
@@ -111,7 +101,7 @@
         </template>
         <el-input
           v-model="form.endpoint"
-          :placeholder="endpointPlaceholder"
+          :placeholder="t('setting.upload.endpointPlaceholder')"
           clearable
           :disabled="loading"
         />
@@ -125,13 +115,13 @@
         </template>
         <el-input
           v-model="form.domain"
-          :placeholder="domainPlaceholder"
+          :placeholder="t('setting.upload.domainPlaceholder')"
           clearable
           :disabled="loading"
         />
       </el-form-item>
 
-      <el-form-item v-if="showUseSSL">
+      <el-form-item>
         <template #label>
           <span :class="{ 'field-modified': isFieldModified('use_ssl') }">{{
             t('setting.upload.useSsl')
@@ -149,7 +139,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { t } from '@/utils/i18n';
 import type { UploadForm } from '@/types/setting';
 
@@ -159,32 +148,12 @@ defineProps<{
   loading?: boolean;
   isFieldModified: (key: string) => boolean;
 }>();
-
-const accessLabel = computed(() => 'Access Key');
-const secretLabel = computed(() => 'Secret Key');
-const accessPlaceholder = computed(() => '');
-const secretPlaceholder = computed(() => '');
-
-const regionPlaceholder = computed(() => {
-  return form.value.storage_type === 's3' ? t('setting.upload.regionPlaceholder') : '';
-});
-
-const endpointPlaceholder = computed(() => {
-  return form.value.storage_type === 's3' ? t('setting.upload.endpointPlaceholder') : '';
-});
-
-const showRegion = computed(() => form.value.storage_type === 's3');
-const showEndpoint = computed(() => form.value.storage_type === 's3');
-const showUseSSL = computed(() => form.value.storage_type === 's3');
-
-const bucketPlaceholder = computed(() => t('setting.upload.bucketPlaceholder'));
-const domainPlaceholder = computed(() => t('setting.upload.domainPlaceholder'));
 </script>
 
 <style lang="scss" scoped>
 .unit-tip {
   margin-left: 8px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 @media (max-width: 768px) {

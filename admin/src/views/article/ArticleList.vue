@@ -106,7 +106,7 @@
       <el-table-column :label="t('article.category')" width="120" align="center">
         <template #default="{ row }">
           <span v-if="row.category">{{ row.category.name }}</span>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
@@ -121,14 +121,14 @@
           >
             {{ tag.name }}
           </el-tag>
-          <span v-if="!row.tags?.length" style="color: #999">-</span>
+          <span v-if="!row.tags?.length" style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
       <el-table-column :label="t('article.location')" width="120" align="center">
         <template #default="{ row }">
           <span v-if="row.location">{{ row.location }}</span>
-          <span v-else style="color: #999">-</span>
+          <span v-else style="color: var(--el-text-color-secondary)">-</span>
         </template>
       </el-table-column>
 
@@ -178,7 +178,9 @@
               <span>{{ formatDateTime(row.update_time) }}</span>
             </div>
           </div>
-          <span v-else style="color: #999">{{ t('article.unpublished') }}</span>
+          <span v-else style="color: var(--el-text-color-secondary)">{{
+            t('article.unpublished')
+          }}</span>
         </template>
       </el-table-column>
 
@@ -278,15 +280,15 @@
   align-items: center;
   gap: 16px;
   padding: 16px;
-  border: 1px solid #e4e7ed;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .export-option:hover {
-  border-color: #409eff;
-  background: #f5f7fa;
+  border-color: var(--el-color-primary);
+  background: var(--el-fill-color-light);
 }
 
 .export-option.disabled {
@@ -302,8 +304,8 @@
   justify-content: center;
   border-radius: 8px;
   font-size: 20px;
-  background: #f4f4f5;
-  color: #909399;
+  background: var(--el-fill-color-light);
+  color: var(--el-text-color-secondary);
 }
 
 .option-content {
@@ -313,13 +315,13 @@
 .option-title {
   font-size: 15px;
   font-weight: 500;
-  color: #303133;
+  color: var(--el-text-color-primary);
   margin-bottom: 4px;
 }
 
 .option-desc {
   font-size: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .icon-btn {
@@ -344,6 +346,8 @@
 </style>
 
 <script setup lang="ts">
+defineOptions({ name: 'Articles' });
+
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';

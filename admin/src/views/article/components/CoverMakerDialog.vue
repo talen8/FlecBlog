@@ -164,7 +164,8 @@
                     :step="5"
                     style="flex: 1"
                   />
-                  <span style="min-width: 45px; text-align: right; color: #666"
+                  <span
+                    style="min-width: 45px; text-align: right; color: var(--el-text-color-regular)"
                     >{{ overlayOpacity }}%</span
                   >
                 </div>
@@ -794,7 +795,7 @@ onUnmounted(() => {
   height: 100%;
   max-width: 1400px;
   max-height: 900px;
-  background: #ffffff;
+  background: var(--el-bg-color);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -824,14 +825,14 @@ onUnmounted(() => {
 .editor-main {
   flex: 1;
   display: flex;
-  background: #f8f9fa;
+  background: var(--el-fill-color-light);
   height: 0;
 }
 
 .toolbar {
   width: 300px;
-  background: #ffffff;
-  border-right: 1px solid #e9ecef;
+  background: var(--el-bg-color);
+  border-right: 1px solid var(--el-border-color-light);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -865,7 +866,7 @@ onUnmounted(() => {
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #c1c1c1;
+      background: var(--el-border-color);
       border-radius: 3px;
     }
 
@@ -875,7 +876,7 @@ onUnmounted(() => {
       align-items: center;
       justify-content: center;
       padding: 40px 0;
-      color: #6c757d;
+      color: var(--el-text-color-secondary);
 
       .el-icon {
         font-size: 24px;
@@ -899,7 +900,7 @@ onUnmounted(() => {
         overflow: hidden;
         cursor: pointer;
         transition: all 0.3s ease;
-        background: #f0f0f0;
+        background: var(--el-fill-color);
 
         &:hover {
           transform: scale(1.05);
@@ -923,7 +924,7 @@ onUnmounted(() => {
     .loading-more {
       padding: 16px;
       text-align: center;
-      color: #adb5bd;
+      color: var(--el-text-color-placeholder);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -939,7 +940,7 @@ onUnmounted(() => {
     justify-content: center;
 
     .upload-area {
-      border: 2px dashed #dee2e6;
+      border: 2px dashed var(--el-border-color);
       border-radius: 8px;
       padding: 32px 16px;
       text-align: center;
@@ -953,14 +954,14 @@ onUnmounted(() => {
 
       .upload-icon {
         font-size: 32px;
-        color: #adb5bd;
+        color: var(--el-text-color-placeholder);
         margin-bottom: 8px;
       }
 
       span {
         display: block;
         font-size: 14px;
-        color: #6c757d;
+        color: var(--el-text-color-secondary);
       }
     }
   }
@@ -978,7 +979,7 @@ onUnmounted(() => {
 .canvas-container {
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #f8f9fa;
+  background: var(--el-fill-color-light);
   border-radius: 8px;
   position: relative;
   overflow: hidden;
@@ -1012,7 +1013,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #adb5bd;
+  color: var(--el-text-color-placeholder);
 
   .empty-icon {
     font-size: 64px;
@@ -1118,8 +1119,8 @@ onUnmounted(() => {
 
 .properties-panel {
   width: 320px;
-  background: #ffffff;
-  border-left: 1px solid #e9ecef;
+  background: var(--el-bg-color);
+  border-left: 1px solid var(--el-border-color-light);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -1136,7 +1137,7 @@ onUnmounted(() => {
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: #172b4d;
+      color: var(--el-text-color-primary);
       margin-bottom: 8px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -1185,7 +1186,7 @@ onUnmounted(() => {
     width: 100%;
     max-height: 40%;
     border-right: none;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid var(--el-border-color-light);
 
     .toolbar-top {
       padding: 8px 12px;
@@ -1226,7 +1227,7 @@ onUnmounted(() => {
     width: 100%;
     max-height: 35%;
     border-left: none;
-    border-top: 1px solid #e9ecef;
+    border-top: 1px solid var(--el-border-color-light);
     padding: 16px;
     overflow-y: auto;
 

@@ -98,7 +98,7 @@ func (s *SystemService) StartRegistration() {
 				return
 			}
 			if err := s.db.Exec(
-				"INSERT INTO settings (\"group\", \"key\", value, is_public) VALUES (?, ?, ?, false) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP",
+				"INSERT INTO settings (\"group\", \"key\", value, is_public) VALUES (?, ?, ?, false) ON CONFLICT (\"group\", \"key\") DO UPDATE SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP",
 				"panel", "client_key", newKey,
 			).Error; err != nil {
 				slog.WarnContext(ctx, "持久化 client_key 失败", slog.Any("err", err))

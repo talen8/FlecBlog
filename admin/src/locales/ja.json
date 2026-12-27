@@ -112,6 +112,7 @@
   "layout": {
     "logo": "Flec 管理システム",
     "switchLanguage": "画面の言語",
+    "switchTheme": "テーマ切替",
     "languageZh": "簡体中文",
     "languageZHTW": "繁體中文",
     "languageEn": "English",
@@ -119,7 +120,11 @@
     "logout": "ログアウト",
     "logoutConfirm": "ログアウトしますか？",
     "logoutTitle": "確認",
-    "loggedOut": "ログアウトしました"
+    "loggedOut": "ログアウトしました",
+    "closeTab": "タブを閉じる",
+    "closeAllTabs": "すべてのタブを閉じる",
+    "closeDirtyTabTitle": "確認",
+    "closeDirtyTabConfirm": "閉じると保存されていない変更はすべて破棄されます"
   },
   "nav": {
     "dashboard": "ダッシュボード",
@@ -131,6 +136,7 @@
     "comments": "コメント管理",
     "rssfeed": "RSS 購読",
     "feedback": "フィードバック・報告",
+    "feedbackDetail": "フィードバック詳細",
     "management": "システム管理",
     "users": "ユーザー管理",
     "files": "ファイル管理",
@@ -988,12 +994,14 @@
     "tabUpload": "アップロード設定",
     "tabAi": "AI 設定",
     "tabOauth": "OAuth 設定",
+    "tabAdmin": "管理画面設定",
     "tabImportExport": "インポート・エクスポート",
     "basicLoadFailed": "基本設定の取得に失敗しました",
     "notificationLoadFailed": "通知設定の取得に失敗しました",
     "uploadLoadFailed": "アップロード設定の取得に失敗しました",
     "aiLoadFailed": "AI 設定の取得に失敗しました",
     "oauthLoadFailed": "OAuth 設定の取得に失敗しました",
+    "adminLoadFailed": "管理画面設定の取得に失敗しました",
     "superAdminOnly": "システム設定はスーパー管理者のみ変更できます",
     "uploadFailedCount": "{count} 個のファイルのアップロードに失敗しました。お試しください",
     "saveSuccess": "設定を保存しました",
@@ -1072,6 +1080,12 @@
       "resetConfirmTitle": "MCP Secret をリセット",
       "confirmReset": "リセットを確認",
       "resetFailed": "リセットに失敗しました"
+    },
+    "admin": {
+      "divPersonalization": "個人設定",
+      "siteTitle": "サイトタイトル",
+      "siteTitlePlaceholder": "例：Flec 管理システム",
+      "favicon": "サイトアイコン"
     },
     "importExport": {
       "articleData": "記事データ",

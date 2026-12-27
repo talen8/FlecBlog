@@ -549,7 +549,7 @@
         maxlength="20"
         show-word-limit
       />
-      <div style="margin-top: 12px; font-size: 12px; color: #999">
+      <div style="margin-top: 12px; font-size: 12px; color: var(--el-text-color-secondary)">
         {{ t('momentForm.tagHint') }}
       </div>
     </div>
@@ -569,7 +569,7 @@
         maxlength="100"
         show-word-limit
       />
-      <div style="margin-top: 12px; font-size: 12px; color: #999">
+      <div style="margin-top: 12px; font-size: 12px; color: var(--el-text-color-secondary)">
         {{ t('momentForm.locationHint') }}
       </div>
     </div>
@@ -590,7 +590,7 @@
         format="YYYY-MM-DD HH:mm"
         style="width: 100%"
       />
-      <div style="margin-top: 12px; font-size: 12px; color: #999">
+      <div style="margin-top: 12px; font-size: 12px; color: var(--el-text-color-secondary)">
         {{ t('momentForm.publishTimeHint') }}
       </div>
     </div>
@@ -1145,7 +1145,7 @@ const handleImageError = (e: Event) => {
   parent.style.display = 'flex';
   parent.style.alignItems = 'center';
   parent.style.justifyContent = 'center';
-  parent.innerHTML = `<span style="color: #c0c4cc; font-size: 12px;">${t('momentForm.loadFailed')}</span>`;
+  parent.innerHTML = `<span style="color: var(--el-text-color-placeholder); font-size: 12px;">${t('momentForm.loadFailed')}</span>`;
 };
 
 // 移除内容
@@ -1340,7 +1340,7 @@ const handleSubmit = async () => {
     display: flex;
     gap: 12px;
     padding: 16px 0;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--el-border-color-lighter);
     margin-bottom: 16px;
   }
 
@@ -1374,7 +1374,7 @@ const handleSubmit = async () => {
       height: 100px;
       border-radius: 4px;
       overflow: hidden;
-      border: 1px solid #e4e7ed;
+      border: 1px solid var(--el-border-color-light);
 
       img {
         width: 100%;
@@ -1398,7 +1398,7 @@ const handleSubmit = async () => {
   .content-preview {
     margin-bottom: 16px;
     padding: 12px;
-    background-color: #f8f9fa;
+    background-color: var(--el-fill-color-light);
     border-radius: 8px;
 
     > div {
@@ -1433,10 +1433,10 @@ const handleSubmit = async () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          background-color: #e4e7ed;
+          background-color: var(--el-border-color-light);
           border-radius: 4px;
           font-size: 24px;
-          color: #909399;
+          color: var(--el-text-color-secondary);
         }
       }
 
@@ -1453,7 +1453,7 @@ const handleSubmit = async () => {
         .preview-url,
         .preview-artist {
           font-size: 12px;
-          color: #999;
+          color: var(--el-text-color-secondary);
         }
       }
 
@@ -1521,7 +1521,7 @@ const handleSubmit = async () => {
     justify-content: space-between;
     align-items: center;
     padding-top: 16px;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--el-border-color-lighter);
 
     .el-button {
       justify-content: center;
@@ -1571,9 +1571,9 @@ const handleSubmit = async () => {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #e4e7ed;
+    border: 1px solid var(--el-border-color-light);
     border-radius: 6px;
-    background-color: #fafafa;
+    background-color: var(--el-fill-color-lighter);
     flex-shrink: 0;
 
     img {
@@ -1585,7 +1585,7 @@ const handleSubmit = async () => {
 
     span {
       font-size: 10px;
-      color: #c0c4cc;
+      color: var(--el-text-color-placeholder);
       text-align: center;
     }
   }
@@ -1606,7 +1606,7 @@ const handleSubmit = async () => {
     align-items: center;
     gap: 12px;
     padding: 12px;
-    background-color: #f8f9fa;
+    background-color: var(--el-fill-color-light);
     border-radius: 8px;
 
     .music-preview-cover {
@@ -1628,7 +1628,7 @@ const handleSubmit = async () => {
 
       .music-preview-artist {
         font-size: 12px;
-        color: #999;
+        color: var(--el-text-color-secondary);
       }
     }
   }
@@ -1650,7 +1650,7 @@ const handleSubmit = async () => {
       transition: background-color 0.2s;
 
       &:hover {
-        background-color: #f5f7fa;
+        background-color: var(--el-fill-color-light);
       }
 
       .search-item-cover {
@@ -1676,7 +1676,7 @@ const handleSubmit = async () => {
 
         .search-item-artist {
           font-size: 12px;
-          color: #999;
+          color: var(--el-text-color-secondary);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -1688,7 +1688,7 @@ const handleSubmit = async () => {
   .music-search-empty {
     text-align: center;
     padding: 40px 20px;
-    color: #999;
+    color: var(--el-text-color-secondary);
     font-size: 14px;
   }
 }

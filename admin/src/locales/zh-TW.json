@@ -112,6 +112,7 @@
   "layout": {
     "logo": "Flec 管理系統",
     "switchLanguage": "介面語言",
+    "switchTheme": "切換主題",
     "languageZh": "簡體中文",
     "languageZHTW": "繁體中文",
     "languageEn": "English",
@@ -119,7 +120,11 @@
     "logout": "退出登入",
     "logoutConfirm": "確定要退出登入嗎？",
     "logoutTitle": "提示",
-    "loggedOut": "已退出登入"
+    "loggedOut": "已退出登入",
+    "closeTab": "關閉頁籤",
+    "closeAllTabs": "關閉全部頁籤",
+    "closeDirtyTabTitle": "提示",
+    "closeDirtyTabConfirm": "關閉後將丟棄所有未儲存的修改"
   },
   "nav": {
     "dashboard": "儀表盤",
@@ -131,6 +136,7 @@
     "comments": "評論管理",
     "rssfeed": "RSS 訂閱",
     "feedback": "反饋投訴",
+    "feedbackDetail": "反饋詳情",
     "management": "系統管理",
     "users": "使用者管理",
     "files": "檔案管理",
@@ -988,12 +994,14 @@
     "tabUpload": "上傳配置",
     "tabAi": "AI 配置",
     "tabOauth": "OAuth 配置",
+    "tabAdmin": "後台配置",
     "tabImportExport": "匯入匯出",
     "basicLoadFailed": "獲取基本配置失敗",
     "notificationLoadFailed": "獲取通知配置失敗",
     "uploadLoadFailed": "獲取上傳配置失敗",
     "aiLoadFailed": "獲取 AI 配置失敗",
     "oauthLoadFailed": "獲取 OAuth 配置失敗",
+    "adminLoadFailed": "獲取後台配置失敗",
     "superAdminOnly": "僅超級管理員可修改系統配置",
     "uploadFailedCount": "{count} 個檔案上傳失敗，請重試",
     "saveSuccess": "配置儲存成功",
@@ -1072,6 +1080,12 @@
       "resetConfirmTitle": "重置 MCP Secret",
       "confirmReset": "確認重置",
       "resetFailed": "重置失敗"
+    },
+    "admin": {
+      "divPersonalization": "個人化",
+      "siteTitle": "站點標題",
+      "siteTitlePlaceholder": "例如：Flec 管理系統",
+      "favicon": "站點圖示"
     },
     "importExport": {
       "articleData": "文章資料",

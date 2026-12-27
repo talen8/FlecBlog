@@ -112,6 +112,7 @@
   "layout": {
     "logo": "Flec Admin",
     "switchLanguage": "Interface language",
+    "switchTheme": "Toggle theme",
     "languageZh": "简体中文",
     "languageZHTW": "繁體中文",
     "languageEn": "English",
@@ -119,7 +120,11 @@
     "logout": "Sign out",
     "logoutConfirm": "Are you sure you want to sign out?",
     "logoutTitle": "Confirm",
-    "loggedOut": "Signed out"
+    "loggedOut": "Signed out",
+    "closeTab": "Close tab",
+    "closeAllTabs": "Close all tabs",
+    "closeDirtyTabTitle": "Confirm",
+    "closeDirtyTabConfirm": "Closing will discard all unsaved changes"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -131,6 +136,7 @@
     "comments": "Comments",
     "rssfeed": "RSS Feeds",
     "feedback": "Feedback",
+    "feedbackDetail": "Feedback Detail",
     "management": "Administration",
     "users": "Users",
     "files": "Files",
@@ -988,12 +994,14 @@
     "tabUpload": "Upload",
     "tabAi": "AI",
     "tabOauth": "OAuth",
+    "tabAdmin": "Admin",
     "tabImportExport": "Import & Export",
     "basicLoadFailed": "Failed to load basic settings",
     "notificationLoadFailed": "Failed to load notification settings",
     "uploadLoadFailed": "Failed to load upload settings",
     "aiLoadFailed": "Failed to load AI settings",
     "oauthLoadFailed": "Failed to load OAuth settings",
+    "adminLoadFailed": "Failed to load admin settings",
     "superAdminOnly": "Only super administrators can modify system settings",
     "uploadFailedCount": "{count} file(s) failed to upload. Please try again.",
     "saveSuccess": "Settings saved",
@@ -1072,6 +1080,12 @@
       "resetConfirmTitle": "Reset MCP Secret",
       "confirmReset": "Confirm Reset",
       "resetFailed": "Failed to reset"
+    },
+    "admin": {
+      "divPersonalization": "Personalization",
+      "siteTitle": "Site Title",
+      "siteTitlePlaceholder": "e.g. Flec Admin",
+      "favicon": "Site Icon"
     },
     "importExport": {
       "articleData": "Article Data",
