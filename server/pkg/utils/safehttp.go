@@ -7,14 +7,21 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 )
 
 var ErrUnsafeURL = errors.New("不安全的网络请求目标")
 
+// safeURLPattern 限制请求目标为常规 http/https 域名
+var safeURLPattern = regexp.MustCompile(`^https?://[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?::[0-9]{1,5})?(?:[/?#]|$)`)
+
 // ValidateURL 校验 URL 语法、协议与内部主机名
 func ValidateURL(rawURL string) (*url.URL, error) {
+	if !safeURLPattern.MatchString(rawURL) {
+		return nil, fmt.Errorf("%w: 仅支持常规 http/https 地址", ErrUnsafeURL)
+	}
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrUnsafeURL, err)

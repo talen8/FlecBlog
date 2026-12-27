@@ -45,12 +45,11 @@ func NewLocalStorage(basePath string) Storage {
 
 // resolvePath 将相对路径解析到存储根目录内
 func (s *LocalStorage) resolvePath(path string) (string, error) {
-	fullPath := filepath.Join(s.basePath, filepath.Clean(filepath.FromSlash(path)))
-	rel, err := filepath.Rel(s.basePath, fullPath)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+	cleanPath := filepath.FromSlash(path)
+	if !filepath.IsLocal(cleanPath) {
 		return "", fmt.Errorf("非法的文件路径")
 	}
-	return fullPath, nil
+	return filepath.Join(s.basePath, cleanPath), nil
 }
 
 // Save 保存文件
