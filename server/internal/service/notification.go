@@ -119,28 +119,6 @@ func (s *NotificationService) NotifyFriendApply(ctx context.Context, friendID ui
 	return s.sendToAdmins(ctx, model.TypeFriendApply, title, content, link, data, applicantID, nil, nil)
 }
 
-// NotifyFriendAbnormal 异常友链通知管理员（仅站内信）
-func (s *NotificationService) NotifyFriendAbnormal(ctx context.Context, friendID uint, siteName string, abnormalCount int) error {
-	title := i18n.Text("notify.friendAbnormal.title")
-	content := fmt.Sprintf(i18n.Text("notify.friendAbnormal.content"), siteName, abnormalCount)
-	link := "/friends"
-	data := map[string]interface{}{
-		"friend_id":      friendID,
-		"site_name":      siteName,
-		"abnormal_count": abnormalCount,
-	}
-
-	adminIDs, err := s.repo.GetAllAdmins(ctx)
-	if err != nil {
-		return err
-	}
-	if len(adminIDs) == 0 {
-		return nil
-	}
-
-	return s.sendInApp(ctx, model.TypeFriendAbnormal, title, content, link, data, nil, &friendID, adminIDs)
-}
-
 // NotifyRssFeedDaily RSS订阅日报通知管理员
 func (s *NotificationService) NotifyRssFeedDaily(unreadCount int, articles interface{}) error {
 	if s.notificationSvc == nil {
@@ -262,7 +240,6 @@ func (s *NotificationService) List(ctx context.Context, userID uint, req *dto.No
 		model.TypeCommentNew,
 		model.TypeFeedbackNew,
 		model.TypeFriendApply,
-		model.TypeFriendAbnormal,
 		model.TypeSystemAlert,
 	})
 }
@@ -326,11 +303,18 @@ func (s *NotificationService) sendInApp(ctx context.Context, notifType model.Not
 		TargetID: targetID,
 	}
 
-	if err := s.repo.Create(ctx, notification); err != nil {
-		return err
+	// 剔除发送者本人
+	if senderID != nil {
+		filtered := make([]uint, 0, len(receiverIDs))
+		for _, userID := range receiverIDs {
+			if userID != *senderID {
+				filtered = append(filtered, userID)
+			}
+		}
+		receiverIDs = filtered
 	}
 
-	return s.createUserNotifications(ctx, notification.ID, senderID, receiverIDs)
+	return s.repo.Create(ctx, notification, receiverIDs)
 }
 
 // sendToAdmins 发送给所有管理员（站内 + 邮件 + 出站渠道广播）
@@ -365,31 +349,6 @@ func (s *NotificationService) sendToAdmins(ctx context.Context, notifType model.
 	}
 
 	return nil
-}
-
-// createUserNotifications 创建用户通知关联
-func (s *NotificationService) createUserNotifications(ctx context.Context, notificationID uint, senderID *uint, receiverIDs []uint) error {
-	if len(receiverIDs) == 0 {
-		return nil
-	}
-
-	userNotifications := make([]model.UserNotification, 0, len(receiverIDs))
-	for _, userID := range receiverIDs {
-		if senderID != nil && *senderID == userID {
-			continue
-		}
-		userNotifications = append(userNotifications, model.UserNotification{
-			NotificationID: notificationID,
-			UserID:         userID,
-			IsRead:         false,
-		})
-	}
-
-	if len(userNotifications) == 0 {
-		return nil
-	}
-
-	return s.repo.BatchCreateUserNotifications(ctx, userNotifications)
 }
 
 // sendEmails 异步发送邮件通知
@@ -526,12 +485,11 @@ func getReportTypeText(reportType string) string {
 // getNotificationTypeText 获取通知类型文本
 func getNotificationTypeText(notifType string) string {
 	keyMap := map[string]string{
-		"comment_reply":   "notify.type.commentReply",
-		"comment_new":     "notify.type.commentNew",
-		"feedback_new":    "notify.type.feedbackNew",
-		"friend_apply":    "notify.type.friendApply",
-		"friend_abnormal": "notify.type.friendAbnormal",
-		"system_alert":    "notify.type.systemAlert",
+		"comment_reply": "notify.type.commentReply",
+		"comment_new":   "notify.type.commentNew",
+		"feedback_new":  "notify.type.feedbackNew",
+		"friend_apply":  "notify.type.friendApply",
+		"system_alert":  "notify.type.systemAlert",
 	}
 	if key, ok := keyMap[notifType]; ok {
 		return i18n.Text(key)

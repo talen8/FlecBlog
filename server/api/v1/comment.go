@@ -3,6 +3,7 @@ package v1
 import (
 	"io"
 	"strconv"
+	"strings"
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/service"
@@ -88,7 +89,7 @@ func (c *CommentController) Create(ctx *gin.Context) {
 	}
 
 	// 游客评论需要验证游客信息
-	if uid == 0 && (req.Email == "" || req.Nickname == "") {
+	if uid == 0 && (strings.TrimSpace(req.Email) == "" || req.Nickname == "") {
 		response.Error(ctx, errcode.GuestCommentIdentityRequired)
 		return
 	}

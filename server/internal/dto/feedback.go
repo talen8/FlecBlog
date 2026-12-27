@@ -46,6 +46,15 @@ type FeedbackResponse struct {
 	FeedbackTime utils.JSONTime  `json:"feedback_time"` // 反馈时间
 }
 
+// FeedbackForWebResponse 工单进度公开查询响应
+type FeedbackForWebResponse struct {
+	TicketNo     string          `json:"ticket_no"`
+	Status       string          `json:"status"`
+	AdminReply   string          `json:"admin_reply"`
+	ReplyTime    *utils.JSONTime `json:"reply_time"`
+	FeedbackTime utils.JSONTime  `json:"feedback_time"`
+}
+
 // UpdateFeedbackRequest 更新反馈请求
 type UpdateFeedbackRequest struct {
 	Status     string `json:"status" binding:"required,oneof=pending resolved closed"`

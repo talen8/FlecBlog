@@ -1,25 +1,32 @@
 package v1
 
 import (
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/linkparser"
 	"flec_blog/pkg/response"
+	"flec_blog/pkg/utils"
 	"flec_blog/pkg/videoparser"
 
 	"github.com/gin-gonic/gin"
 )
 
 // ToolsController 工具控制器
-type ToolsController struct{}
+type ToolsController struct {
+	httpClient *http.Client
+}
 
 // NewToolsController 创建工具控制器
 func NewToolsController() *ToolsController {
-	return &ToolsController{}
+	return &ToolsController{
+		httpClient: utils.NewSafeHTTPClient(10 * time.Second),
+	}
 }
 
 // ParseVideo 解析视频URL
@@ -119,17 +126,15 @@ func (c *ToolsController) DownloadImage(ctx *gin.Context) {
 		return
 	}
 
-	// 验证URL
-	if !strings.HasPrefix(req.URL, "http") {
-		response.Error(ctx, errcode.InvalidURL)
-		return
-	}
-
-	// 下载图片
-	resp, err := http.Get(req.URL)
+	// 校验目标为公网地址后下载图片
+	resp, err := utils.SafeGet(ctx.Request.Context(), req.URL, c.httpClient)
 	if err != nil {
 		slog.ErrorContext(ctx.Request.Context(), "下载图片失败", slog.String("url", req.URL), slog.Any("err", err))
-		response.Error(ctx, errcode.ImageDownloadFailed)
+		if errors.Is(err, utils.ErrUnsafeURL) {
+			response.Error(ctx, errcode.InvalidURL)
+		} else {
+			response.Error(ctx, errcode.ImageDownloadFailed)
+		}
 		return
 	}
 	defer func() {

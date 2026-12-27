@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	"time"
+	"strings"
 
 	"flec_blog/internal/dto"
 	"flec_blog/internal/model"
 	"flec_blog/internal/repository"
+	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/logsetup"
 	"flec_blog/pkg/random"
 	"flec_blog/pkg/utils"
@@ -33,6 +34,11 @@ func NewFeedbackService(repo *repository.FeedbackRepository, notificationService
 
 // Submit 提交反馈
 func (s *FeedbackService) Submit(ctx context.Context, req *dto.SubmitFeedbackRequest, ip, userAgent string) (*dto.FeedbackResponse, error) {
+	req.Email = strings.TrimSpace(req.Email)
+	if req.Email != "" && !utils.IsValidEmail(req.Email) {
+		return nil, errcode.InvalidEmail
+	}
+
 	formContent := &dto.FeedbackContent{
 		Description:     req.Description,
 		Reason:          req.Reason,
@@ -47,7 +53,7 @@ func (s *FeedbackService) Submit(ctx context.Context, req *dto.SubmitFeedbackReq
 	feedbackTime := utils.Now().Time
 
 	feedback := &model.Feedback{
-		TicketNo:     s.generateTicketNo(feedbackTime),
+		TicketNo:     s.generateTicketNo(),
 		ReportUrl:    req.ReportUrl,
 		ReportType:   req.ReportType,
 		FormContent:  string(formContentJSON),
@@ -101,12 +107,18 @@ func (s *FeedbackService) Get(ctx context.Context, id uint) (*dto.FeedbackRespon
 }
 
 // GetByTicketNo 根据工单号获取反馈详情（公开接口）
-func (s *FeedbackService) GetByTicketNo(ctx context.Context, ticketNo string) (*dto.FeedbackResponse, error) {
+func (s *FeedbackService) GetByTicketNo(ctx context.Context, ticketNo string) (*dto.FeedbackForWebResponse, error) {
 	feedback, err := s.repo.GetByTicketNo(ctx, ticketNo)
 	if err != nil {
 		return nil, err
 	}
-	return s.toDTO(feedback), nil
+	return &dto.FeedbackForWebResponse{
+		TicketNo:     feedback.TicketNo,
+		Status:       feedback.Status,
+		AdminReply:   feedback.AdminReply,
+		ReplyTime:    utils.ToJSONTime(feedback.ReplyTime),
+		FeedbackTime: utils.NewJSONTime(feedback.FeedbackTime),
+	}, nil
 }
 
 // Update 更新反馈
@@ -176,12 +188,8 @@ func (s *FeedbackService) markFilesAsUsed(req *dto.SubmitFeedbackRequest) {
 }
 
 // generateTicketNo 生成工单号
-// 格式：FB + 日期(YYYYMMDD) + 随机3位数字
-// 例如：FB20241108001
-func (s *FeedbackService) generateTicketNo(t time.Time) string {
-	dateStr := t.In(utils.SiteLocation()).Format("20060102")
-	randomSuffix := random.Digits(3)
-	return fmt.Sprintf("FB%s%s", dateStr, randomSuffix)
+func (s *FeedbackService) generateTicketNo() string {
+	return fmt.Sprintf("FB%s", random.String(11))
 }
 
 // toDTO 转换为DTO

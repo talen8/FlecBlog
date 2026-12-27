@@ -195,7 +195,7 @@ func (c *ArticleController) List(ctx *gin.Context) {
 //	@Failure		404	{object}	response.Response
 //	@Router			/admin/articles/{id} [get]
 func (c *ArticleController) Get(ctx *gin.Context) {
-	id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
+	id, err := strconv.ParseUint(ctx.Param("id"), 10, strconv.IntSize)
 	if err != nil {
 		response.ValidateFailed(ctx, err.Error())
 		return
@@ -259,7 +259,7 @@ func (c *ArticleController) Create(ctx *gin.Context) {
 //	@Failure		500		{object}	response.Response
 //	@Router			/admin/articles/{id} [put]
 func (c *ArticleController) Update(ctx *gin.Context) {
-	id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
+	id, err := strconv.ParseUint(ctx.Param("id"), 10, strconv.IntSize)
 	if err != nil {
 		response.ValidateFailed(ctx, err.Error())
 		return
@@ -297,7 +297,7 @@ func (c *ArticleController) Update(ctx *gin.Context) {
 //	@Failure		500	{object}	response.Response
 //	@Router			/admin/articles/{id} [delete]
 func (c *ArticleController) Delete(ctx *gin.Context) {
-	id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
+	id, err := strconv.ParseUint(ctx.Param("id"), 10, strconv.IntSize)
 	if err != nil {
 		response.ValidateFailed(ctx, err.Error())
 		return
@@ -427,7 +427,7 @@ func isMarkdownFile(filename string) bool {
 //	@Failure		500	{object}	response.Response
 //	@Router			/admin/articles/{id}/download/zip [get]
 func (c *ArticleController) DownloadZip(ctx *gin.Context) {
-	id, err := strconv.ParseUint(ctx.Param("id"), 10, 64)
+	id, err := strconv.ParseUint(ctx.Param("id"), 10, strconv.IntSize)
 	if err != nil {
 		response.Error(ctx, errcode.InvalidArticleID)
 		return

@@ -6,8 +6,7 @@ export type NotificationType =
   | 'comment_reply' // 评论回复
   | 'feedback_new' // 反馈投诉
   | 'system_alert' // 系统告警
-  | 'friend_apply' // 友链申请
-  | 'friend_abnormal'; // 异常友链
+  | 'friend_apply'; // 友链申请
 
 // 通知数据类型定义
 export interface CommentNotificationData {

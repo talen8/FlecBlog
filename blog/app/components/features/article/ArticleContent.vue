@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DOMPurify from 'isomorphic-dompurify';
 import mediumZoom from 'medium-zoom';
 import mermaid from 'mermaid';
 
@@ -14,7 +15,8 @@ const initMermaid = () => {
   mermaid.initialize({
     startOnLoad: false,
     theme: 'default',
-    securityLevel: 'loose',
+    securityLevel: 'strict',
+    htmlLabels: false,
   });
 };
 
@@ -24,7 +26,14 @@ const renderMermaidDiagrams = async () => {
   for (const element of elements) {
     try {
       const { svg } = await mermaid.render(`mermaid-${Date.now()}`, element.textContent || '');
-      element.innerHTML = svg;
+      const sanitizedSvg = DOMPurify.sanitize(svg, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+      });
+      const doc = new DOMParser().parseFromString(sanitizedSvg, 'text/html');
+      const svgElement = doc.querySelector('svg');
+      if (svgElement) {
+        element.replaceChildren(document.importNode(svgElement, true));
+      }
     } catch (error) {
       console.error('Mermaid 渲染失败:', error);
     }

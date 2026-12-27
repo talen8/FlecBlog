@@ -1,10 +1,10 @@
 package utils
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net"
-	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -32,7 +32,7 @@ func SetIPApiURL(url, language string) {
 	}
 }
 
-var httpClient = &http.Client{Timeout: 5 * time.Second}
+var httpClient = NewSafeHTTPClient(5 * time.Second)
 
 type ipAPIResponse struct {
 	Status     string `json:"status"`
@@ -54,9 +54,9 @@ func GetIPLocation(ip string) string {
 	}
 
 	ipMu.RLock()
-	target := strings.Replace(fmt.Sprintf(ipAPIURL, ip), "lang=zh-CN", "lang="+ipLanguage, 1)
+	target := strings.Replace(fmt.Sprintf(ipAPIURL, ipAddr.String()), "lang=zh-CN", "lang="+ipLanguage, 1)
 	ipMu.RUnlock()
-	resp, err := httpClient.Get(target)
+	resp, err := SafeGet(context.Background(), target, httpClient)
 	if err != nil {
 		return i18n.Text("common.unknown")
 	}

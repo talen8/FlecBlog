@@ -63,7 +63,7 @@ func (h *FeedbackHandler) Submit(c *gin.Context) {
 //	@Accept		json
 //	@Produce	json
 //	@Param		ticket_no	path		string	true	"工单号"
-//	@Success	200			{object}	response.Response{data=dto.FeedbackResponse}
+//	@Success	200			{object}	response.Response{data=dto.FeedbackForWebResponse}
 //	@Failure	400			{object}	response.Response
 //	@Failure	404			{object}	response.Response
 //	@Router		/api/v1/feedback/ticket/{ticket_no} [get]

@@ -43,23 +43,28 @@ func NewLocalStorage(basePath string) Storage {
 	}
 }
 
+// resolvePath 将相对路径解析到存储根目录内
+func (s *LocalStorage) resolvePath(path string) (string, error) {
+	cleanPath := filepath.FromSlash(path)
+	if !filepath.IsLocal(cleanPath) {
+		return "", fmt.Errorf("非法的文件路径")
+	}
+	return filepath.Join(s.basePath, cleanPath), nil
+}
+
 // Save 保存文件
 func (s *LocalStorage) Save(reader io.Reader, path string) error {
-	// 清理路径，防止路径遍历攻击
-	path = filepath.Clean(path)
-	// 确保路径不以 .. 开头，防止访问上级目录
-	if strings.HasPrefix(path, "..") || strings.Contains(path, "../") || strings.Contains(path, "..") {
-		return fmt.Errorf("非法的文件路径")
+	fullPath, err := s.resolvePath(path)
+	if err != nil {
+		return err
 	}
-
-	fullPath := filepath.Join(s.basePath, path)
 
 	dir := filepath.Dir(fullPath)
 	if err := os.MkdirAll(dir, 0750); err != nil {
 		return fmt.Errorf("创建目录失败: %v", err)
 	}
 
-	// #nosec G304 - 文件路径已在函数开头进行安全检查
+	// #nosec G304 - 文件路径已在 resolvePath 中校验边界
 	file, err := os.Create(fullPath)
 	if err != nil {
 		return fmt.Errorf("创建文件失败: %v", err)
@@ -79,14 +84,19 @@ func (s *LocalStorage) Save(reader io.Reader, path string) error {
 
 // Delete 删除文件
 func (s *LocalStorage) Delete(path string) error {
-	fullPath := filepath.Join(s.basePath, path)
-
-	if !s.Exists(path) {
-		return nil
+	fullPath, err := s.resolvePath(path)
+	if err != nil {
+		return err
 	}
 
-	err := os.Remove(fullPath)
-	if err != nil {
+	if _, err := os.Stat(fullPath); err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return fmt.Errorf("检查文件失败: %v", err)
+	}
+
+	if err := os.Remove(fullPath); err != nil {
 		return fmt.Errorf("删除文件失败: %v", err)
 	}
 
@@ -96,8 +106,11 @@ func (s *LocalStorage) Delete(path string) error {
 
 // Exists 检查文件是否存在
 func (s *LocalStorage) Exists(path string) bool {
-	fullPath := filepath.Join(s.basePath, path)
-	_, err := os.Stat(fullPath)
+	fullPath, err := s.resolvePath(path)
+	if err != nil {
+		return false
+	}
+	_, err = os.Stat(fullPath)
 	return err == nil
 }
 
@@ -129,7 +142,8 @@ func (s *LocalStorage) HealthCheck() error {
 
 // removeEmptyDirs 递归删除空目录
 func (s *LocalStorage) removeEmptyDirs(dir string) {
-	if dir == s.basePath || dir == "" {
+	rel, err := filepath.Rel(s.basePath, dir)
+	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return
 	}
 

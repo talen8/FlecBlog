@@ -114,7 +114,7 @@ const validateForm = () => {
       errors.value.email = $t('form.enterEmail');
       return false;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    if (!isValidEmail(email.value)) {
       errors.value.email = $t('form.invalidEmail');
       return false;
     }

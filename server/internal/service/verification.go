@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strings"
 	"time"
 
 	"flec_blog/config"
@@ -14,6 +15,7 @@ import (
 	"flec_blog/pkg/errcode"
 	"flec_blog/pkg/i18n"
 	"flec_blog/pkg/random"
+	"flec_blog/pkg/utils"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -69,6 +71,11 @@ func (s *VerificationService) VerifyCode(ctx context.Context, email, code string
 
 // SendPasswordReset 发送密码重置邮件
 func (s *VerificationService) SendPasswordReset(ctx context.Context, req *dto.ForgotPasswordRequest) error {
+	req.Email = strings.TrimSpace(req.Email)
+	if !utils.IsValidEmail(req.Email) {
+		return errcode.InvalidEmail
+	}
+
 	user, err := s.userRepo.GetByEmail(req.Email)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -114,6 +121,11 @@ func (s *VerificationService) SendPasswordReset(ctx context.Context, req *dto.Fo
 
 // ResetPassword 重置密码
 func (s *VerificationService) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest) error {
+	req.Email = strings.TrimSpace(req.Email)
+	if !utils.IsValidEmail(req.Email) {
+		return errcode.InvalidEmail
+	}
+
 	// 验证验证码
 	verification, err := s.VerifyCode(ctx, req.Email, req.Code)
 	if err != nil {
