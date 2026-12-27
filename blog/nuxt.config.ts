@@ -88,6 +88,11 @@ export default defineNuxtConfig({
     enabled: false,
   },
 
+  // 关闭 public/ 元数据文件自动注入
+  seo: {
+    metaDataFiles: false,
+  },
+
   // 运行时配置
   runtimeConfig: {
     public: {
