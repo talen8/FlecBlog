@@ -1,7 +1,7 @@
 <template>
   <div class="sidebar" :class="{ 'is-collapse': isCollapse }">
     <div class="logo">
-      <span v-show="!isCollapse">{{ t('layout.logo') }}</span>
+      <span v-show="!isCollapse">{{ adminMeta.title || t('layout.logo') }}</span>
     </div>
     <el-menu
       ref="menuRef"
@@ -96,6 +96,7 @@
 import { useRoute } from 'vue-router';
 import { ref, nextTick } from 'vue';
 import { t } from '@/utils/i18n';
+import { adminMeta } from '@/utils/meta';
 
 const route = useRoute();
 const menuRef = ref();

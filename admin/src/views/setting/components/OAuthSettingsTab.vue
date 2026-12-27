@@ -308,7 +308,7 @@
 import { t } from '@/utils/i18n';
 import type { OAuthForm } from '@/types/setting';
 
-defineModel<OAuthForm>('form', { required: true });
+const form = defineModel<OAuthForm>('form', { required: true });
 
 defineProps<{
   loading?: boolean;

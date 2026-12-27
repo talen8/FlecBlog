@@ -988,12 +988,14 @@
     "tabUpload": "Upload",
     "tabAi": "AI",
     "tabOauth": "OAuth",
+    "tabAdmin": "Admin",
     "tabImportExport": "Import & Export",
     "basicLoadFailed": "Failed to load basic settings",
     "notificationLoadFailed": "Failed to load notification settings",
     "uploadLoadFailed": "Failed to load upload settings",
     "aiLoadFailed": "Failed to load AI settings",
     "oauthLoadFailed": "Failed to load OAuth settings",
+    "adminLoadFailed": "Failed to load admin settings",
     "superAdminOnly": "Only super administrators can modify system settings",
     "uploadFailedCount": "{count} file(s) failed to upload. Please try again.",
     "saveSuccess": "Settings saved",
@@ -1072,6 +1074,12 @@
       "resetConfirmTitle": "Reset MCP Secret",
       "confirmReset": "Confirm Reset",
       "resetFailed": "Failed to reset"
+    },
+    "admin": {
+      "divPersonalization": "Personalization",
+      "siteTitle": "Site Title",
+      "siteTitlePlaceholder": "e.g. Flec Admin",
+      "favicon": "Site Icon"
     },
     "importExport": {
       "articleData": "Article Data",

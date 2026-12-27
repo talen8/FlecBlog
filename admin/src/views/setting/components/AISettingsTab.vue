@@ -146,7 +146,7 @@ defineProps<{
 const testing = ref(false);
 const resetting = ref(false);
 
-async function handleTest() {
+const handleTest = async () => {
   testing.value = true;
   try {
     await testAIConfig({
@@ -160,9 +160,9 @@ async function handleTest() {
   } finally {
     testing.value = false;
   }
-}
+};
 
-async function resetSecret() {
+const resetSecret = async () => {
   try {
     await ElMessageBox.confirm(
       t('setting.ai.resetConfirmMessage'),
@@ -186,7 +186,7 @@ async function resetSecret() {
   } finally {
     resetting.value = false;
   }
-}
+};
 </script>
 
 <style lang="scss" scoped>

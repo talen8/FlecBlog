@@ -358,6 +358,13 @@ import ImageUploader from '@/components/common/ImageUploader.vue';
 import { t } from '@/utils/i18n';
 import type { BasicForm } from '@/types/setting';
 
+const form = defineModel<BasicForm>('form', { required: true });
+
+defineProps<{
+  loading?: boolean;
+  isFieldModified: (key: string) => boolean;
+}>();
+
 // 站点支持的语言
 const SITE_LANGUAGES = [
   { code: 'zh', labelKey: 'setting.basic.langZh' },
@@ -365,8 +372,6 @@ const SITE_LANGUAGES = [
   { code: 'ja', labelKey: 'setting.basic.langJa' },
   { code: 'en', labelKey: 'setting.basic.langEn' },
 ] as const;
-
-const form = defineModel<BasicForm>('form', { required: true });
 
 // 常用站点时区（IANA 名称）
 const TIMEZONE_OPTIONS = [
@@ -398,11 +403,6 @@ const TIMEZONE_OPTIONS = [
   // 其它
   'UTC',
 ];
-
-defineProps<{
-  loading?: boolean;
-  isFieldModified: (key: string) => boolean;
-}>();
 
 // 图片上传器引用
 const authorAvatarUploaderRef = ref<InstanceType<typeof ImageUploader>>();

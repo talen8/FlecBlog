@@ -3685,6 +3685,7 @@ paths:
         - upload
         - ai
         - oauth
+        - admin
         in: path
         name: group
         required: true
@@ -3734,6 +3735,7 @@ paths:
         - upload
         - ai
         - oauth
+        - admin
         in: path
         name: group
         required: true
@@ -6506,6 +6508,7 @@ paths:
         - basic
         - oauth
         - upload
+        - admin
         in: path
         name: group
         required: true

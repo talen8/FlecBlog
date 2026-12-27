@@ -28,6 +28,15 @@ export const updateSettingGroup = (group: SettingGroupType, data: Record<string,
 };
 
 /**
+ * 获取指定分组的公开配置
+ * @param group 分组类型
+ * @returns Promise<Record<string, string>>
+ */
+export const getPublicSettingGroup = (group: SettingGroupType): Promise<Record<string, string>> => {
+  return request.get(`/settings/${group}`);
+};
+
+/**
  * 重置 MCP Secret
  * @returns Promise<ResetMCPSecretResponse>
  */

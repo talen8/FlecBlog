@@ -17,6 +17,7 @@ import (
 var reconciledSettingImageKeys = []string{
 	KeyBasicAuthorAvatar,
 	KeyBasicFavicon,
+	KeyAdminFavicon,
 }
 
 // FileUsageChecker 文件引用检查器
