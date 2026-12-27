@@ -334,7 +334,7 @@ func (s *CommentService) createComment(ctx context.Context, req *dto.CreateComme
 	// 验证目标类型
 	switch req.TargetType {
 	case "article":
-		articleID, err := strconv.ParseUint(req.TargetKey, 10, 64)
+		articleID, err := strconv.ParseUint(req.TargetKey, 10, strconv.IntSize)
 		if err != nil {
 			return nil, errcode.InvalidArticleID
 		}
@@ -572,7 +572,7 @@ func (s *CommentService) toDTO(comment *model.Comment) *dto.CommentListResponse 
 func (s *CommentService) getTargetTitle(targetType, targetKey string) string {
 	switch targetType {
 	case "article":
-		articleID, err := strconv.ParseUint(targetKey, 10, 64)
+		articleID, err := strconv.ParseUint(targetKey, 10, strconv.IntSize)
 		if err != nil {
 			return "文章已删除"
 		}
@@ -607,7 +607,7 @@ func (s *CommentService) sendNotifications(comment *model.Comment, senderID uint
 	var pageLink string
 	if comment.TargetType == "article" {
 		targetKeyForLink := comment.TargetKey
-		if id, err := strconv.ParseUint(comment.TargetKey, 10, 64); err == nil {
+		if id, err := strconv.ParseUint(comment.TargetKey, 10, strconv.IntSize); err == nil {
 			if article, err := s.articleRepo.Get(uint(id)); err == nil {
 				targetKeyForLink = article.Slug
 			}

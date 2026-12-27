@@ -91,7 +91,10 @@ func (s *LocalStorage) Delete(path string) error {
 	}
 
 	if _, err := os.Stat(fullPath); err != nil {
-		return nil
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return fmt.Errorf("检查文件失败: %v", err)
 	}
 
 	if err := os.Remove(fullPath); err != nil {
