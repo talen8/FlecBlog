@@ -14,7 +14,7 @@ const initMermaid = () => {
   mermaid.initialize({
     startOnLoad: false,
     theme: 'default',
-    securityLevel: 'loose',
+    securityLevel: 'strict',
   });
 };
 
@@ -24,7 +24,11 @@ const renderMermaidDiagrams = async () => {
   for (const element of elements) {
     try {
       const { svg } = await mermaid.render(`mermaid-${Date.now()}`, element.textContent || '');
-      element.innerHTML = svg;
+      const doc = new DOMParser().parseFromString(svg, 'text/html');
+      const svgElement = doc.querySelector('svg');
+      if (svgElement) {
+        element.replaceChildren(document.importNode(svgElement, true));
+      }
     } catch (error) {
       console.error('Mermaid 渲染失败:', error);
     }

@@ -2,7 +2,6 @@ package email
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -158,6 +157,13 @@ func newClient(conf *config.Config) *Client {
 	}
 }
 
+// newDialer 根据加密方式创建 SMTP 拨号器
+func newDialer(cfg config.NotificationConfig) *gomail.Dialer {
+	dialer := gomail.NewDialer(cfg.EmailHost, cfg.EmailPort, cfg.EmailUsername, cfg.EmailPassword)
+	dialer.SSL = cfg.EmailSecure == emailSecureSSL
+	return dialer
+}
+
 // SendEmail 发送邮件
 func (c *Client) SendEmail(ctx context.Context, to, subject, htmlBody, fromName string) error {
 	if c == nil || c.config == nil {
@@ -197,23 +203,7 @@ func (c *Client) SendEmail(ctx context.Context, to, subject, htmlBody, fromName 
 	msg.SetBody("text/html", htmlBody)
 
 	// 发送邮件
-	dialer := gomail.NewDialer(cfg.EmailHost, cfg.EmailPort, cfg.EmailUsername, cfg.EmailPassword)
-
-	// 根据加密方式配置连接
-	// #nosec G402 - 允许自签名证书，用于兼容某些邮件服务器配置
-	switch cfg.EmailSecure {
-	case emailSecureSSL:
-		dialer.SSL = true
-		dialer.TLSConfig = &tls.Config{InsecureSkipVerify: true}
-	case emailSecureNone:
-		dialer.SSL = false
-		dialer.TLSConfig = nil
-	case emailSecureSTARTTLS:
-		fallthrough
-	default:
-		dialer.SSL = false
-		dialer.TLSConfig = &tls.Config{InsecureSkipVerify: true}
-	}
+	dialer := newDialer(cfg)
 
 	const maxAttempts = 3
 	var sendErr error
@@ -256,23 +246,7 @@ func (c *Client) HealthCheck() error {
 		return fmt.Errorf("未配置")
 	}
 	cfg := c.config.Notification
-	dialer := gomail.NewDialer(cfg.EmailHost, cfg.EmailPort, cfg.EmailUsername, cfg.EmailPassword)
-
-	// 根据加密方式配置连接
-	// #nosec G402 - 允许自签名证书，用于兼容某些邮件服务器配置
-	switch cfg.EmailSecure {
-	case emailSecureSSL:
-		dialer.SSL = true
-		dialer.TLSConfig = &tls.Config{InsecureSkipVerify: true}
-	case emailSecureNone:
-		dialer.SSL = false
-		dialer.TLSConfig = nil
-	case emailSecureSTARTTLS:
-		fallthrough
-	default:
-		dialer.SSL = false
-		dialer.TLSConfig = &tls.Config{InsecureSkipVerify: true}
-	}
+	dialer := newDialer(cfg)
 
 	conn, err := dialer.Dial()
 	if err != nil {

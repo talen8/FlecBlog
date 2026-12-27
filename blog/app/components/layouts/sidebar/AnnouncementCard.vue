@@ -58,10 +58,8 @@ const renderAnnouncementHtml = (content: string) => {
 };
 
 const hasVisibleAnnouncementContent = (html: string) =>
-  html
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
+  DOMPurify.sanitize(html, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })
+    .replace(/&nbsp;|\u00a0/gi, ' ')
     .trim().length > 0;
 
 const { themeConfig } = useTheme();
