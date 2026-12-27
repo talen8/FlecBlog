@@ -171,6 +171,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Users' });
+
 import { computed, ref, onMounted, reactive } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { User } from '@element-plus/icons-vue';

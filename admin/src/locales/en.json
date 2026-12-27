@@ -120,7 +120,11 @@
     "logout": "Sign out",
     "logoutConfirm": "Are you sure you want to sign out?",
     "logoutTitle": "Confirm",
-    "loggedOut": "Signed out"
+    "loggedOut": "Signed out",
+    "closeTab": "Close tab",
+    "closeAllTabs": "Close all tabs",
+    "closeDirtyTabTitle": "Confirm",
+    "closeDirtyTabConfirm": "Closing will discard all unsaved changes"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -132,6 +136,7 @@
     "comments": "Comments",
     "rssfeed": "RSS Feeds",
     "feedback": "Feedback",
+    "feedbackDetail": "Feedback Detail",
     "management": "Administration",
     "users": "Users",
     "files": "Files",

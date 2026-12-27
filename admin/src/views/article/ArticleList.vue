@@ -346,6 +346,8 @@
 </style>
 
 <script setup lang="ts">
+defineOptions({ name: 'Articles' });
+
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';

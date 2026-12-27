@@ -165,6 +165,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Friends' });
+
 import { ref, onMounted, reactive, computed, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Link, Search, Folder } from '@element-plus/icons-vue';

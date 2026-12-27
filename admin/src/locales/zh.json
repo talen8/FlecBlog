@@ -120,7 +120,11 @@
     "logout": "退出登录",
     "logoutConfirm": "确定要退出登录吗？",
     "logoutTitle": "提示",
-    "loggedOut": "已退出登录"
+    "loggedOut": "已退出登录",
+    "closeTab": "关闭页签",
+    "closeAllTabs": "关闭全部页签",
+    "closeDirtyTabTitle": "提示",
+    "closeDirtyTabConfirm": "关闭后将丢弃所有未保存的修改"
   },
   "nav": {
     "dashboard": "仪表盘",
@@ -132,6 +136,7 @@
     "comments": "评论管理",
     "rssfeed": "RSS 订阅",
     "feedback": "反馈投诉",
+    "feedbackDetail": "反馈详情",
     "management": "系统管理",
     "users": "用户管理",
     "files": "文件管理",

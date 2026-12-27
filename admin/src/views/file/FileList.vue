@@ -125,6 +125,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Files' });
+
 import { ref, reactive, onMounted, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import CommonList from '@/components/common/CommonList.vue';

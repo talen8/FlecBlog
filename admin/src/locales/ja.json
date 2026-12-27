@@ -120,7 +120,11 @@
     "logout": "ログアウト",
     "logoutConfirm": "ログアウトしますか？",
     "logoutTitle": "確認",
-    "loggedOut": "ログアウトしました"
+    "loggedOut": "ログアウトしました",
+    "closeTab": "タブを閉じる",
+    "closeAllTabs": "すべてのタブを閉じる",
+    "closeDirtyTabTitle": "確認",
+    "closeDirtyTabConfirm": "閉じると保存されていない変更はすべて破棄されます"
   },
   "nav": {
     "dashboard": "ダッシュボード",
@@ -132,6 +136,7 @@
     "comments": "コメント管理",
     "rssfeed": "RSS 購読",
     "feedback": "フィードバック・報告",
+    "feedbackDetail": "フィードバック詳細",
     "management": "システム管理",
     "users": "ユーザー管理",
     "files": "ファイル管理",

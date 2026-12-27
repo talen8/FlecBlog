@@ -190,6 +190,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'RssFeed' });
+
 import { ref, onMounted, computed, reactive } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Message, Bell, Check } from '@element-plus/icons-vue';

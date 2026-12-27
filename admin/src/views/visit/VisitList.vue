@@ -94,6 +94,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Visits' });
+
 import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { Connection } from '@element-plus/icons-vue';

@@ -223,6 +223,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Comments' });
+
 import { ref, onMounted, computed, reactive } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { User } from '@element-plus/icons-vue';

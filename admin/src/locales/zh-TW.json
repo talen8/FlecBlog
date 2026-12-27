@@ -120,7 +120,11 @@
     "logout": "退出登入",
     "logoutConfirm": "確定要退出登入嗎？",
     "logoutTitle": "提示",
-    "loggedOut": "已退出登入"
+    "loggedOut": "已退出登入",
+    "closeTab": "關閉頁籤",
+    "closeAllTabs": "關閉全部頁籤",
+    "closeDirtyTabTitle": "提示",
+    "closeDirtyTabConfirm": "關閉後將丟棄所有未儲存的修改"
   },
   "nav": {
     "dashboard": "儀表盤",
@@ -132,6 +136,7 @@
     "comments": "評論管理",
     "rssfeed": "RSS 訂閱",
     "feedback": "反饋投訴",
+    "feedbackDetail": "反饋詳情",
     "management": "系統管理",
     "users": "使用者管理",
     "files": "檔案管理",

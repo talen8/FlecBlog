@@ -167,6 +167,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ name: 'Moments' });
+
 import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';

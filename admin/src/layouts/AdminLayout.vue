@@ -20,8 +20,13 @@
             @open-mobile-sidebar="openMobileSidebar"
           />
         </el-header>
+        <RouteTabs />
         <el-main>
-          <router-view />
+          <router-view v-slot="{ Component, route: viewRoute }">
+            <keep-alive :include="cachedNames">
+              <component :is="Component" :key="viewRoute.path" />
+            </keep-alive>
+          </router-view>
         </el-main>
       </el-container>
     </el-container>
@@ -33,8 +38,11 @@ import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import Header from '@/components/layouts/Header.vue';
 import Sidebar from '@/components/layouts/Sidebar.vue';
+import RouteTabs from '@/components/layouts/RouteTabs.vue';
+import { useTabs } from '@/composables/useTabs';
 
 const route = useRoute();
+const { cachedNames } = useTabs();
 
 const sidebarCollapsed = ref(false);
 const mobileSidebarVisible = ref(false);

@@ -85,10 +85,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, watch } from 'vue';
+defineOptions({ name: 'Settings' });
+
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { getSettingGroup, updateSettingGroup } from '@/api/sysconfig';
+import { useTabs } from '@/composables/useTabs';
 import { isSuperAdmin } from '@/utils/auth';
 import { t } from '@/utils/i18n';
 import { setTimezone } from '@/utils/timezone';
@@ -113,6 +116,7 @@ import type { SettingGroupType } from '@/types/sysconfig';
 // 页面状态
 const activeTab = ref('basic');
 const route = useRoute();
+const { setTabDirty } = useTabs();
 const loading = ref(false);
 const saving = ref(false);
 const canEditSettings = computed(() => isSuperAdmin());
@@ -660,6 +664,31 @@ watch(
 const handleImportSuccess = () => {
   // 可以在这里添加导入成功后的逻辑
 };
+
+// 未保存修改检测
+const isFormDirty = (form: object, original: object): boolean => {
+  const current = form as Record<string, unknown>;
+  const snapshot = original as Record<string, unknown>;
+  return Object.keys(current).some(
+    key => JSON.stringify(current[key]) !== JSON.stringify(snapshot[key])
+  );
+};
+
+const hasUnsavedChanges = computed(() => {
+  if (loading.value) return false;
+  return (
+    isFormDirty(basicForm.value, originalBasicForm.value) ||
+    isFormDirty(notificationForm.value, originalNotificationForm.value) ||
+    isFormDirty(uploadForm.value, originalUploadForm.value) ||
+    isFormDirty(aiForm.value, originalAiForm.value) ||
+    isFormDirty(oauthForm.value, originalOAuthForm.value) ||
+    isFormDirty(adminForm.value, originalAdminForm.value)
+  );
+});
+
+watch(hasUnsavedChanges, dirty => setTabDirty('/settings', dirty));
+
+onBeforeUnmount(() => setTabDirty('/settings', false));
 
 onMounted(() => {
   loadAllConfigs();
