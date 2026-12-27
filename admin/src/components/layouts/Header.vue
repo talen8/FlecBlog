@@ -10,6 +10,11 @@
         <i class="ri-menu-fold-3-line ri-lg" v-if="!sidebarCollapsed"></i>
         <i class="ri-menu-unfold-3-line ri-lg" v-else></i>
       </div>
+      <el-breadcrumb separator="/" class="breadcrumb">
+        <el-breadcrumb-item v-for="item in breadcrumbs" :key="item.title" :to="item.to">
+          {{ item.title }}
+        </el-breadcrumb-item>
+      </el-breadcrumb>
     </div>
     <div class="right">
       <button type="button" class="theme-btn" :title="t('layout.switchTheme')" @click="cycleMode">
@@ -58,7 +63,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { User, SwitchButton, ArrowDown } from '@element-plus/icons-vue';
 import NotificationBell from '@/components/common/NotificationBell.vue';
@@ -68,6 +73,44 @@ import { getLanguage, LANGUAGES, setLanguage, t } from '@/utils/i18n';
 import { useTheme } from '@/composables/useTheme';
 
 const router = useRouter();
+const route = useRoute();
+
+// 路由到父级菜单分组映射
+const routeToGroup: Record<string, string> = {
+  '/articles': 'nav.content',
+  '/moments': 'nav.content',
+  '/friends': 'nav.interaction',
+  '/comments': 'nav.interaction',
+  '/rssfeed': 'nav.interaction',
+  '/feedback': 'nav.interaction',
+  '/users': 'nav.management',
+  '/files': 'nav.management',
+  '/visits': 'nav.management',
+  '/systems': 'nav.management',
+  '/theme': 'nav.management',
+  '/settings': 'nav.management',
+};
+
+interface BreadcrumbItem {
+  title: string;
+  to?: string;
+}
+
+// 当前页面面包屑
+const breadcrumbs = computed<BreadcrumbItem[]>(() => {
+  const items: BreadcrumbItem[] = [];
+  const isFeedbackDetail = route.path.startsWith('/feedback/');
+  const groupKey = routeToGroup[route.path] ?? (isFeedbackDetail ? 'nav.interaction' : undefined);
+
+  if (groupKey) items.push({ title: t(groupKey) });
+  if (isFeedbackDetail) items.push({ title: t('nav.feedback'), to: '/feedback' });
+
+  const title = route.meta.title;
+  items.push({ title: typeof title === 'string' ? t(title) : route.path });
+
+  return items;
+});
+
 const currentLanguage = getLanguage();
 const { mode, cycleMode } = useTheme();
 const themeIcon = computed(() => {
@@ -155,6 +198,18 @@ const handleLogout = async () => {
       @media (max-width: 767px) {
         margin-right: 12px;
         padding: 10px;
+      }
+    }
+
+    .breadcrumb {
+      font-size: 14px;
+
+      :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+        color: var(--el-text-color-primary);
+      }
+
+      @media (max-width: 768px) {
+        display: none;
       }
     }
 
