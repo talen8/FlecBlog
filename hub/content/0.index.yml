@@ -61,7 +61,7 @@ sections:
         description: 点击图片放大查看，智能右键菜单按类型展示操作
         icon: i-ri-image-line
   - title: 高效的内容管理
-    description: Vue 3 + Element Plus 现代管理界面。全功能仪表盘、数据导入导出、评论审核、六合一系统配置，让博客管理井井有条。
+    description: Vue 3 + Element Plus 现代管理界面。全功能仪表盘、数据导入导出、评论审核、七合一系统配置，让博客管理井井有条。
     orientation: horizontal
     image: /images/admin-dashboard.png
     features:
@@ -77,8 +77,8 @@ sections:
       - name: RSS 订阅管理
         description: 管理订阅源、查看文章、标记已读，定时自动刷新
         icon: i-ri-rss-line
-      - name: 六合一系统配置
-        description: 基本/博客/通知/上传/AI/OAuth 配置，热重载无需重启
+      - name: 七合一系统配置
+        description: 基本/博客/通知/上传/AI/OAuth/后台配置，热重载无需重启
         icon: i-ri-settings-3-line
   - title: 专业的文章编辑
     description: CodeMirror 6 编辑器配合完整工具栏，封面制作器集成三大图库，AI 辅助一键生成摘要与标题，让创作专注而高效。
