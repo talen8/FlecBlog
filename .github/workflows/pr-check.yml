@@ -4,6 +4,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 # 并发控制：同一 PR 的新提交会取消旧的运行
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

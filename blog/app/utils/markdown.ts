@@ -1253,7 +1253,7 @@ export function renderSimpleMarkdown(markdown: string): string {
     ],
     ALLOWED_ATTR: ['href', 'title', 'src', 'alt', 'width', 'height', 'class'],
     ALLOWED_URI_REGEXP:
-      /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|blob):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i,
+      /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|blob):|[^a-z]|[a-z+.-]+(?:[^a-z+.:-]|$))/i,
     ALLOW_DATA_ATTR: false,
   });
 }
