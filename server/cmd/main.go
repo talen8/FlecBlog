@@ -70,6 +70,12 @@ func main() {
 		fatal("执行数据库迁移失败", slog.Any("err", err))
 	}
 
+	// 首次启动时创建初始管理员
+	if err := database.EnsureAdmin(db.DB); err != nil {
+		_ = db.Close()
+		fatal("创建初始管理员失败", slog.Any("err", err))
+	}
+
 	// 检查 API_URL 环境变量
 	if os.Getenv("API_URL") == "" {
 		fatal("API_URL 环境变量未设置")

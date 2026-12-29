@@ -487,13 +487,6 @@ CREATE TRIGGER trigger_update_rss_articles_updated_at
 -- 第四部分：默认数据
 -- =============================================
 
--- 插入默认超级管理员用户
--- 邮箱: admin@example.com
--- 密码: 123456
-INSERT INTO users (email, password, has_password, nickname, avatar, is_enabled, role, github_id, google_id, qq_id)
-SELECT 'admin@example.com', '$2a$10$he9ko8GhgnC.b2/GZ8oUHem6pE0HbwfQsnbcodpO5WaUlgsb0wyBS', TRUE, '超级管理员', '', TRUE, 'super_admin', '', '', ''
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'admin@example.com' AND deleted_at IS NULL);
-
 -- 插入示例分类
 INSERT INTO categories (name, slug, description, count, sort)
 SELECT '使用指南', '使用指南', 'FlecBlog 使用说明与写作语法', 2, 2
@@ -887,15 +880,15 @@ FlecBlog 是一个有审美、有边界感的现代化全栈博客系统。它�
 | `admin` | 内容管理、仪表盘与编辑器 |
 | `blog` | 博客前台、SSR 与阅读体验 |
 
-## 初始密码
+## 初始管理员
 
-默认管理员账号：
+系统首次启动时会自动创建管理员账号：
 
 - 邮箱：`admin@example.com`
-- 密码：`123456`
+- 密码：随机生成，启动时输出在后端日志中
 
 :::note warning 首次登录
-请在首次登录后立即修改密码，避免默认凭据带来的安全风险。
+请查看后端启动日志获取初始密码，并在首次登录后立即修改密码。
 :::endnote
 
 ## 相关链接
@@ -949,28 +942,6 @@ SELECT a.id, t.id
 FROM articles a, tags t
 WHERE a.slug = 'b8n5p3q7' AND t.slug = 'FlecBlog'
 AND NOT EXISTS (SELECT 1 FROM article_tags WHERE article_id = a.id AND tag_id = t.id);
-
--- 插入示例评论
-INSERT INTO comments (content, target_type, target_key, user_id, parent_id, root_id, reply_to, status, created_at, updated_at)
-SELECT 
-  '欢迎使用 FLEC 博客系统！如有问题请随时反馈。',
-  'article',
-  a.slug,
-  u.id,
-  NULL,
-  NULL,
-  NULL,
-  1,
-  CURRENT_TIMESTAMP,
-  CURRENT_TIMESTAMP
-FROM articles a, users u
-WHERE a.slug = 'a7k9m2x5' AND u.email = 'admin@example.com'
-AND NOT EXISTS (
-  SELECT 1 FROM comments 
-  WHERE target_type = 'article' 
-    AND target_key = a.slug
-    AND user_id = u.id
-);
 
 -- 插入友链类型初始数据
 INSERT INTO friend_types (name, sort, is_visible)
@@ -1184,9 +1155,9 @@ BEGIN
   RAISE NOTICE '==============================================';
   RAISE NOTICE 'FlecBLOG 系统数据库初始化完成！';
   RAISE NOTICE '==============================================';
-  RAISE NOTICE '默认管理员账号:';
+  RAISE NOTICE '初始管理员账号:';
   RAISE NOTICE '  邮箱: admin@example.com';
-  RAISE NOTICE '  密码: 123456';
+  RAISE NOTICE '  密码: 首次启动时随机生成，请查看后端启动日志';
   RAISE NOTICE '  重要: 请在首次登录后立即修改密码！';
   RAISE NOTICE '==============================================';
   RAISE NOTICE '已自动配置数据库权限';
