@@ -46,9 +46,9 @@
         </span>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item disabled>
+            <el-dropdown-item @click="router.push('/profile')">
               <el-icon><User /></el-icon>
-              <span>{{ nickname }}</span>
+              <span>{{ t('profile.title') }}</span>
             </el-dropdown-item>
             <el-dropdown-item divided @click="handleLogout">
               <el-icon><SwitchButton /></el-icon>

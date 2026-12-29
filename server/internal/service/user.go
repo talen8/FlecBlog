@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"strings"
 
 	"flec_blog/config"
@@ -572,43 +573,45 @@ func (s *UserService) CleanupExpiredTokens() error {
 
 // UpdateForWeb 更新用户信息
 func (s *UserService) UpdateForWeb(id uint, req *dto.UpdateUserRequest) error {
-	req.Email = strings.TrimSpace(req.Email)
-	if req.Email != "" && !utils.IsValidEmail(req.Email) {
-		return errcode.InvalidEmail
-	}
-
 	user, err := s.repo.Get(id)
 	if err != nil {
 		return err
 	}
 
-	// 检查邮箱冲突
-	if req.Email != "" && req.Email != user.Email {
-		if s.repo.ExistsByEmail(req.Email) {
-			return errcode.EmailExists
+	var email string
+	if req.Email != nil {
+		email = strings.TrimSpace(*req.Email)
+		if !utils.IsValidEmail(email) {
+			return errcode.InvalidEmail
 		}
+	}
+
+	// 检查邮箱冲突
+	if email != "" && email != user.Email && s.repo.ExistsByEmail(email) {
+		return errcode.EmailExists
 	}
 
 	oldAvatar := user.Avatar
 
 	// 更新字段
-	if req.Nickname != "" {
-		user.Nickname = req.Nickname
-	}
-	if req.Email != "" {
-		user.Email = req.Email
-	}
-	if req.Avatar != "" {
-		user.Avatar = req.Avatar
-	}
-	if req.Badge != "" {
-		if err := s.validateBadge(req.Badge); err != nil {
-			return err
+	if req.Nickname != nil {
+		nickname := strings.TrimSpace(*req.Nickname)
+		if nickname != "" {
+			user.Nickname = nickname
 		}
-		user.Badge = req.Badge
 	}
-	if req.Website != "" {
-		user.Website = req.Website
+	if email != "" {
+		user.Email = email
+	}
+	if req.Avatar != nil {
+		user.Avatar = strings.TrimSpace(*req.Avatar)
+	}
+	if req.Website != nil {
+		website := strings.TrimSpace(*req.Website)
+		if website != "" && !isValidWebsite(website) {
+			return errcode.InvalidWebsite
+		}
+		user.Website = website
 	}
 
 	// 处理头像变化
@@ -622,6 +625,15 @@ func (s *UserService) UpdateForWeb(id uint, req *dto.UpdateUserRequest) error {
 	}
 
 	return s.repo.Update(user)
+}
+
+// isValidWebsite 校验个人网站地址是否为合法的 http/https 地址
+func isValidWebsite(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	return (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 // ChangePassword 修改密码
@@ -715,22 +727,18 @@ func (s *UserService) List(req *dto.ListUsersRequest) ([]dto.UserListResponse, i
 	userResponses := make([]dto.UserListResponse, len(users))
 	for i, user := range users {
 		resp := dto.UserListResponse{
-			ID:          user.ID,
-			Email:       user.Email,
-			Nickname:    user.Nickname,
-			Avatar:      user.Avatar,
-			Badge:       user.Badge,
-			Website:     user.Website,
-			Role:        user.Role,
-			IsEnabled:   user.IsEnabled,
-			LastLogin:   utils.ToJSONTime(user.LastLogin),
-			CreatedAt:   utils.NewJSONTime(user.CreatedAt),
-			HasPassword: user.HasPassword,
-			GithubID:    user.GithubID,
-			GoogleID:    user.GoogleID,
-			QQID:        user.QQID,
-			MicrosoftID: user.MicrosoftID,
-			OidcID:      user.OidcID,
+			ID:           user.ID,
+			Email:        user.Email,
+			Nickname:     user.Nickname,
+			Avatar:       user.Avatar,
+			Badge:        user.Badge,
+			Website:      user.Website,
+			Role:         user.Role,
+			IsEnabled:    user.IsEnabled,
+			LastLogin:    utils.ToJSONTime(user.LastLogin),
+			CreatedAt:    utils.NewJSONTime(user.CreatedAt),
+			HasPassword:  user.HasPassword,
+			LinkedOAuths: dto.BuildLinkedOAuths(&user),
 		}
 
 		if user.DeletedAt.Valid {
@@ -1002,21 +1010,6 @@ func (s *UserService) downloadAndSaveCravatarAvatar(email string, userID uint, h
 	}
 
 	return fileURL, nil
-}
-
-// validateBadge 校验铭牌是否合法
-func (s *UserService) validateBadge(badge string) error {
-	if badge == "" {
-		return nil
-	}
-	// 特殊铭牌黑名单
-	forbiddenBadges := []string{"站长", "博主", "管理员", "admin", "root", "super_admin"}
-	for _, fb := range forbiddenBadges {
-		if badge == fb {
-			return errcode.InvalidBadge
-		}
-	}
-	return nil
 }
 
 // ============ OAuth 绑定服务 ============

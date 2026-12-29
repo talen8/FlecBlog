@@ -7,6 +7,8 @@ import type {
   UserListQuery,
   CreateUserRequest,
   UpdateUserRequest,
+  UpdateProfileRequest,
+  ChangePasswordRequest,
 } from '@/types/user';
 
 /**
@@ -24,6 +26,24 @@ export function login(data: LoginParams): Promise<LoginResponse> {
  */
 export function getProfile(): Promise<User> {
   return request.get('/user/profile');
+}
+
+/**
+ * 更新当前用户资料
+ * @param data 资料数据
+ * @returns Promise<User>
+ */
+export function updateProfile(data: UpdateProfileRequest): Promise<User> {
+  return request.patch('/user/profile', data);
+}
+
+/**
+ * 修改当前用户密码
+ * @param data 密码信息
+ * @returns Promise<void>
+ */
+export function changePassword(data: ChangePasswordRequest): Promise<void> {
+  return request.put('/user/password', data);
 }
 
 /**

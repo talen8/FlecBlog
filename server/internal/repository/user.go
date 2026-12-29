@@ -168,7 +168,7 @@ func (r *UserRepository) List(
 
 	// 获取列表
 	err = query.
-		Select("id, email, nickname, avatar, badge, website, is_enabled, role, last_login, created_at, updated_at, deleted_at, has_password, github_id, google_id, qq_id, microsoft_id, oidc_id").
+		Select("id, email, nickname, avatar, badge, website, is_enabled, role, last_login, created_at, updated_at, deleted_at, has_password, github_id, google_id, qq_id, microsoft_id, oidc_id, wechat_open_id").
 		Order("created_at DESC").
 		Offset(offset).Limit(limit).Find(&users).Error
 	if err != nil {

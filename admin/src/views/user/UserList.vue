@@ -123,20 +123,28 @@
               <i class="ri-lock-password-fill"></i>
             </template>
 
-            <template v-if="row.github_id">
+            <template v-if="row.linked_oauths?.includes('github')">
               <i class="ri-github-fill"></i>
             </template>
 
-            <template v-if="row.google_id">
+            <template v-if="row.linked_oauths?.includes('google')">
               <i class="ri-google-fill"></i>
             </template>
 
-            <template v-if="row.qq_id">
+            <template v-if="row.linked_oauths?.includes('qq')">
               <i class="ri-qq-fill"></i>
             </template>
 
-            <template v-if="row.microsoft_id">
+            <template v-if="row.linked_oauths?.includes('microsoft')">
               <i class="ri-microsoft-fill"></i>
+            </template>
+
+            <template v-if="row.linked_oauths?.includes('oidc')">
+              <i class="ri-door-open-fill"></i>
+            </template>
+
+            <template v-if="row.linked_oauths?.includes('wechat')">
+              <i class="ri-wechat-fill"></i>
             </template>
           </div>
         </template>
@@ -339,7 +347,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 6px;
 }
 
 .login-methods i {

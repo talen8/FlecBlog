@@ -29,7 +29,6 @@ export interface UpdateProfileParams {
   nickname?: string;
   email?: string;
   avatar?: string;
-  badge?: string;
   website?: string;
 }
 

@@ -44,6 +44,7 @@ var (
 	LoginTypeUnsupported         = NewError(10001, "不支持的登录方式").WithKey("error.loginTypeUnsupported").WithHTTPStatus(http.StatusBadRequest)
 	InvalidUserID                = NewError(10001, "无效的用户ID").WithKey("error.invalidUserId").WithHTTPStatus(http.StatusBadRequest)
 	InvalidEmail                 = NewError(10001, "邮箱格式不正确").WithKey("error.invalidEmail").WithHTTPStatus(http.StatusBadRequest)
+	InvalidWebsite               = NewError(10001, "网址格式不正确").WithKey("error.invalidUrl").WithHTTPStatus(http.StatusBadRequest)
 	TokenRequired                = NewError(10001, "缺少token参数").WithKey("error.tokenRequired").WithHTTPStatus(http.StatusBadRequest)
 	InvalidArticleID             = NewError(10001, "无效的文章ID").WithKey("error.invalidArticleId").WithHTTPStatus(http.StatusBadRequest)
 
@@ -121,7 +122,6 @@ var (
 	CommentImportInvalid    = NewError(10001, "没有找到有效的评论数据").WithKey("error.commentImportInvalid").WithHTTPStatus(http.StatusBadRequest)
 	EmailRequired           = NewError(10001, "邮箱为空").WithKey("error.emailRequired").WithHTTPStatus(http.StatusBadRequest)
 	AdminOperationForbidden = NewError(10004, "无权限操作该账号").WithKey("error.adminOperationForbidden").WithHTTPStatus(http.StatusForbidden)
-	InvalidBadge            = NewError(10001, "禁止使用该铭牌").WithKey("error.invalidBadge").WithHTTPStatus(http.StatusBadRequest)
 )
 
 // 上游依赖失败：HTTP 502，code 沿用 10000

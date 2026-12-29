@@ -25,7 +25,6 @@ const {
 } = useUser();
 
 const showEditDialog = ref(false);
-const showBadgeDialog = ref(false);
 const showPasswordDialog = ref(false);
 const showSetPasswordDialog = ref(false);
 const showDeactivateDialog = ref(false);
@@ -46,11 +45,6 @@ const validators = {
   },
   website: (val: string) => {
     if (val && !/^https?:\/\/.+/.test(val)) return $t('auth.invalidWebsitePrefix');
-    return '';
-  },
-  badge: (val: string) => {
-    const forbidden = ['站长', '博主', '管理员', 'admin', 'root', 'super_admin'];
-    if (forbidden.includes(val)) return $t('profile.forbiddenName');
     return '';
   },
   password: (val: string, isNew = false) => {
@@ -145,41 +139,6 @@ const handleEditSubmit = async () => {
     toast.error((error as Error).message);
   } finally {
     editLoading.value = false;
-  }
-};
-
-// ===== 铭牌设置对话框 =====
-const badge = ref('');
-const badgeLoading = ref(false);
-const badgeError = ref('');
-
-watch(showBadgeDialog, val => {
-  if (val) {
-    badge.value = userInfo.value?.badge || '';
-    badgeError.value = '';
-  }
-});
-
-const handleBadgeSubmit = async () => {
-  badgeError.value = validators.badge(badge.value);
-  if (badgeError.value) return;
-
-  badgeLoading.value = true;
-  try {
-    const data = await updateUserProfile({
-      nickname: userInfo.value!.nickname,
-      email: userInfo.value!.email,
-      badge: badge.value.trim() || undefined,
-    });
-    toast.success($t('profile.badgeSet'));
-    setTimeout(() => {
-      userInfo.value = data;
-      showBadgeDialog.value = false;
-    }, 1000);
-  } catch (error: unknown) {
-    toast.error((error as Error).message);
-  } finally {
-    badgeLoading.value = false;
   }
 };
 
@@ -471,13 +430,6 @@ onMounted(async () => {
             <span class="value">
               <span v-if="userInfo.badge" class="badge-text">{{ userInfo.badge }}</span>
               <span v-else class="empty">{{ $t('common.unset') }}</span>
-              <button
-                class="btn-icon"
-                :title="$t('profile.setBadge')"
-                @click="showBadgeDialog = true"
-              >
-                <i class="ri-settings-4-line" />
-              </button>
             </span>
           </div>
           <div class="info-item">
@@ -789,33 +741,6 @@ onMounted(async () => {
       </form>
     </UiBaseDialog>
 
-    <!-- 铭牌设置对话框 -->
-    <UiBaseDialog
-      v-model="showBadgeDialog"
-      :title="$t('profile.badgeTitle')"
-      :loading="badgeLoading"
-      :confirm-text="$t('common.save')"
-      style="--dialog-width: 400px"
-      @confirm="handleBadgeSubmit"
-    >
-      <form
-        style="display: flex; flex-direction: column; gap: 20px"
-        @submit.prevent="handleBadgeSubmit"
-      >
-        <div class="form-group">
-          <input
-            v-model="badge"
-            type="text"
-            class="form-input"
-            :class="{ error: badgeError }"
-            :placeholder="$t('profile.badgePlaceholder')"
-            :disabled="badgeLoading"
-          />
-          <p v-if="badgeError" class="error-message">{{ badgeError }}</p>
-        </div>
-      </form>
-    </UiBaseDialog>
-
     <!-- 修改密码对话框 -->
     <UiBaseDialog
       v-model="showPasswordDialog"
@@ -1106,23 +1031,6 @@ onMounted(async () => {
         padding: 2px 8px;
         border-radius: 4px;
         font-size: 0.9em;
-      }
-
-      .btn-icon {
-        padding: 6px;
-        border-radius: 6px;
-        color: var(--theme-meta-color);
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
-
-        &:hover {
-          background: var(--flec-border);
-          color: var(--theme-color);
-        }
       }
 
       .empty {

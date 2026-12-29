@@ -21,6 +21,12 @@ const routes: RouteRecordRaw[] = [
         meta: { requiresAuth: true, title: 'nav.dashboard', keepAlive: false },
       },
       {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/profile/Profile.vue'),
+        meta: { requiresAuth: true, title: 'profile.title', keepAlive: true },
+      },
+      {
         path: 'articles',
         name: 'Articles',
         component: () => import('@/views/article/ArticleList.vue'),

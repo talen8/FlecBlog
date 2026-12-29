@@ -25,8 +25,8 @@ type UserResponse struct {
 	IsEnabled      bool            `json:"is_enabled"`
 }
 
-// NewUserResponse 从model.User创建UserResponse
-func NewUserResponse(user *model.User) *UserResponse {
+// BuildLinkedOAuths 根据用户模型生成已绑定的第三方登录方式列表
+func BuildLinkedOAuths(user *model.User) []string {
 	linkedOAuths := make([]string, 0)
 	if user.GithubID != "" {
 		linkedOAuths = append(linkedOAuths, "github")
@@ -46,7 +46,11 @@ func NewUserResponse(user *model.User) *UserResponse {
 	if user.WechatOpenID != "" {
 		linkedOAuths = append(linkedOAuths, "wechat")
 	}
+	return linkedOAuths
+}
 
+// NewUserResponse 从model.User创建UserResponse
+func NewUserResponse(user *model.User) *UserResponse {
 	return &UserResponse{
 		ID:             user.ID,
 		Email:          user.Email,
@@ -58,7 +62,7 @@ func NewUserResponse(user *model.User) *UserResponse {
 		Website:        user.Website,
 		Role:           user.Role,
 		HasPassword:    user.HasPassword,
-		LinkedOAuths:   linkedOAuths,
+		LinkedOAuths:   BuildLinkedOAuths(user),
 		LastLogin:      utils.ToJSONTime(user.LastLogin),
 		CreatedAt:      utils.NewJSONTime(user.CreatedAt),
 	}
@@ -100,11 +104,10 @@ type WechatPollResponse struct {
 
 // UpdateUserRequest 用户信息更新请求
 type UpdateUserRequest struct {
-	Nickname string `json:"nickname,omitempty" binding:"omitempty,min=2,max=32"`
-	Email    string `json:"email,omitempty" binding:"omitempty,email"`
-	Avatar   string `json:"avatar,omitempty" binding:"omitempty,max=255"`
-	Badge    string `json:"badge,omitempty" binding:"omitempty,max=50"`
-	Website  string `json:"website,omitempty" binding:"omitempty,url,max=255"`
+	Nickname *string `json:"nickname,omitempty" binding:"omitempty,min=2,max=32"`
+	Email    *string `json:"email,omitempty" binding:"omitempty,email"`
+	Avatar   *string `json:"avatar,omitempty" binding:"omitempty,max=255"`
+	Website  *string `json:"website,omitempty" binding:"omitempty,max=255"`
 }
 
 // ChangePasswordRequest 修改密码请求
@@ -176,21 +179,17 @@ type AdminUpdateUserRequest struct {
 
 // UserListResponse 用户列表响应
 type UserListResponse struct {
-	ID          uint            `json:"id"`
-	Email       string          `json:"email"`
-	Nickname    string          `json:"nickname"`
-	Avatar      string          `json:"avatar"`
-	Badge       string          `json:"badge"`
-	Website     string          `json:"website"`
-	Role        model.UserRole  `json:"role"`
-	IsEnabled   bool            `json:"is_enabled"`
-	LastLogin   *utils.JSONTime `json:"last_login,omitempty"`
-	CreatedAt   utils.JSONTime  `json:"created_at"`
-	DeletedAt   *utils.JSONTime `json:"deleted_at,omitempty"`
-	HasPassword bool            `json:"has_password"` // 是否设置了密码
-	GithubID    string          `json:"github_id"`    // GitHub ID
-	GoogleID    string          `json:"google_id"`    // Google ID
-	QQID        string          `json:"qq_id"`        // QQ OpenID
-	MicrosoftID string          `json:"microsoft_id"` // Microsoft ID
-	OidcID      string          `json:"oidc_id"`      // 通用 OIDC 用户ID
+	ID           uint            `json:"id"`
+	Email        string          `json:"email"`
+	Nickname     string          `json:"nickname"`
+	Avatar       string          `json:"avatar"`
+	Badge        string          `json:"badge"`
+	Website      string          `json:"website"`
+	Role         model.UserRole  `json:"role"`
+	IsEnabled    bool            `json:"is_enabled"`
+	LastLogin    *utils.JSONTime `json:"last_login,omitempty"`
+	CreatedAt    utils.JSONTime  `json:"created_at"`
+	DeletedAt    *utils.JSONTime `json:"deleted_at,omitempty"`
+	HasPassword  bool            `json:"has_password"`  // 是否设置了密码
+	LinkedOAuths []string        `json:"linked_oauths"` // 已绑定的第三方登录方式
 }

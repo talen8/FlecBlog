@@ -2,19 +2,19 @@
 export interface User {
   id: number;
   email: string;
+  email_hash?: string; // 邮箱哈希（用于 Gravatar）
+  is_virtual_email?: boolean; // 是否为虚拟邮箱
   nickname: string;
   avatar: string;
   badge?: string;
   website?: string;
   role: string; // super_admin | admin | user | guest
   is_enabled: boolean; // 是否启用
-  last_login: string;
+  last_login?: string;
+  created_at?: string;
   deleted_at?: string;
   has_password: boolean; // 是否设置了密码
-  github_id: string; // GitHub ID
-  google_id: string; // Google ID
-  qq_id: string; // QQ ID
-  microsoft_id: string; // Microsoft ID
+  linked_oauths?: string[]; // 已绑定的第三方登录
 }
 
 // 登录请求
@@ -50,6 +50,20 @@ export interface UpdateUserRequest {
   website?: string;
   role?: 'super_admin' | 'admin' | 'user' | 'guest';
   is_enabled?: boolean;
+}
+
+// 更新个人资料请求
+export interface UpdateProfileRequest {
+  nickname?: string;
+  email?: string;
+  avatar?: string;
+  website?: string;
+}
+
+// 修改密码请求
+export interface ChangePasswordRequest {
+  old_password: string;
+  new_password: string;
 }
 
 // 用户列表查询参数
